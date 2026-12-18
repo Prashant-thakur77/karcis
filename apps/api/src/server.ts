@@ -1,0 +1,179 @@
+/**
+ * KARCIS HTTP API. RPC tokens and node access stay on the server; the browser
+ * only ever sees what these routes return.
+ */
+import Fastify from 'fastify';
+import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { z } from 'zod';
+import { openDb } from './db.js';
+import { Karcis, KarcisError } from './service.js';
+import { LIVE_VS_MOCKED, MOTORIST_PERSONAS, POINTS } from './catalog.js';
+import { TARIFFS, computeSplit, SPLITS } from '@karcis/fee-math';
+import { ATTENDANTS, type Attendant } from '../../../scripts/network.js';
+
+const PORT = Number(process.env.PORT ?? 8787);
+const DB_PATH = process.env.KARCIS_DB ?? resolve(process.cwd(), '.data/karcis.sqlite');
+const WEB_DIST = process.env.KARCIS_WEB_DIST ?? resolve(process.cwd(), 'apps/web/dist');
+
+export async function build(k = new Karcis(openDb(DB_PATH))) {
+  const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'info' }, trustProxy: true });
+  await app.register(rateLimit, { max: 120, timeWindow: '1 minute' });
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof KarcisError) return reply.code(err.http).send({ error: err.code, message: err.message });
+    if (err instanceof z.ZodError) return reply.code(400).send({ error: 'bad_request', message: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
+    if ((err as { statusCode?: number }).statusCode === 429) return reply.code(429).send({ error: 'rate_limited', message: 'Too many requests. Wait a moment.' });
+    app.log.error(err);
+    return reply.code(500).send({ error: 'internal', message: 'Something went wrong on our side. Nothing was charged.' });
+  });
+
+  // Isolation headers are only needed by the browser Fiber node; harmless elsewhere.
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('x-content-type-options', 'nosniff');
+  });
+
+  app.get('/api/results', async () => {
+    const f = resolve(process.cwd(), 'measure/results.json');
+    return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+  });
+
+  app.get('/api/health', async () => ({ ok: true, time: Date.now() }));
+
+  app.get('/api/config', async () => ({
+    points: POINTS,
+    tariffs: TARIFFS,
+    split: k.currentSplit(),
+    pending: k.pendingSplit(),
+    personas: MOTORIST_PERSONAS,
+    liveVsMocked: LIVE_VS_MOCKED,
+    presets: SPLITS,
+    nodes: await k.nodeDirectory(),
+    network: 'CKB testnet',
+    fiberVersion: 'fnn v0.10.1',
+  }));
+
+  app.get('/api/split/preview', async (req) => {
+    const q = z.object({ city: z.coerce.number().int(), attendant: z.coerce.number().int(), supervisor: z.coerce.number().int() }).parse(req.query);
+    return Object.fromEntries(Object.entries(TARIFFS).map(([vc, t]) => [vc, computeSplit(t, q)]));
+  });
+
+  app.post('/api/scan', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({ pointId: z.string(), vehicleClass: z.enum(['motorbike', 'car']) }).parse(req.body);
+    return k.scan(b.pointId, b.vehicleClass);
+  });
+
+  app.post('/api/pay', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z
+      .object({
+        paymentHash: z.string().regex(/^0x[0-9a-f]{64}$/),
+        persona: z.enum(['motorist-1', 'motorist-2']),
+        // Used only by the guard demonstration: pay even if this wallet's graph is stale.
+        force: z.boolean().optional(),
+      })
+      .parse(req.body);
+    return k.payHosted(b.paymentHash, b.persona, { force: b.force });
+  });
+
+  app.get('/api/payments/:hash', async (req) => {
+    const { hash } = z.object({ hash: z.string() }).parse(req.params);
+    const r = await k.reconcile(hash);
+    if (!r) throw new KarcisError('not_found', 'payment not found', 404);
+    return r;
+  });
+
+  app.get('/api/receipts', async (req) => {
+    const q = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100), attendant: z.string().optional() }).parse(req.query);
+    return { receipts: k.receipts(q.limit, { attendant: q.attendant }), nodes: await k.nodeDirectory() };
+  });
+
+  app.get('/api/receipts/:hash', async (req) => {
+    const { hash } = z.object({ hash: z.string() }).parse(req.params);
+    const r = k.receipt(hash);
+    if (!r) throw new KarcisError('not_found', 'receipt not found', 404);
+    return { receipt: r, nodes: await k.nodeDirectory() };
+  });
+
+  // ---- roles ----
+  app.get('/api/attendant/:id', async (req) => {
+    const { id } = z.object({ id: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]) }).parse(req.params);
+    return k.attendantView(id);
+  });
+  app.post('/api/attendant/:id/cashout', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {
+    const { id } = z.object({ id: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]) }).parse(req.params);
+    const b = z.object({ amount: z.number().int().positive().max(1_000_000) }).parse(req.body);
+    return k.sendToHub(id, b.amount, 'cashout');
+  });
+  app.get('/api/motorist/:id', async (req) => {
+    const { id } = z.object({ id: z.enum(['motorist-1', 'motorist-2']) }).parse(req.params);
+    return k.motoristView(id);
+  });
+  app.get('/api/supervisor', async () => k.supervisorView());
+  app.get('/api/city', async () => k.cityView());
+  app.post('/api/city/split', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z
+      .object({ city: z.number().int().min(0).max(99), attendant: z.number().int().min(1).max(100), supervisor: z.number().int().min(0).max(99), effectiveInSec: z.number().int().min(0).max(3600).default(0) })
+      .parse(req.body);
+    return k.scheduleSplit({ city: b.city, attendant: b.attendant, supervisor: b.supervisor }, b.effectiveInSec);
+  });
+  app.post('/api/city/quota', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({ attendant: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]), deposit: z.number().int().min(0), enabled: z.boolean() }).parse(req.body);
+    return k.setQuota(b.attendant, b.deposit, b.enabled);
+  });
+  app.post('/api/city/redeem', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({ from: z.enum(['city', 'supervisor']), amount: z.number().int().positive().max(2_000_000) }).parse(req.body);
+    return k.sendToHub(b.from, b.amount, 'redeem');
+  });
+  app.get('/api/city/audit.csv', async (_req, reply) => {
+    reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', 'attachment; filename="karcis-audit.csv"');
+    return k.auditCsv();
+  });
+  app.get('/api/operator', async () => k.operatorView());
+  app.get('/api/liquidity', async () => k.liquidity());
+
+  // ---- live events (server-sent events) ----
+  app.get('/api/events', (req, reply) => {
+    reply.raw.writeHead(200, {
+      'content-type': 'text/event-stream',
+      'cache-control': 'no-cache, no-transform',
+      connection: 'keep-alive',
+      'x-accel-buffering': 'no',
+    });
+    reply.raw.write(`retry: 2000\n\n`);
+    const send = (e: unknown) => reply.raw.write(`data: ${JSON.stringify(e)}\n\n`);
+    const ping = setInterval(() => reply.raw.write(': ping\n\n'), 15_000);
+    k.on('event', send);
+    req.raw.on('close', () => {
+      clearInterval(ping);
+      k.off('event', send);
+    });
+  });
+
+  if (existsSync(WEB_DIST)) {
+    await app.register(fastifyStatic, {
+      root: WEB_DIST,
+      setHeaders: (reply, path) => {
+        // The wallet page may run a browser Fiber node, which needs cross-origin isolation.
+        reply.header('cross-origin-opener-policy', 'same-origin');
+        reply.header('cross-origin-embedder-policy', 'require-corp');
+        if (path.includes('/assets/')) reply.header('cache-control', 'public, max-age=31536000, immutable');
+      },
+    });
+    app.setNotFoundHandler((req, reply) => {
+      if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'not_found' });
+      return reply.sendFile('index.html');
+    });
+  }
+
+  return { app, k };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { app, k } = await build();
+  const timer = setInterval(() => void k.tick(), 500);
+  app.addHook('onClose', async () => clearInterval(timer));
+  await app.listen({ port: PORT, host: process.env.HOST ?? '127.0.0.1' });
+  app.log.info({ db: DB_PATH, web: existsSync(join(WEB_DIST, 'index.html')) ? WEB_DIST : null }, 'KARCIS API ready');
+}

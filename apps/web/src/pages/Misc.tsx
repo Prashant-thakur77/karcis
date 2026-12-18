@@ -1,0 +1,273 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import QRCode from 'qrcode';
+import { rp, short, useEvents, useLive, type Config, type Receipt } from '../api';
+import { Phone, ReceiptCard, RouteDiagram, StatusBadge } from '../components';
+import Wallet from './Wallet';
+import { AttendantPage, CityPage, SupervisorPage } from './Roles';
+
+export function ReceiptsPage() {
+  const { data } = useLive<{ receipts: Receipt[] }>('/receipts?limit=200', 5000);
+  return (
+    <div className="stack">
+      <div>
+        <div className="kicker">Public evidence trail</div>
+        <h1 className="page-title">Receipts</h1>
+        <p className="lede">Every payment KARCIS has made on CKB testnet, with what each hop carried and kept, read back from each node with list_channels.</p>
+      </div>
+      <div className="card scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>Time (WIB)</th>
+              <th>Point</th>
+              <th className="num">Tariff</th>
+              <th className="num">Attendant</th>
+              <th className="num">City</th>
+              <th className="num">Supervisor</th>
+              <th className="num">To Paid</th>
+              <th>Status</th>
+              <th>Hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data?.receipts.map((r) => (
+              <tr key={r.paymentHash}>
+                <td className="small">{r.startedAt ? new Date(r.startedAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''}</td>
+                <td>{r.pointId}</td>
+                <td className="num">{rp(r.tariff)}</td>
+                <td className="num">{rp(r.shares.attendant)}</td>
+                <td className="num">{rp(r.shares.city)}</td>
+                <td className="num">{rp(r.shares.supervisor)}</td>
+                <td className="num">{r.scanToPaidMs !== null ? `${(r.scanToPaidMs / 1000).toFixed(2)} s` : '–'}</td>
+                <td>
+                  <StatusBadge status={r.status} exact={r.exact} />
+                </td>
+                <td className="mono tiny">
+                  <Link to={`/receipts/${r.paymentHash}`}>{short(r.paymentHash)}</Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export function ReceiptPage() {
+  const { hash } = useParams();
+  const { data, error } = useLive<{ receipt: Receipt; nodes: { role: string; pubkey: string | null }[] }>(`/receipts/${hash}`, 10_000);
+  if (error && !data) return <div className="banner bad">{error}</div>;
+  if (!data) return <div className="muted">Loading…</div>;
+  return (
+    <div className="stack" style={{ maxWidth: 820, margin: '0 auto' }}>
+      <Link to="/receipts" className="small">
+        ← all receipts
+      </Link>
+      <ReceiptCard r={data.receipt} nodes={data.nodes} />
+      <div className="card">
+        <h3>Inside the payment</h3>
+        <RouteDiagram tariff={data.receipt.tariff} shares={data.receipt.shares} pulseKey={data.receipt.paymentHash} />
+      </div>
+    </div>
+  );
+}
+
+/** The demo moment: motorist, attendant, supervisor and city side by side. */
+export function StagePage() {
+  const [last, setLast] = useState<Receipt | null>(null);
+  useEvents((e) => {
+    if (e.type === 'payment') setLast(e.receipt);
+  });
+  return (
+    <div className="stack">
+      <div className="row between wrap">
+        <div>
+          <div className="kicker">One payment, three phones</div>
+          <h1 className="page-title">Pay once. Watch it split.</h1>
+        </div>
+        <div className="banner info small" style={{ maxWidth: 420 }}>
+          Today: the attendant&apos;s share arrives within 24 hours, after the agency has held it. Here it lands on his node inside the motorist&apos;s payment.
+        </div>
+      </div>
+      {last && (
+        <div className="card">
+          <div className="row between">
+            <h3 style={{ margin: 0 }}>
+              Just now: {last.pointId} · {rp(last.tariff)} · {last.scanToPaidMs !== null ? `${(last.scanToPaidMs / 1000).toFixed(2)} s to the attendant` : ''}
+            </h3>
+            <Link className="small" to={`/receipts/${last.paymentHash}`}>
+              receipt →
+            </Link>
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <RouteDiagram tariff={last.tariff} shares={last.shares} pulseKey={last.paymentHash} />
+          </div>
+        </div>
+      )}
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'start' }}>
+        <Phone title="Motorist">
+          <Wallet embedded persona="motorist-1" />
+        </Phone>
+        <Phone title="Attendant · Jl. Tunjungan">
+          <AttendantPage id="attendant-a" compact />
+        </Phone>
+        <Phone title="Supervisor">
+          <SupervisorPage compact />
+        </Phone>
+        <Phone title="City">
+          <CityPage compact />
+        </Phone>
+      </div>
+    </div>
+  );
+}
+
+export function VestPage() {
+  const { id } = useParams();
+  const { data: config } = useLive<Config>('/config', 60_000);
+  const [svg, setSvg] = useState('');
+  const point = config?.points.find((p) => p.id === id) ?? config?.points[0];
+  useEffect(() => {
+    if (!point) return;
+    const url = `${location.origin}/pay?point=${point.id}`;
+    QRCode.toString(url, { type: 'svg', margin: 1, width: 260, color: { dark: '#16130f', light: '#ffffff' } }).then(setSvg);
+  }, [point]);
+  if (!point) return null;
+  return (
+    <div className="stack" style={{ textAlign: 'center' }}>
+      <div className="vest">
+        <div style={{ fontWeight: 800, letterSpacing: '0.2em' }}>JUKIR RESMI · KARCIS</div>
+        <div style={{ fontSize: 26, fontWeight: 800, margin: '6px 0 14px' }}>{point.attendantName}</div>
+        <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="mono" style={{ marginTop: 12, fontWeight: 700 }}>
+          {point.id} · {point.street}
+        </div>
+        <div className="small">Motor {rp(2000)} · Mobil {rp(5000)}</div>
+      </div>
+      <div className="row wrap" style={{ justifyContent: 'center' }}>
+        {config?.points.map((p) => (
+          <Link key={p.id} className="btn ghost" to={`/vest/${p.id}`}>
+            {p.id}
+          </Link>
+        ))}
+      </div>
+      <p className="small muted">Scan with a phone camera: it opens the KARCIS wallet at this point.</p>
+    </div>
+  );
+}
+
+export function HowPage() {
+  return (
+    <div className="stack" style={{ maxWidth: 860 }}>
+      <div>
+        <div className="kicker">How it works</div>
+        <h1 className="page-title">Each share is a routing fee its owner&apos;s node keeps</h1>
+      </div>
+      <div className="card">
+        <RouteDiagram tariff={2000} shares={{ attendant: 800, city: 1000, supervisor: 200, hub: 0 }} />
+      </div>
+      <div className="card stack small">
+        <h3>The arithmetic</h3>
+        <p>
+          Fiber charges a fee of <code>ceil(rate × amount / 1,000,000)</code> on each hop, where the amount is what the next hop must receive; fees stack from the recipient backwards.
+          KARCIS sets:
+        </p>
+        <ul>
+          <li>
+            city rate = floor(city% / attendant% × 1,000,000) on the city → attendant channel (1,250,000 for 50/40/10)
+          </li>
+          <li>
+            supervisor rate = floor(supervisor% / (attendant% + city%) × 1,000,000) on the supervisor → city channel (111,111 for 10%)
+          </li>
+          <li>hub rate 0, and 0 on every reverse direction, so cash-out and redemption are free</li>
+        </ul>
+        <p>
+          Rounding the rates down and letting Fiber round each fee up gives exact rupiah amounts: an exhaustive test over every whole-percent split and every tariff from Rp1,000 to
+          Rp10,000 finds that a split is inexact only when the shares are not whole rupiah. With the supervisor at 10%, a regulation change only changes the city&apos;s rate.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Split (city/att/sup)</th>
+              <th className="num">Tariff</th>
+              <th className="num">Attendant</th>
+              <th className="num">City rate</th>
+              <th className="num">City</th>
+              <th className="num">Sup. rate</th>
+              <th className="num">Supervisor</th>
+              <th className="num">Fee cap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ['60/35/5 (2024)', 2000, 700, '1,714,285', 1200, '52,631', 100, 1300],
+              ['70/20/10 (2025)', 2000, 400, '3,500,000', 1400, '111,111', 200, 1600],
+              ['50/40/10 (2026)', 2000, 800, '1,250,000', 1000, '111,111', 200, 1200],
+              ['50/40/10 (2026)', 5000, 2000, '1,250,000', 2500, '111,111', 500, 3000],
+              ['40/50/10', 5000, 2500, '800,000', 2000, '111,111', 500, 2500],
+              ['60/40/0 (Sidoarjo)', 2000, 800, '1,500,000', 1200, '0', 0, 1200],
+            ].map((r, i) => (
+              <tr key={i}>
+                <td>{r[0]}</td>
+                <td className="num">{rp(r[1] as number)}</td>
+                <td className="num">{rp(r[2] as number)}</td>
+                <td className="num">{r[3]}</td>
+                <td className="num">{rp(r[4] as number)}</td>
+                <td className="num">{r[5]}</td>
+                <td className="num">{rp(r[6] as number)}</td>
+                <td className="num">{rp(r[7] as number)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="card stack small">
+        <h3>Five details that decide whether the payment goes through (fnn v0.10.1)</h3>
+        <ol>
+          <li>Fiber puts no cap on a node&apos;s fee rate, so a 125% fee on a hop is allowed.</li>
+          <li>Fees are rounded up per hop and stack backwards, so rates are rounded down.</li>
+          <li>
+            The fee budget is the smaller of <code>max_fee_amount</code> and amount × <code>max_fee_rate</code> / 1000 (default 0.5%), so KARCIS raises <code>max_fee_rate</code> and caps
+            with <code>max_fee_amount</code> = tariff − attendant share.
+          </li>
+          <li>
+            <code>send_payment_with_router</code> has no fee parameters and fails on this route with &ldquo;max_fee_amount is too low for selected route&rdquo;; KARCIS never uses it.
+          </li>
+          <li>
+            Fee updates reach payers by gossip on a timer (default 20 s per hop); KARCIS runs its nodes at 1 s, gives each regulation change an effective time, and wallets wait until
+            their graph shows the new fee.
+          </li>
+        </ol>
+      </div>
+      <div className="card stack small">
+        <h3>Who runs what</h3>
+        <table>
+          <tbody>
+            <tr>
+              <td>Motorist</td>
+              <td>One-way prepaid tIDR channel to the hub (cannot route for others; unspent balance returns on close)</td>
+            </tr>
+            <tr>
+              <td>Hub (operator / city&apos;s bank)</td>
+              <td>Public channel to the supervisor; receives motorists&apos; one-way channels; fee 0</td>
+            </tr>
+            <tr>
+              <td>Supervisor</td>
+              <td>Own key; public channel to the city; keeps the supervisor share as its fee</td>
+            </tr>
+            <tr>
+              <td>City</td>
+              <td>Own key; one public channel to each attendant; its fee is the regulation</td>
+            </tr>
+            <tr>
+              <td>Attendant</td>
+              <td>Own key; accepts exactly one inbound channel, from the city (auto-accept off)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
