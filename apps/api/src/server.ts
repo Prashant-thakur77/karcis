@@ -144,6 +144,11 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     return k.openDispute(b.paymentHash, b.reason, b.note?.trim() || undefined);
   });
   app.get('/api/disputes', async () => ({ disputes: k.disputes(50) }));
+  app.post('/api/disputes/:id/reply', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
+    const { id } = z.object({ id: z.coerce.number().int().positive() }).parse(req.params);
+    const b = z.object({ attendant: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]), reply: z.string().trim().min(2).max(300) }).parse(req.body);
+    return k.replyDispute(id, b.attendant, b.reply);
+  });
   app.post('/api/disputes/:id/resolve', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
     const { id } = z.object({ id: z.coerce.number().int().positive() }).parse(req.params);
     const b = z.object({ action: z.enum(['refund', 'reject']) }).parse(req.body);

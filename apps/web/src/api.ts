@@ -56,6 +56,9 @@ export interface Receipt {
   deltas: Record<string, number> | null;
   exact: boolean | null;
   route: { pubkey: string; amount: string; channel_outpoint: string }[] | null;
+  disputeStatus?: string | null;
+  /** Paid, then refunded after a motorist's report: not counted as anyone's income. */
+  refunded?: boolean;
 }
 
 export interface Split {

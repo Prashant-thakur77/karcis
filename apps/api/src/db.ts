@@ -87,5 +87,13 @@ export function openDb(path: string): DB {
       resolution_json TEXT
     );
   `);
+  // Columns added after the first release; ignore the error when they already exist.
+  for (const sql of ['ALTER TABLE disputes ADD COLUMN attendant_reply TEXT', 'ALTER TABLE disputes ADD COLUMN replied_at INTEGER']) {
+    try {
+      db.exec(sql);
+    } catch {
+      /* already there */
+    }
+  }
   return db;
 }

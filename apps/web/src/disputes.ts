@@ -8,6 +8,9 @@ export interface Dispute {
   createdAt: number;
   resolvedAt: number | null;
   resolution: { action: string; legs?: { from: string; amount: number; status: string }[]; bank?: { amount: number } } | null;
+  /** The attendant's side, given once while the report is open. */
+  attendantReply?: string | null;
+  repliedAt?: number | null;
 }
 
 export const REASON_LABEL: Record<string, string> = {

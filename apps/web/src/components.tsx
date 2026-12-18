@@ -104,6 +104,7 @@ export function MockBadge({ children }: { children?: ReactNode }) {
 }
 
 export function StatusBadge({ status, exact }: { status: string; exact?: boolean | null }) {
+  if (status === 'Refunded') return <span className="badge warn">paid, then refunded</span>;
   if (status === 'Success') return <span className="badge ok">✓ paid{exact ? ' · exact' : ''}</span>;
   if (status === 'Pending') return <span className="badge warn">in flight</span>;
   if (status === 'Scanned') return <span className="badge">scanned</span>;
@@ -124,11 +125,11 @@ export function ReceiptCard({ r, nodes }: { r: Receipt; nodes?: { role: string; 
         <div>
           <div className="kicker">KARCIS receipt</div>
           <div style={{ fontSize: 22, fontWeight: 800 }}>
-            {r.pointId} · {r.vehicleClass} · {rp(r.tariff)}
+            {r.pointId} · {r.vehicleClass === 'car' ? 'Mobil · car' : 'Motor · motorbike'} · {rp(r.tariff)}
           </div>
           <div className="small muted">{r.startedAt ? new Date(r.startedAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) + ' WIB' : ''}</div>
         </div>
-        <StatusBadge status={r.status} exact={r.exact} />
+        <StatusBadge status={r.refunded ? 'Refunded' : r.status} exact={r.exact} />
       </div>
       <div style={{ marginTop: 14 }}>
         <SplitBar shares={r.shares} />
@@ -136,14 +137,14 @@ export function ReceiptCard({ r, nodes }: { r: Receipt; nodes?: { role: string; 
       </div>
       <hr className="perf" />
       <div className="scroll-x">
-        <table>
+        <table className="cards-sm">
           <thead>
             <tr>
               <th>Hop</th>
               <th className="num">Carries</th>
               <th className="num">Receiver keeps</th>
-              <th className="num">Its fee rate (ppm)</th>
-              <th className="num">Delta read from node</th>
+              <th className="num">Fee rate (parts per million)</th>
+              <th className="num">Change read from the node</th>
             </tr>
           </thead>
           <tbody>
@@ -153,10 +154,10 @@ export function ReceiptCard({ r, nodes }: { r: Receipt; nodes?: { role: string; 
               return (
                 <tr key={h.label}>
                   <td>{h.label}</td>
-                  <td className="num">{rp(h.amount)}</td>
-                  <td className="num">{i === 3 ? `${rp(h.keep)} to attendant` : rp(h.keep)}</td>
-                  <td className="num">{rate === null || rate === undefined ? '–' : rate.toLocaleString('en')}</td>
-                  <td className="num">{d === undefined ? '–' : (d > 0 ? '+' : '') + d.toLocaleString('id-ID')}</td>
+                  <td className="num" data-label="Carries">{rp(h.amount)}</td>
+                  <td className="num" data-label="Receiver keeps">{rp(h.keep)}</td>
+                  <td className="num" data-label="Fee rate (ppm)">{rate === null || rate === undefined ? '–' : rate.toLocaleString('en')}</td>
+                  <td className="num" data-label="Change on the node">{d === undefined ? '–' : (d > 0 ? '+' : '') + d.toLocaleString('id-ID')}</td>
                 </tr>
               );
             })}
@@ -250,8 +251,12 @@ export function Feed({ receipts, show = 'attendant' }: { receipts: Receipt[]; sh
             {r.quotaMet ? ' · quota met' : ''}
             {' · '}
             <b className="mono">{matchCode(r.paymentHash)}</b>
+            {r.refunded && <span className="feed-flag"> · dikembalikan · refunded</span>}
+            {!r.refunded && r.disputeStatus === 'open' && <span className="feed-flag"> · dilaporkan · reported</span>}
           </span>
-          <span className="amount">+{rp(show === 'tariff' ? r.tariff : r.shares[show])}</span>
+          <span className={`amount${r.refunded ? ' refunded-amt' : ''}`}>
+            {r.refunded ? <s>+{rp(show === 'tariff' ? r.tariff : r.shares[show])}</s> : `+${rp(show === 'tariff' ? r.tariff : r.shares[show])}`}
+          </span>
         </Link>
       ))}
     </div>

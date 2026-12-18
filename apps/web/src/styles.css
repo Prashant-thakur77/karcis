@@ -835,3 +835,16 @@ label.field {
 .match-box { border: 2px dashed var(--ink); border-radius: var(--radius); padding: 10px 14px; text-align: center; background: var(--card); }
 .match-code { font-size: 44px; font-weight: 800; letter-spacing: 0.18em; line-height: 1.1; }
 .dispute-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* Wide tables become one card per row on phones: each cell carries its column name. */
+@media (max-width: 640px) {
+  table.cards-sm thead { display: none; }
+  table.cards-sm, table.cards-sm tbody, table.cards-sm tr, table.cards-sm td { display: block; width: 100%; box-sizing: border-box; min-width: 0; }
+  table.cards-sm tr { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin-bottom: 10px; }
+  table.cards-sm td { border: 0; padding: 3px 0; text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; overflow-wrap: anywhere; }
+  table.cards-sm td[data-label]::before { content: attr(data-label); color: var(--ink-3); font-size: 12px; flex: 0 0 auto; font-family: var(--display); }
+  table.cards-sm td:not([data-label]) { display: block; font-weight: 600; }
+  table.cards-sm td.num { text-align: right; }
+}
+.refunded-amt s { color: var(--ink-3); }
+.feed-flag { color: var(--warn); font-weight: 700; }

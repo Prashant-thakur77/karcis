@@ -19,8 +19,9 @@ interface AttendantView {
   online: boolean;
   heldOnNode: number;
   cashOutRoom: number | null;
-  today: { count: number; total: number };
+  today: { count: number; total: number; refunded?: number };
   payments: Receipt[];
+  disputes?: (Dispute & { receipt: Receipt | null })[];
   quota: Quota | null;
   split: Split;
 }
@@ -205,8 +206,16 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
             <Kpi label={t('canCashOut')} value={rp(canCash)} />
             <Kpi label={t('onYourNode')} value={rp(data.heldOnNode)} />
           </div>
-          {canCash < data.heldOnNode && <div className="small muted">{t('whyWait')}</div>}
-          <div className="small muted">{t('matchHint')}</div>
+          {canCash < data.heldOnNode && (
+            <div className="small muted">
+              {t('whyWait')} {t('whyWait2')}
+            </div>
+          )}
+          {!!data.today.refunded && (
+            <div className="small" style={{ color: 'var(--warn)' }}>
+              {data.today.refunded} {t('refundedToday')}
+            </div>
+          )}
         </div>
       )}
       <div className="card">
@@ -238,8 +247,10 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
       </div>
       <div className="card">
         <h3>{t('today')}</h3>
+        {!compact && <div className="small muted" style={{ marginBottom: 6 }}>{t('codeHint')}</div>}
         <Feed receipts={data.payments.slice(0, compact ? 5 : 30)} show="attendant" />
       </div>
+      {!compact && <AttendantReports id={id} disputes={data.disputes ?? []} />}
       {!compact && (
         <div className="card stack">
           <div className="row between">
@@ -258,14 +269,93 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
   );
 }
 
+/** Reports against this attendant's payments, with one answer each before the city decides. */
+function AttendantReports({ id, disputes }: { id: string; disputes: (Dispute & { receipt: Receipt | null })[] }) {
+  const { t } = useT();
+  const st = useServerText();
+  const [draft, setDraft] = useState<Record<number, string>>({});
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  async function send(d: Dispute) {
+    const reply = (draft[d.id] ?? '').trim();
+    if (reply.length < 2) return;
+    setBusy(d.id);
+    setMsg(null);
+    try {
+      await api(`/disputes/${d.id}/reply`, { attendant: id, reply });
+      setDraft((x) => ({ ...x, [d.id]: '' }));
+    } catch (e) {
+      setMsg(st((e as ApiError).message));
+    } finally {
+      setBusy(null);
+    }
+  }
+  const open = disputes.filter((d) => d.status === 'open').length;
+  return (
+    <div className="card stack">
+      <h3 style={{ margin: 0 }}>
+        {t('reportsTitle')} {open > 0 && <span className="badge warn">{open}</span>}
+      </h3>
+      <div className="small muted">{t('reportsWhy')}</div>
+      {disputes.length === 0 && <div className="small muted">{t('noReports')}</div>}
+      {disputes.slice(0, 8).map((d) => (
+        <div key={d.id} className="dispute-row">
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <a href={`/receipts/${d.paymentHash}`} className="mono">
+              {matchCode(d.paymentHash)}
+            </a>{' '}
+            · {d.receipt ? `${rp(d.receipt.shares.attendant)} · ${wib(d.receipt.startedAt)}` : ''}
+            <div className="small">{REASON_LABEL[d.reason] ?? d.reason}</div>
+            {d.note && <div className="small muted">“{d.note}”</div>}
+            {d.attendantReply ? (
+              <div className="small">
+                {t('yourAnswer')}: “{d.attendantReply}”
+              </div>
+            ) : d.status === 'open' ? (
+              <form
+                className="row wrap"
+                style={{ marginTop: 6 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void send(d);
+                }}
+              >
+                <input
+                  aria-label={t('yourAnswer')}
+                  maxLength={300}
+                  placeholder={t('answerPlaceholder')}
+                  value={draft[d.id] ?? ''}
+                  onChange={(e) => setDraft((x) => ({ ...x, [d.id]: e.target.value }))}
+                  style={{ flex: 1, minWidth: 180 }}
+                />
+                <button className="btn" disabled={busy !== null || (draft[d.id] ?? '').trim().length < 2}>
+                  {busy === d.id ? <span className="spinner" /> : null} {t('sendAnswer')}
+                </button>
+              </form>
+            ) : null}
+          </div>
+          <span className={`badge ${d.status === 'refunded' ? 'warn' : d.status === 'rejected' ? 'ok' : 'warn'}`}>{DISPUTE_STATUS[d.status] ?? d.status}</span>
+        </div>
+      ))}
+      {msg && <div className="banner bad small">{msg}</div>}
+    </div>
+  );
+}
+
+/** "19 Dec 16.16" in Surabaya time, for records that span days. */
+function wibDateTime(t: number) {
+  return new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
 interface SupervisorView {
-  perPoint: { point: Point; count: number; motorbikes?: number; cars?: number; share: number; lastPaidAt?: number | null; online?: boolean }[];
+  perPoint: { point: Point; count: number; motorbikes?: number; cars?: number; share: number; lastPaidAt?: number | null; online?: boolean; openComplaints?: number }[];
   total: number;
   heldOnNode: number | null;
   recent: Receipt[];
 }
 
 export function SupervisorPage({ compact = false }: { compact?: boolean }) {
+  const { t } = useT();
   const { data, error, reload } = useLive<SupervisorView>('/supervisor', 4000);
   if (!data) return <Waiting error={error} title="Supervisor" onRetry={reload} />;
   return (
@@ -273,28 +363,29 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div>
           <div className="kicker">Korlap · supervisor</div>
-          <h1 className="page-title">Supervisor share, paid in the same payment</h1>
+          <h1 className="page-title">{t('supTitle')}</h1>
         </div>
       )}
       <div className="card">
-        <Kpi label="Earned today" value={rp(data.total)} color="var(--sup)" />
+        <Kpi label={t('earnedToday')} value={rp(data.total)} color="var(--sup)" />
         <div className="small muted">
-          Kept on the supervisor&apos;s own node: {rp(data.heldOnNode)}. That includes earlier days not yet redeemed to the bank, so it is more than today&apos;s figure.
+          {rp(data.heldOnNode)}: {t('supHeld')}
         </div>
       </div>
       {!compact && (
         <div className="card">
-          <h3>Per point</h3>
+          <h3>{t('perPoint')}</h3>
           <div className="scroll-x">
-            <table tabIndex={0}>
+            <table tabIndex={0} className="cards-sm">
               <thead>
                 <tr>
-                  <th>Point</th>
-                  <th>Attendant</th>
+                  <th>{t('point')}</th>
+                  <th>{t('attendant')}</th>
                   <th className="num">Motor</th>
                   <th className="num">Mobil</th>
-                  <th className="num">Share</th>
-                  <th>Last paid</th>
+                  <th className="num">{t('share')}</th>
+                  <th className="num">{t('complaints')}</th>
+                  <th>{t('lastPaid')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -302,19 +393,22 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
                   const idleMin = p.lastPaidAt ? Math.floor((Date.now() - p.lastPaidAt) / 60_000) : null;
                   return (
                     <tr key={p.point.id}>
-                      <td>
+                      <td data-label={t('point')}>
                         {p.point.street} <span className="muted small">{p.point.id}</span>
                       </td>
-                      <td>
+                      <td data-label={t('attendant')}>
                         <span className={`dot ${p.online === false ? 'bad' : 'ok'}`} aria-hidden="true" /> {p.point.attendantName}
-                        {p.online === false && <span className="small" style={{ color: 'var(--bad)' }}> · node offline</span>}
+                        {p.online === false && <span className="small" style={{ color: 'var(--bad)' }}> · {t('nodeOffline')}</span>}
                       </td>
-                      <td className="num">{p.motorbikes ?? p.count}</td>
-                      <td className="num">{p.cars ?? 0}</td>
-                      <td className="num">{rp(p.share)}</td>
-                      <td className="small">
-                        {p.lastPaidAt ? wib(p.lastPaidAt) : 'none today'}
-                        {idleMin !== null && idleMin >= 120 && <span style={{ color: 'var(--warn)' }}> · quiet {Math.floor(idleMin / 60)} h</span>}
+                      <td className="num" data-label="Motor">{p.motorbikes ?? p.count}</td>
+                      <td className="num" data-label="Mobil">{p.cars ?? 0}</td>
+                      <td className="num" data-label={t('share')}>{rp(p.share)}</td>
+                      <td className="num" data-label={t('complaints')}>
+                        {p.openComplaints ? <span className="badge warn">{p.openComplaints}</span> : 0}
+                      </td>
+                      <td className="small" data-label={t('lastPaid')}>
+                        {p.lastPaidAt ? wib(p.lastPaidAt) : t('noneToday')}
+                        {idleMin !== null && idleMin >= 120 && <span style={{ color: 'var(--warn)' }}> · {t('quiet')} {Math.floor(idleMin / 60)} h</span>}
                       </td>
                     </tr>
                   );
@@ -322,11 +416,11 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
               </tbody>
             </table>
           </div>
-          <div className="small muted">A point quiet for two hours or more is marked, so the supervisor can check on the attendant or the QR.</div>
+          <div className="small muted">{t('quietHint')}</div>
         </div>
       )}
       <div className="card">
-        <h3>Live</h3>
+        <h3>{t('live')}</h3>
         <Feed receipts={data.recent.slice(0, compact ? 5 : 20)} show="supervisor" />
       </div>
     </div>
@@ -455,11 +549,11 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
         {!compact && <div className="card">
-          <div className="kpi-label">Fee updates (gossip budget)</div>
+          <div className="kpi-label">Split changes in the last {data.gossip.windowMin} min</div>
           <div className="mono" style={{ fontSize: 28, fontWeight: 700 }}>
             {data.gossip.used}/{data.gossip.burst}
           </div>
-          <div className="small muted">per channel in {data.gossip.windowMin} min. Fiber spreads a burst of 10, then one a minute, so KARCIS refuses more.</div>
+          <div className="small muted">The network passes on up to {data.gossip.burst} fee changes at once, then one a minute, so KARCIS stops the city at that limit.</div>
         </div>}
       </div>
 
@@ -490,7 +584,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           ) : (
             preview && (
               <div className="scroll-x">
-                <table tabIndex={0}>
+                <table tabIndex={0} className="cards-sm">
                   <thead>
                     <tr>
                       <th>Tariff</th>
@@ -502,9 +596,9 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
                   <tbody>
                     {preview.map((p) => (
                       <tr key={p.t}>
-                        <td>{rp(p.t)}</td>
-                        {([['a', 'a0'], ['c', 'c0'], ['s', 's0']] as const).map(([n, o]) => (
-                          <td key={n} className="num">
+                        <td data-label="Tariff">{rp(p.t)}</td>
+                        {([['a', 'a0', 'Attendant'], ['c', 'c0', 'City'], ['s', 's0', 'Supervisor']] as const).map(([n, o, label]) => (
+                          <td key={n} className="num" data-label={label}>
                             {p[o] !== null && p[o] !== p[n] && <span className="muted small" style={{ textDecoration: 'line-through' }}>{rp(p[o])} </span>}
                             {rp(p[n])}
                           </td>
@@ -556,7 +650,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
       <div className="card">
         <h3>Revenue per point today</h3>
         <div className="scroll-x">
-          <table tabIndex={0}>
+          <table tabIndex={0} className="cards-sm">
             <thead>
               <tr>
                 <th>Point</th>
@@ -576,12 +670,12 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
                       {p.point.id} · {p.point.attendantName}
                     </div>
                   </td>
-                  <td className="num">{p.count}</td>
-                  <td className="num">{rp(p.takings)}</td>
-                  <td className="num">{rp(p.city)}</td>
-                  <td className="num">{rp(p.attendant)}</td>
+                  <td className="num" data-label="Vehicles">{p.count}</td>
+                  <td className="num" data-label="Digital takings">{rp(p.takings)}</td>
+                  <td className="num" data-label="City">{rp(p.city)}</td>
+                  <td className="num" data-label="Attendant">{rp(p.attendant)}</td>
                   {!compact && (
-                    <td>
+                    <td data-label="Quota mode">
                       <QuotaControl attendant={p.point.attendant} quota={p.quota} onSet={setQuota} />
                     </td>
                   )}
@@ -609,22 +703,20 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
             <div className="small muted">Sends tIDR back to the hub over Fiber at fee 0, which refills the hub → supervisor → city channels.</div>
             <div className="row">
               <button className="btn" onClick={() => redeem('city')}>
-                Redeem Rp10.000 (city)
-              </button>
-              <button className="btn" onClick={() => redeem('supervisor')}>
-                Redeem Rp10.000 (supervisor)
+                Redeem Rp10.000 of the city&apos;s share
               </button>
             </div>
+            <div className="small muted">The supervisor redeems their own share from the supervisor page.</div>
           </div>
           <div className="card">
             <h3>Regulation history</h3>
             <div className="scroll-x">
-            <table tabIndex={0}>
+            <table tabIndex={0} className="cards-sm">
               <thead>
                 <tr>
                   <th>v</th>
                   <th>Split</th>
-                  <th>Effective</th>
+                  <th>Effective (WIB)</th>
                   <th className="num">Reached wallets</th>
                   <th className="num">First payment</th>
                 </tr>
@@ -635,13 +727,13 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
                   const max = prop ? Math.max(...Object.values(prop).map((x) => x ?? Infinity)) : null;
                   return (
                     <tr key={h.version}>
-                      <td className="mono">v{h.version}</td>
-                      <td className="mono">
+                      <td className="mono" data-label="Version">v{h.version}</td>
+                      <td className="mono" data-label="Split (city/attendant/supervisor)">
                         {h.city}/{h.attendant}/{h.supervisor}
                       </td>
-                      <td className="small">{h.applied_at ? new Date(h.applied_at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }) : `scheduled ${new Date(h.effective_at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' })}`}</td>
-                      <td className="num">{max === null ? '–' : Number.isFinite(max) ? `${(max / 1000).toFixed(1)} s` : 'not yet'}</td>
-                      <td className="num">{h.first_payment_at && h.applied_at ? `+${((h.first_payment_at - h.applied_at) / 1000).toFixed(1)} s` : '–'}</td>
+                      <td className="small" data-label="Effective (WIB)">{h.applied_at ? wibDateTime(h.applied_at) : `scheduled ${wibDateTime(h.effective_at)}`}</td>
+                      <td className="num" data-label="Reached wallets">{max === null ? '–' : Number.isFinite(max) ? `${(max / 1000).toFixed(1)} s` : 'not yet'}</td>
+                      <td className="num" data-label="First payment">{h.first_payment_at && h.applied_at ? `+${((h.first_payment_at - h.applied_at) / 1000).toFixed(1)} s` : '–'}</td>
                     </tr>
                   );
                 })}
@@ -695,6 +787,8 @@ function DisputeQueue() {
             · {d.receipt ? `${d.receipt.pointId} · ${rp(d.receipt.tariff)} · ${wib(d.receipt.startedAt)}` : ''}
             <div className="small">{REASON_LABEL[d.reason] ?? d.reason}</div>
             {d.note && <div className="small muted">“{d.note}”</div>}
+            {d.attendantReply && <div className="small">Attendant&apos;s answer: “{d.attendantReply}”</div>}
+            {d.status === 'open' && !d.attendantReply && <div className="small muted">No answer from the attendant yet.</div>}
             {d.resolution?.legs && (
               <div className="small muted">
                 {d.resolution.legs.map((l) => `${ROLE_LABEL[l.from] ?? l.from} ${rp(l.amount)} ${l.status}`).join(' · ')}

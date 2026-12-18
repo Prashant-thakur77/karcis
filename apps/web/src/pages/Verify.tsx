@@ -71,7 +71,9 @@ export default function VerifyPage() {
         const why =
           r.status !== 'Success'
             ? `payment status is ${r.status}`
-            : p.attendant && r.attendant !== p.attendant
+            : r.refunded
+              ? 'refunded to the motorist after a report, so it is not income'
+              : p.attendant && r.attendant !== p.attendant
               ? `paid to ${r.attendant}, not ${p.attendant}`
               : Number(r.shares.attendant) !== line.share
                 ? `receipt says ${rp(Number(r.shares.attendant))}, the statement says ${rp(line.share)}`
@@ -124,7 +126,8 @@ export default function VerifyPage() {
         <h1 className="page-title">Check an income statement</h1>
         <p className="lead-app">
           An attendant can download 30 days of takings from their page. Drop that file here. The page recomputes the digest in your browser and checks every payment against its public
-          receipt, so you do not have to trust the attendant, or KARCIS, about what was earned.
+          receipt, so an edited, added or refunded line shows up. The receipts are KARCIS&apos;s record of what each node reported; Fiber payments are off-chain, so a lender who wants
+          more can ask the attendant to open their own node and compare.
         </p>
       </div>
 

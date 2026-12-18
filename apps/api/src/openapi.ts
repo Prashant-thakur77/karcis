@@ -7,7 +7,7 @@ export const OPENAPI = {
   openapi: '3.1.0',
   info: {
     title: 'KARCIS API',
-    version: '0.10.0',
+    version: '0.11.0',
     summary: 'Street-parking payments split between attendant, supervisor and city inside one Fiber payment.',
     description:
       'Every balance is read from the Fiber nodes (fnn v0.10.1, CKB testnet). The tIDR token, top-ups and the bank transfer after a cash-out are mocked. Write routes drive the shared public demo and are rate-limited.',
@@ -90,6 +90,17 @@ export const OPENAPI = {
           },
         },
         responses: ok('The dispute'),
+      },
+    },
+    '/api/disputes/{id}/reply': {
+      post: {
+        summary: "The attendant's answer to a report, once, while it is open",
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['attendant', 'reply'], properties: { attendant: { type: 'string' }, reply: { type: 'string', minLength: 2, maxLength: 300 } } } } },
+        },
+        responses: { '200': { description: 'The report with the answer' }, '403': { description: 'The report is about another attendant' }, '409': { description: 'Already answered or already decided' } },
       },
     },
     '/api/disputes/{id}/resolve': {

@@ -43,7 +43,7 @@ export function ReceiptsPage() {
                 <td className="num">{rp(r.shares.supervisor)}</td>
                 <td className="num">{r.scanToPaidMs !== null ? `${(r.scanToPaidMs / 1000).toFixed(2)} s` : '–'}</td>
                 <td>
-                  <StatusBadge status={r.status} exact={r.exact} />
+                  <StatusBadge status={r.refunded ? 'Refunded' : r.status} exact={r.exact} />
                 </td>
                 <td className="mono tiny">
                   <Link to={`/receipts/${r.paymentHash}`}>{short(r.paymentHash)}</Link>
@@ -74,13 +74,13 @@ export function ReceiptPage() {
   return (
     <div className="stack" style={{ maxWidth: 820, margin: '0 auto' }}>
       <Link to="/receipts" className="small">
-        ← all receipts
+        ← Semua struk · all receipts
       </Link>
       <h1 className="sr-only">Receipt {matchCode(r.paymentHash)}</h1>
       <div className="card stack receipt-plain">
         <div className="row between wrap">
           <div>
-            <div className="kicker">{ok ? 'Lunas · Paid' : r.status}</div>
+            <div className="kicker">{r.refunded ? 'Dikembalikan · Refunded' : ok ? 'Lunas · Paid' : r.status}</div>
             <div style={{ fontSize: 24, fontWeight: 800 }}>
               {rp(r.tariff)} · {r.vehicleClass === 'car' ? 'Mobil' : 'Motor'} · {r.pointId}
             </div>
@@ -93,6 +93,12 @@ export function ReceiptPage() {
         </div>
         {ok && (
           <div className="small">
+            Dari {rp(r.tariff)} Anda, jukir menerima {rp(r.shares.attendant)}, Pemkot {rp(r.shares.city)} dan korlap {rp(r.shares.supervisor)}, masing-masing di node sendiri, dalam satu
+            pembayaran ini.
+          </div>
+        )}
+        {ok && (
+          <div className="small muted">
             Of your {rp(r.tariff)}, the attendant got {rp(r.shares.attendant)}, the city {rp(r.shares.city)} and the supervisor {rp(r.shares.supervisor)}, each on their own node,
             inside this one payment{r.scanToPaidMs ? ` (${(r.scanToPaidMs / 1000).toFixed(2)} s)` : ''}.
           </div>

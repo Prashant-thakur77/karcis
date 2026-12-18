@@ -104,8 +104,10 @@ await check('city exports the ledger and daily totals for a date range', async (
 
 await check('supervisor sees motorbikes, cars and last payment per point', async () => {
   const s = await page('/supervisor');
-  await s.getByRole('columnheader', { name: 'Last paid' }).waitFor({ timeout: 10000 });
-  await s.getByRole('columnheader', { name: 'Motor' }).waitFor();
+  // On a phone the table turns into one card per point, so look for the labelled cells, in either language.
+  await s.locator('td[data-label="Motor"]').first().waitFor({ timeout: 10000 });
+  await s.locator('td[data-label="Mobil"]').first().waitFor();
+  await s.locator('td[data-label="Last paid"], td[data-label="Terakhir bayar"]').first().waitFor();
 });
 
 if (camera)

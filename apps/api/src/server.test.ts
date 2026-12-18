@@ -204,7 +204,7 @@ describe('city audit', () => {
   it('the daily summary has one header line and refuses a malformed date', async () => {
     const r = await app.inject('/api/city/daily.csv');
     expect(r.statusCode).toBe(200);
-    expect(r.body.split('\n')[0]).toBe('day_wib,point,payments,motorbikes,cars,takings,attendant_share,city_share,supervisor_share,failed_attempts');
+    expect(r.body.split('\n')[0]).toBe('day_wib,point,payments,motorbikes,cars,takings,attendant_share,city_share,supervisor_share,failed_attempts,refunded');
     expect((await app.inject('/api/city/daily.csv?from=18-12-2026')).statusCode).toBe(400);
   });
 });
@@ -219,6 +219,46 @@ describe('disputes', () => {
     expect(r.statusCode).toBe(200);
     expect(Array.isArray(r.json().disputes)).toBe(true);
     expect((await post('/api/disputes/999999/resolve', { action: 'reject' })).statusCode).toBe(404);
+  });
+});
+
+describe('refunds and the attendant\'s answer', () => {
+  // A second service on its own database, seeded with two paid motorbike payments, one of them refunded.
+  const db = openDb(':memory:');
+  const k = new Karcis(db);
+  const now = Date.now();
+  const seed = (hash: string, at: number) => {
+    db.prepare(
+      "INSERT INTO scans (hash, point_id, attendant, vehicle_class, tariff, attendant_amount, fees_json, hops_json, split_version, invoice, max_fee_amount, max_fee_rate, quota_met, created_at, expires_at) VALUES (?, 'SBY-TJN-01', 'attendant-a', 'motorbike', 2000, 800, '{\"hub\":0,\"supervisor\":200,\"city\":1000}', '{}', 1, 'inv', 1200, 0, 0, ?, ?)",
+    ).run(hash, at, at + 600_000);
+    db.prepare("INSERT INTO payments (hash, payer, status, started_at, paid_at, updated_at) VALUES (?, 'motorist-1', 'Success', ?, ?, ?)").run(hash, at, at, at);
+  };
+  const kept = '0x' + '11'.repeat(32);
+  const gone = '0x' + '22'.repeat(32);
+  seed(kept, now - 60_000);
+  seed(gone, now - 30_000);
+  db.prepare("INSERT INTO disputes (payment_hash, reason, status, created_at, resolved_at) VALUES (?, 'not_recognised', 'refunded', ?, ?)").run(gone, now, now);
+
+  it('a refunded payment leaves the statement, its digest and the daily totals', () => {
+    const st = k.statement('attendant-a', 7);
+    expect(st.total.payments).toBe(1);
+    expect(st.total.earned).toBe(800);
+    expect(st.refunded.map((r) => r.paymentHash)).toEqual([gone]);
+    expect(k.statementCsv('attendant-a', 7)).toContain(`# refunded, not counted:`);
+    const day = k.dailySummaryCsv().split('\n')[1]!.split(',');
+    expect(day.slice(2, 3).concat(day.slice(-1))).toEqual(['1', '1']);
+    expect(k.receipt(gone)!.refunded).toBe(true);
+  });
+  it('the attendant answers an open report once, and only about their own payment', async () => {
+    const d = (await k.openDispute(kept, 'attendant_asked_cash')) as { id: number };
+    expect(() => k.replyDispute(d.id, 'attendant-b', 'not mine')).toThrow(/another attendant/);
+    expect(k.replyDispute(d.id, 'attendant-a', 'I gave the change in cash').attendantReply).toBe('I gave the change in cash');
+    expect(() => k.replyDispute(d.id, 'attendant-a', 'again')).toThrow(/already answered/);
+    expect(k.disputesFor('attendant-a')[0]!.attendantReply).toBe('I gave the change in cash');
+  });
+  it('the reply route checks its input', async () => {
+    expect((await post('/api/disputes/1/reply', { attendant: 'attendant-z', reply: 'hello' })).statusCode).toBe(400);
+    expect((await post('/api/disputes/999999/reply', { attendant: 'attendant-a', reply: 'hello' })).statusCode).toBe(404);
   });
 });
 

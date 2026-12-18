@@ -28,6 +28,9 @@ interface PayResp {
 }
 interface MotoristView {
   balance: number | null;
+  /** One payment can spend at most the fullest prepaid channel. */
+  largestPayment?: number | null;
+  channels?: number;
   prepaidChannel: { outpoint: string; oneWay: boolean; capacity: number } | null;
   recent: Receipt[];
 }
@@ -41,7 +44,7 @@ type Phase =
   | { k: 'failed'; scan?: ScanResp; message: string; code?: string };
 
 export default function Wallet({ embedded = false, persona: fixedPersona }: { embedded?: boolean; persona?: 'motorist-1' | 'motorist-2' }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const st = useServerText();
   const [params] = useSearchParams();
   const [persona, setPersona] = useState<'motorist-1' | 'motorist-2'>(
@@ -50,7 +53,11 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
   const { data: config } = useLive<Config>('/config', 30_000);
   const { data: me, reload } = useLive<MotoristView>(`/motorist/${persona}`, 8000);
   const [pointId, setPointId] = useState<string>(params.get('point') ?? 'SBY-TJN-01');
-  const [vc, setVc] = useState<'motorbike' | 'car'>((params.get('class') as 'car') ?? 'motorbike');
+  // The vest QR may carry the class; otherwise the wallet remembers the last one used.
+  const [vc, setVc] = useState<'motorbike' | 'car'>(
+    () => (params.get('class') as 'car' | null) ?? (localStorage.getItem('karcis-class') === 'car' ? 'car' : 'motorbike'),
+  );
+  useEffect(() => localStorage.setItem('karcis-class', vc), [vc]);
   const [phase, setPhase] = useState<Phase>({ k: 'pick' });
   const [details, setDetails] = useState(false);
   const [camera, setCamera] = useState(false);
@@ -80,7 +87,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
 
   async function pay(scan: ScanResp, attempt = 0): Promise<void> {
     if (Date.now() > scan.expiresAt) return setPhase({ k: 'failed', scan, message: t('ticketExpired'), code: 'expired' });
-    if (attempt === 0 && typeof me?.balance === 'number' && me.balance < scan.tariff) return setPhase({ k: 'failed', scan, message: t('lowBalance'), code: 'low_balance' });
+    if (attempt === 0 && typeof me?.balance === 'number' && (me.largestPayment ?? me.balance) < scan.tariff) return setPhase({ k: 'failed', scan, message: t('lowBalance'), code: 'low_balance' });
     const since = performance.now();
     setPhase({ k: 'paying', scan, since });
     try {
@@ -132,19 +139,19 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
           </div>
           {!fixedPersona && (
             <select value={persona} onChange={(e) => setPersona(e.target.value as 'motorist-1')} style={{ width: 'auto' }} aria-label="Demo wallet">
-              <option value="motorist-1">Demo wallet 1</option>
-              <option value="motorist-2">Demo wallet 2</option>
+              <option value="motorist-1">{lang === 'id' ? 'Dompet demo 1' : 'Demo wallet 1'}</option>
+              <option value="motorist-2">{lang === 'id' ? 'Dompet demo 2' : 'Demo wallet 2'}</option>
             </select>
           )}
         </div>
         <div className="row wrap small muted" style={{ marginTop: 6 }}>
           <span>{t('prepaid')}</span>
-          <MockBadge>tIDR test token</MockBadge>
-          <MockBadge>hosted demo wallet</MockBadge>
+          <MockBadge>{lang === 'id' ? 'token uji tIDR' : 'tIDR test token'}</MockBadge>
+          <MockBadge>{lang === 'id' ? 'dompet demo di server' : 'hosted demo wallet'}</MockBadge>
         </div>
         <div className="row small" style={{ marginTop: 8 }}>
           <button className="btn ghost" style={{ padding: '4px 10px' }} aria-expanded={topUpNote} onClick={() => setTopUpNote((v) => !v)}>
-            {t('topUp')} <MockBadge />
+            {t('topUp')} <MockBadge>{t('mocked')}</MockBadge>
           </button>
         </div>
         {topUpNote && <div className="banner info small" style={{ marginTop: 8 }}>{t('topUpNote')}</div>}
@@ -193,7 +200,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
               {t('car')} · {rp(config?.tariffs.car ?? 5000)}
             </button>
           </div>
-          <button className="btn primary big" disabled={phase.k === 'scanning' || !point} onClick={() => getTicket()}>
+          <button className={`btn primary big${embedded ? " stick-bottom" : ""}`} disabled={phase.k === 'scanning' || !point} onClick={() => getTicket()}>
             {phase.k === 'scanning' ? <span className="spinner" /> : null} {t('getTicket')}
           </button>
         </div>

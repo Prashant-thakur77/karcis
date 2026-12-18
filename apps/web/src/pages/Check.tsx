@@ -100,7 +100,7 @@ export default function CheckPage() {
             </div>
             {rep && (
               <div className="small muted">
-                Checked {new Date(rep.at).toLocaleTimeString()} in {rep.tookMs} ms · split v{rep.split.version}: attendant {rep.split.attendant}%, city {rep.split.city}%, supervisor{' '}
+                Checked {new Date(rep.at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' })} WIB in {rep.tookMs} ms · split v{rep.split.version}: attendant {rep.split.attendant}%, city {rep.split.city}%, supervisor{' '}
                 {rep.split.supervisor}% · {rep.payments} payments so far
               </div>
             )}

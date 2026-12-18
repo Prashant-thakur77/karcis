@@ -9,7 +9,7 @@ import { computeSplit, cityRate, supervisorRate, type Split, type VehicleClass }
 import type { DB } from './db.js';
 import { POINTS, pointById, tariffOf } from './catalog.js';
 import { nodes, tidrScriptJson } from '../../../scripts/lib.js';
-import { channelBetween, pubkeyOf, ATTENDANTS, type Attendant } from '../../../scripts/network.js';
+import { channelBetween, client, pubkeyOf, ATTENDANTS, type Attendant } from '../../../scripts/network.js';
 import { payInvoice, payerViewOfCityFee, scan as scanRoute, type Scan } from '../../../scripts/pay.js';
 import type { NodeRole } from '../../../scripts/roles.js';
 
@@ -318,7 +318,7 @@ export class Karcis extends EventEmitter {
 
   receipt(hash: string) {
     const r = this.db
-      .prepare('SELECT s.*, p.payer, p.status, p.error, p.started_at, p.paid_at, p.scan_to_paid_ms, p.deltas_json, p.exact, p.route_json FROM scans s LEFT JOIN payments p ON p.hash = s.hash WHERE s.hash = ?')
+      .prepare('SELECT s.*, p.payer, p.status, p.error, p.started_at, p.paid_at, p.scan_to_paid_ms, p.deltas_json, p.exact, p.route_json, d.status AS dispute_status FROM scans s LEFT JOIN payments p ON p.hash = s.hash LEFT JOIN disputes d ON d.payment_hash = s.hash WHERE s.hash = ?')
       .get(hash) as Row | undefined;
     return r ? shapeReceipt(r) : null;
   }
@@ -326,8 +326,8 @@ export class Karcis extends EventEmitter {
   receipts(limit = 100, filter: { attendant?: string; since?: number } = {}) {
     const rows = this.db
       .prepare(
-        `SELECT s.*, p.payer, p.status, p.error, p.started_at, p.paid_at, p.scan_to_paid_ms, p.deltas_json, p.exact, p.route_json
-         FROM scans s JOIN payments p ON p.hash = s.hash
+        `SELECT s.*, p.payer, p.status, p.error, p.started_at, p.paid_at, p.scan_to_paid_ms, p.deltas_json, p.exact, p.route_json, d.status AS dispute_status
+         FROM scans s JOIN payments p ON p.hash = s.hash LEFT JOIN disputes d ON d.payment_hash = s.hash
          WHERE (? IS NULL OR s.attendant = ?) AND (? IS NULL OR p.started_at >= ?)
          ORDER BY p.started_at DESC LIMIT ?`,
       )
@@ -387,14 +387,15 @@ export class Karcis extends EventEmitter {
   dailySummaryCsv(from?: string, to?: string): string {
     const lo = from ? Date.parse(`${from}T00:00:00+07:00`) : 0;
     const hi = to ? Date.parse(`${to}T00:00:00+07:00`) + 86_400_000 : Infinity;
-    const by = new Map<string, { day: string; point: string; payments: number; motorbikes: number; cars: number; takings: number; attendant: number; city: number; supervisor: number; failed: number }>();
+    const by = new Map<string, { day: string; point: string; payments: number; motorbikes: number; cars: number; takings: number; attendant: number; city: number; supervisor: number; failed: number; refunded: number }>();
     for (const r of this.receipts(100_000)) {
       const t = r.startedAt ?? 0;
       if (r.status === 'Scanned' || t < lo || t >= hi) continue;
       const day = new Date(t + 7 * 3_600_000).toISOString().slice(0, 10);
       const k = `${day} ${r.pointId}`;
-      const e = by.get(k) ?? { day, point: r.pointId, payments: 0, motorbikes: 0, cars: 0, takings: 0, attendant: 0, city: 0, supervisor: 0, failed: 0 };
-      if (r.status === 'Success') {
+      const e = by.get(k) ?? { day, point: r.pointId, payments: 0, motorbikes: 0, cars: 0, takings: 0, attendant: 0, city: 0, supervisor: 0, failed: 0, refunded: 0 };
+      if (r.status === 'Success' && r.refunded) e.refunded++;
+      else if (r.status === 'Success') {
         e.payments++;
         if (r.vehicleClass === 'car') e.cars++;
         else e.motorbikes++;
@@ -406,7 +407,7 @@ export class Karcis extends EventEmitter {
       by.set(k, e);
     }
     const rows = [...by.values()].sort((a, b) => a.day.localeCompare(b.day) || a.point.localeCompare(b.point));
-    return ['day_wib,point,payments,motorbikes,cars,takings,attendant_share,city_share,supervisor_share,failed_attempts', ...rows.map((e) => Object.values(e).join(','))].join('\n');
+    return ['day_wib,point,payments,motorbikes,cars,takings,attendant_share,city_share,supervisor_share,failed_attempts,refunded', ...rows.map((e) => Object.values(e).join(','))].join('\n');
   }
 
   /**
@@ -415,8 +416,10 @@ export class Karcis extends EventEmitter {
    */
   statement(att: Attendant, days = 30) {
     const since = this.todayStart() - (days - 1) * 86_400_000;
-    const rows = this.receipts(100_000, { attendant: att, since })
-      .filter((r) => r.status === 'Success')
+    const all = this.receipts(100_000, { attendant: att, since }).filter((r) => r.status === 'Success');
+    const refunded = all.filter((r) => r.refunded).sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0));
+    const rows = all
+      .filter((r) => !r.refunded)
       .sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0));
     const dayOf = (t: number) => new Date(t + 7 * 3_600_000).toISOString().slice(0, 10);
     const byDay = new Map<string, { day: string; payments: number; earned: number; motorbikes: number; cars: number }>();
@@ -442,6 +445,8 @@ export class Karcis extends EventEmitter {
       payments: rows.map((r) => ({ at: new Date(r.startedAt ?? 0).toISOString(), paymentHash: r.paymentHash, vehicle: r.vehicleClass, share: Number(r.shares.attendant) })),
       digest: createHash('sha256').update(hashes.join('\n')).digest('hex'),
       digestRule: 'sha256 of the payment hashes, oldest first, joined with a newline',
+      /** Paid, then refunded after a motorist's report: left out of the totals and the digest. */
+      refunded: refunded.map((r) => ({ at: new Date(r.startedAt ?? 0).toISOString(), paymentHash: r.paymentHash, share: Number(r.shares.attendant) })),
     };
   }
 
@@ -452,6 +457,7 @@ export class Karcis extends EventEmitter {
       `# ${st.total.payments} payments, ${st.total.earned} earned, digest ${st.digest} (${st.digestRule})`,
       'time_utc,payment_hash,vehicle,attendant_share',
       ...st.payments.map((p) => [p.at, p.paymentHash, p.vehicle, p.share].join(',')),
+      ...st.refunded.map((p) => `# refunded, not counted: ${p.at} ${p.paymentHash} ${p.share}`),
     ].join('\n');
   }
 
@@ -606,6 +612,34 @@ export class Karcis extends EventEmitter {
     return out;
   }
 
+  /** Reports against this attendant's payments, newest first, so they can see them and answer before the city decides. */
+  disputesFor(att: Attendant) {
+    return (
+      this.db
+        .prepare('SELECT d.* FROM disputes d JOIN scans s ON s.hash = d.payment_hash WHERE s.attendant = ? ORDER BY d.created_at DESC LIMIT 20')
+        .all(att) as Row[]
+    ).map((row) => ({ ...shapeDispute(row), receipt: this.receipt(row.payment_hash as string) }));
+  }
+
+  /** The attendant's side of a report. One answer, while the report is still open. */
+  replyDispute(id: number, att: Attendant, reply: string) {
+    const row = this.db.prepare('SELECT d.*, s.attendant FROM disputes d JOIN scans s ON s.hash = d.payment_hash WHERE d.id = ?').get(id) as Row | undefined;
+    if (!row) throw new KarcisError('not_found', 'dispute not found', 404);
+    if (row.attendant !== att) throw new KarcisError('forbidden', 'This report is about another attendant.', 403);
+    if (row.status !== 'open') throw new KarcisError('closed', 'The city has already decided this report.', 409);
+    if (row.attendant_reply) throw new KarcisError('duplicate', 'You have already answered this report.', 409);
+    this.db.prepare('UPDATE disputes SET attendant_reply = ?, replied_at = ? WHERE id = ?').run(reply, Date.now(), id);
+    this.emit('event', { type: 'dispute', id, status: 'open' });
+    return shapeDispute(this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row);
+  }
+
+  /** Every ready channel from one node to another (a motorist may have topped up more than once). */
+  async readyChannels(from: NodeRole, to: NodeRole) {
+    const pk = await pubkeyOf(to);
+    const { channels } = await client(from).listChannels({ pubkey: pk });
+    return channels.filter((c) => c.state.state_name === 'ChannelReady');
+  }
+
   /** What the reverse hops (city -> supervisor -> hub) can still forward for a transfer from `from`. */
   async reverseRoom(from: NodeRole): Promise<number | null> {
     try {
@@ -631,7 +665,8 @@ export class Karcis extends EventEmitter {
 
   async attendantView(att: Attendant) {
     const point = POINTS.find((p) => p.attendant === att)!;
-    const today = this.receipts(500, { attendant: att, since: this.todayStart() }).filter((r) => r.status === 'Success');
+    const paid = this.receipts(500, { attendant: att, since: this.todayStart() }).filter((r) => r.status === 'Success');
+    const today = paid.filter((r) => !r.refunded);
     let online = true;
     let held = 0;
     try {
@@ -645,15 +680,17 @@ export class Karcis extends EventEmitter {
       online,
       heldOnNode: held,
       cashOutRoom: await this.reverseRoom(att),
-      today: { count: today.length, total: today.reduce((s, r) => s + r.shares.attendant, 0) },
-      payments: today.slice(0, 50),
+      today: { count: today.length, total: today.reduce((s, r) => s + r.shares.attendant, 0), refunded: paid.length - today.length },
+      payments: paid.slice(0, 50),
+      disputes: this.disputesFor(att),
       quota: this.quota(att),
       split: this.currentSplit(),
     };
   }
 
   async supervisorView() {
-    const today = this.receipts(1000, { since: this.todayStart() }).filter((r) => r.status === 'Success');
+    const today = this.receipts(1000, { since: this.todayStart() }).filter((r) => r.status === 'Success' && !r.refunded);
+    const open = this.disputes(500).filter((d) => d.status === 'open');
     const per = await Promise.all(
       POINTS.map(async (p) => {
         const rs = today.filter((r) => r.pointId === p.id);
@@ -669,6 +706,7 @@ export class Karcis extends EventEmitter {
           share: rs.reduce((s, r) => s + r.shares.supervisor, 0),
           lastPaidAt: rs.reduce<number | null>((m, r) => Math.max(m ?? 0, r.paidAt ?? r.startedAt ?? 0) || m, null),
           online,
+          openComplaints: open.filter((d) => d.receipt?.pointId === p.id).length,
         };
       }),
     );
@@ -677,7 +715,7 @@ export class Karcis extends EventEmitter {
   }
 
   async cityView() {
-    const today = this.receipts(5000, { since: this.todayStart() }).filter((r) => r.status === 'Success');
+    const today = this.receipts(5000, { since: this.todayStart() }).filter((r) => r.status === 'Success' && !r.refunded);
     const per = POINTS.map((p) => {
       const rs = today.filter((r) => r.pointId === p.id);
       return {
@@ -703,13 +741,17 @@ export class Karcis extends EventEmitter {
   }
 
   async motoristView(m: 'motorist-1' | 'motorist-2') {
-    const ch = await channelBetween(m, 'hub').catch(() => undefined);
+    const chans = await this.readyChannels(m, 'hub').catch(() => null);
+    const ch = chans?.slice().sort((a, b) => Number(b.local_balance - a.local_balance))[0];
     const recent = (this.db.prepare('SELECT hash FROM payments WHERE payer = ? ORDER BY started_at DESC LIMIT 20').all(m) as { hash: string }[])
       .map((r) => this.receipt(r.hash))
       .filter(Boolean);
     return {
       persona: m,
-      balance: ch ? Number(ch.local_balance) : null,
+      /** Spendable across every prepaid channel to the hub; one payment can use at most the largest one. */
+      balance: chans ? chans.reduce((a, c) => a + Number(c.local_balance), 0) : null,
+      largestPayment: ch ? Number(ch.local_balance) : null,
+      channels: chans?.length ?? 0,
       prepaidChannel: ch ? { outpoint: ch.channel_outpoint, oneWay: ch.is_one_way, capacity: Number(ch.local_balance + ch.remote_balance) } : null,
       recent,
     };
@@ -744,6 +786,8 @@ function shapeDispute(r: Row) {
     createdAt: r.created_at as number,
     resolvedAt: (r.resolved_at as number) ?? null,
     resolution: r.resolution_json ? (JSON.parse(r.resolution_json as string) as unknown) : null,
+    attendantReply: (r.attendant_reply as string) ?? null,
+    repliedAt: (r.replied_at as number) ?? null,
   };
 }
 
@@ -769,6 +813,10 @@ function shapeReceipt(r: Row) {
     deltas: r.deltas_json ? JSON.parse(r.deltas_json as string) : null,
     exact: r.exact === null || r.exact === undefined ? null : Boolean(r.exact),
     route: r.route_json ? JSON.parse(r.route_json as string) : null,
+    /** Status of a motorist's report on this payment, if any. */
+    disputeStatus: (r.dispute_status as string) ?? null,
+    /** The shares went back to the motorist's bank, so this payment no longer counts as anyone's income. */
+    refunded: r.dispute_status === 'refunded' || r.dispute_status === 'refund_partial',
   };
 }
 

@@ -119,7 +119,7 @@ export default function ImpactPage() {
             <div>
               <dt>Attendants&apos; money held by the city at any moment today</dt>
               <dd>{bn(heldNow)}</dd>
-              <dd className="small muted">a day&apos;s share × {v.delay} h ÷ 24 h. With KARCIS the city never holds it.</dd>
+              <dd className="small muted">a day&apos;s share × {v.delay} h ÷ 24 h. With KARCIS the share lands on the attendant's own node inside the payment.</dd>
             </div>
             <div>
               <dt>Hours attendants spend waiting for earned money, a year</dt>

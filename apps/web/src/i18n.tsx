@@ -86,6 +86,41 @@ const STRINGS = {
   howLenderChecks: { id: 'Cara pemberi pinjaman memeriksa', en: 'How a lender checks it' },
   cityDeposit: { id: 'Setoran Pemkot hari ini', en: 'City deposit today' },
   backOnline: { id: 'Tersambung lagi.', en: 'Back online.' },
+  whyWait2: {
+    id: 'Sisanya tetap di node Anda; tidak ada orang lain yang bisa memindahkannya. Operator juga bisa mengisi ulang ruang itu.',
+    en: 'The rest stays on your node, where nobody else can move it. The operator can also refill that room.',
+  },
+  refunded: { id: 'dikembalikan', en: 'refunded' },
+  reported: { id: 'dilaporkan', en: 'reported' },
+  refundedToday: { id: 'pembayaran dikembalikan ke pengendara hari ini, tidak dihitung', en: 'payments refunded to the motorist today, not counted' },
+  codeHint: { id: 'Kode tebal sama dengan yang tampil di HP pengendara.', en: "The code in bold is the same one the motorist's phone shows." },
+  reportsTitle: { id: 'Laporan tentang pembayaran Anda', en: 'Reports about your payments' },
+  reportsWhy: {
+    id: 'Pengendara bisa melaporkan masalah dari struknya. Anda bisa menjawab sekali sebelum Pemkot memutuskan. Jika dikembalikan, bagian Anda dari pembayaran itu kembali ke pengendara.',
+    en: "A motorist can report a problem from the receipt. You can answer once before the city decides. If it is refunded, your share of that payment goes back to the motorist.",
+  },
+  yourAnswer: { id: 'Jawaban Anda', en: 'Your answer' },
+  sendAnswer: { id: 'Kirim jawaban', en: 'Send answer' },
+  answerPlaceholder: { id: 'Contoh: Saya memberi kembalian tunai, bukan meminta tunai.', en: 'For example: I gave change in cash, I did not ask for cash.' },
+  noReports: { id: 'Tidak ada laporan.', en: 'No reports.' },
+  supTitle: { id: 'Bagian korlap, dibayar dalam pembayaran yang sama', en: 'Supervisor share, paid in the same payment' },
+  supHeld: {
+    id: 'Tersimpan di node korlap sendiri. Termasuk hari-hari sebelumnya yang belum ditarik ke bank, jadi lebih besar dari angka hari ini.',
+    en: "Kept on the supervisor's own node. That includes earlier days not yet redeemed to the bank, so it is more than today's figure.",
+  },
+  perPoint: { id: 'Per titik', en: 'Per point' },
+  point: { id: 'Titik', en: 'Point' },
+  lastPaid: { id: 'Terakhir bayar', en: 'Last paid' },
+  complaints: { id: 'Laporan', en: 'Reports' },
+  noneToday: { id: 'belum ada hari ini', en: 'none today' },
+  quiet: { id: 'sepi', en: 'quiet' },
+  nodeOffline: { id: 'node mati', en: 'node offline' },
+  quietHint: {
+    id: 'Titik yang sepi dua jam atau lebih ditandai, supaya korlap bisa mengecek jukir atau QR-nya. Laporan terbuka dari pengendara dihitung per titik.',
+    en: 'A point quiet for two hours or more is marked, so the supervisor can check on the attendant or the QR. Open reports from motorists are counted per point.',
+  },
+  live: { id: 'Langsung', en: 'Live' },
+  language: { id: 'Bahasa', en: 'Language' },
 } satisfies Record<string, Record<Lang, string>>;
 
 type Key = keyof typeof STRINGS;
