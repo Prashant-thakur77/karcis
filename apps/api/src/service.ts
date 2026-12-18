@@ -376,6 +376,11 @@ export class Karcis extends EventEmitter {
       if (!inRange(t)) continue;
       lines.push({ t, cols: ['split_change', `v${x.version}`, '', '', '', '', x.attendant, x.city, x.supervisor, `v${x.version}`, x.applied_at ? 'applied' : 'scheduled', '', '', '', 'share columns are percentages; set from the city console'] });
     }
+    for (const x of this.db.prepare('SELECT * FROM topups ORDER BY created_at').all() as Row[]) {
+      const t = x.created_at as number;
+      if (!inRange(t)) continue;
+      lines.push({ t, cols: ['topup_simulated', `topup:${x.id}`, '', x.motorist, '', x.amount, '', '', '', '', x.status, '', '', '', 'QRIS top-up simulated; no money moved'] });
+    }
     for (const x of this.db.prepare('SELECT * FROM disputes ORDER BY created_at').all() as Row[]) {
       const t = (x.resolved_at as number | null) ?? (x.created_at as number);
       if (!inRange(t)) continue;
@@ -723,6 +728,29 @@ export class Karcis extends EventEmitter {
     return channels.filter((c) => c.state.state_name === 'ChannelReady');
   }
 
+  /**
+   * A motorist's QRIS top-up, simulated: no payment provider is connected and no money moves. It is recorded so the
+   * bank's queue and the audit ledger show what a real top-up would ask the bank to fund into the prepaid channel.
+   */
+  simulateTopUp(motorist: 'motorist-1' | 'motorist-2', amount: number) {
+    if (![20_000, 50_000, 100_000].includes(amount)) throw new KarcisError('bad_amount', 'Top up Rp20.000, Rp50.000 or Rp100.000.');
+    const at = Date.now();
+    const r = this.db.prepare("INSERT INTO topups (motorist, amount, status, created_at) VALUES (?, ?, 'simulated', ?)").run(motorist, amount, at);
+    this.emit('event', { type: 'topup', motorist, amount });
+    return {
+      id: Number(r.lastInsertRowid),
+      motorist,
+      amount,
+      status: 'simulated',
+      at,
+      note: 'Simulated: no QRIS provider is connected and no money moved. In a pilot the bank would receive this QRIS payment and fund the same amount of tIDR into your prepaid Fiber channel.',
+    };
+  }
+
+  topups(limit = 20) {
+    return this.db.prepare('SELECT * FROM topups ORDER BY created_at DESC LIMIT ?').all(limit);
+  }
+
   /** What the reverse hops (city -> supervisor -> hub) can still forward for a transfer from `from`. */
   async reverseRoom(from: NodeRole): Promise<number | null> {
     try {
@@ -841,7 +869,7 @@ export class Karcis extends EventEmitter {
   }
 
   async operatorView() {
-    return { nodes: await this.nodeDirectory(), liquidity: await this.liquidity(), transfers: this.transfers(), cashOutRoom: await this.reverseRoom('attendant-a') };
+    return { nodes: await this.nodeDirectory(), liquidity: await this.liquidity(), transfers: this.transfers(), cashOutRoom: await this.reverseRoom('attendant-a'), topups: this.topups() };
   }
 
   async tick() {

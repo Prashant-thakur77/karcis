@@ -102,6 +102,18 @@ await check('city exports the ledger and daily totals for a date range', async (
   if (!h1.startsWith('time_wib,time_utc,record') || !h2.startsWith('day_wib,point')) throw new Error(`${h1} | ${h2}`);
 });
 
+await check('motorist tops up by a simulated QRIS code and the operator sees the request', async () => {
+  const w = await page('/pay');
+  await w.getByRole('button', { name: /Isi saldo|Top up/ }).click();
+  await w.getByRole('button', { name: 'Rp20.000' }).click();
+  await w.getByText(/CONTOH|SAMPLE/).waitFor();
+  await w.getByRole('button', { name: /Simulasikan bank|Simulate the bank/ }).click();
+  await w.getByText(/diterima bank \(simulasi\)|received the payment \(simulated\)/).waitFor({ timeout: 15000 });
+  const o = await page('/operator');
+  await o.getByText(/Permintaan isi saldo|Top-up requests/).waitFor({ timeout: 10000 });
+  await o.getByText('Rp20.000').first().waitFor({ timeout: 10000 });
+});
+
 await check('supervisor sees motorbikes, cars and last payment per point', async () => {
   const s = await page('/supervisor');
   // On a phone the table turns into one card per point, so look for the labelled cells, in either language.

@@ -7,7 +7,7 @@ export const OPENAPI = {
   openapi: '3.1.0',
   info: {
     title: 'KARCIS API',
-    version: '0.12.0',
+    version: '0.13.0',
     summary: 'Street-parking payments split between attendant, supervisor and city inside one Fiber payment.',
     description:
       'Every balance is read from the Fiber nodes (fnn v0.10.1, CKB testnet). The tIDR token, top-ups and the bank transfer after a cash-out are mocked. Write routes drive the shared public demo and are rate-limited.',
@@ -90,6 +90,14 @@ export const OPENAPI = {
           },
         },
         responses: ok('The dispute'),
+      },
+    },
+    '/api/motorist/{id}/topup': {
+      post: {
+        summary: 'Record a simulated QRIS top-up (Rp20.000, Rp50.000 or Rp100.000). No provider is connected and no money moves',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', enum: ['motorist-1', 'motorist-2'] } }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['amount'], properties: { amount: { type: 'integer', enum: [20000, 50000, 100000] } } } } } },
+        responses: { '200': { description: 'The recorded top-up, status simulated' }, '400': { description: 'Another amount or an unknown wallet' } },
       },
     },
     '/api/operator/advance': {

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, ApiError, matchCode, rp, useLive, wib, type Config, type Receipt } from '../api';
 import { MockBadge, SplitBar, SplitLegend } from '../components';
 import { useServerText, useT } from '../i18n';
+import { TopUpSheet } from '../topup';
 
 interface ScanResp {
   paymentHash: string;
@@ -150,11 +151,11 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
           <MockBadge>{lang === 'id' ? 'dompet demo di server' : 'hosted demo wallet'}</MockBadge>
         </div>
         <div className="row small" style={{ marginTop: 8 }}>
-          <button className="btn ghost" style={{ padding: '4px 10px' }} aria-expanded={topUpNote} onClick={() => setTopUpNote((v) => !v)}>
-            {t('topUp')} <MockBadge>{t('mocked')}</MockBadge>
+          <button className="btn ghost" style={{ padding: '4px 10px' }} onClick={() => setTopUpNote(true)}>
+            {t('topUp')} <MockBadge>{lang === 'id' ? 'simulasi' : 'simulated'}</MockBadge>
           </button>
         </div>
-        {topUpNote && <div className="banner info small" style={{ marginTop: 8 }}>{t('topUpNote')}</div>}
+        {topUpNote && <TopUpSheet persona={persona} onClose={() => setTopUpNote(false)} />}
       </div>
 
       {(phase.k === 'pick' || phase.k === 'scanning') && (

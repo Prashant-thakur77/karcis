@@ -180,6 +180,11 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     const { id } = z.object({ id: z.enum(['motorist-1', 'motorist-2']) }).parse(req.params);
     return k.motoristView(id);
   });
+  app.post('/api/motorist/:id/topup', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {
+    const { id } = z.object({ id: z.enum(['motorist-1', 'motorist-2']) }).parse(req.params);
+    const b = z.object({ amount: z.number().int() }).parse(req.body);
+    return k.simulateTopUp(id, b.amount);
+  });
   app.get('/api/supervisor', async () => k.supervisorView());
   app.get('/api/city', async () => k.cityView());
   app.post('/api/city/split', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {

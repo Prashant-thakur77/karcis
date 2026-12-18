@@ -76,6 +76,13 @@ export function openDb(path: string): DB {
       created_at INTEGER NOT NULL,
       done_at INTEGER
     );
+    CREATE TABLE IF NOT EXISTS topups (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      motorist TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS disputes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       payment_hash TEXT NOT NULL UNIQUE,

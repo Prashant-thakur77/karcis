@@ -81,7 +81,7 @@ Each role has its own screen. The demo has no logins, so any visitor can open an
 
 | Who | Screen | What they do there |
 | --- | --- | --- |
-| Motorist (pengendara) | [/pay](https://karcis.prashantthakur.dev/pay) | Scan the vest QR (or pick the point), tap Pay. The paid screen shows a 4-character match code; the receipt can be shared to WhatsApp, and a problem can be reported from it. |
+| Motorist (pengendara) | [/pay](https://karcis.prashantthakur.dev/pay) | Scan the vest QR (or pick the point), tap Pay. The paid screen shows a 4-character match code; the receipt can be shared to WhatsApp, and a problem can be reported from it. Top up walks through a simulated QRIS payment: pick an amount, see a sample code, confirm; the request lands on the operator page and in the audit ledger, and no money moves. |
 | Attendant (jukir) | [/attendant/attendant-a](https://karcis.prashantthakur.dev/attendant/attendant-a) | Show my QR opens a full-screen code for the motorist. When a payment lands the screen flashes PAID with the same match code (vibration, optional sound). Your money card says what was earned today, what can be cashed out now and why the rest waits. Reports from motorists show up here, and the attendant can answer each one once before the city decides; a refunded payment is struck through and left out of his income and his statement. |
 | Supervisor (korlap) | [/supervisor](https://karcis.prashantthakur.dev/supervisor) | Per point: motorbikes and cars today, the supervisor's share, whether the attendant's node is up, the last payment, points quiet for two hours or more, and open reports per point. Redeem the supervisor's own share to the bank. |
 | City transport agency (Dishub) | [/city](https://karcis.prashantthakur.dev/city) | Change the split (starts from the split in force and asks for confirmation), switch quota mode, redeem the city's share, handle motorist reports (with the attendant's answer beside each) by a refund over Fiber, and export the audit ledger and daily totals for any date range. |
@@ -183,7 +183,7 @@ The same planner is a public endpoint, open to any origin: [`/api/v1/split?price
 | Live on CKB testnet | Mocked |
 | --- | --- |
 | Every payment is a real Fiber payment over 4 hops between 8 fnn v0.10.1 nodes, each with its own key | tIDR is a self-issued xUDT test token (1 unit = Rp1). It is not rupiah and not e-money |
-| Each share is a routing fee kept by its owner's node, read back with `list_channels` | Top-up: demo wallets are pre-funded with tIDR; no QRIS or bank money comes in |
+| Each share is a routing fee kept by its owner's node, read back with `list_channels` | Top-up: demo wallets are pre-funded with tIDR. The QRIS top-up screen is a simulation with a sample code no banking app can pay; it records the request and moves no money |
 | Split changes by `update_channel`, spread by gossip | The bank transfer after an attendant's cash-out |
 | Quota mode switches the city's fee to 0 by `update_channel` | Judge wallets are motorist nodes hosted by KARCIS |
 | Cash-out and redemption legs are real Fiber payments | Attendant, supervisor and city nodes have separate keys but run on one server |
@@ -211,10 +211,10 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 
 | Layer | Command | Last run |
 | --- | --- | --- |
-| Fee maths, RPC client, agents, API contract | `pnpm test` | 76 passed, 9 live tests skipped without nodes |
+| Fee maths, RPC client, agents, API contract | `pnpm test` | 78 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
 | Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 40 of 40 |
-| Each role on day one: match code, QR, not-found, split confirm, exports, camera scan, offline | `node e2e/roles.mjs` | 9 of 9 |
+| Each role on day one: match code, QR, not-found, split confirm, exports, simulated top-up, camera scan, offline | `node e2e/roles.mjs` | 10 of 10 |
 | Every main claim, live against the running nodes and the chain | `curl /api/v1/selfcheck` or [/check](https://karcis.prashantthakur.dev/check) | 8 of 8 hold |
 | The judge path in a real browser | `node e2e/flow.mjs` | paid, no console errors |
 | Numbers in the docs vs `measure/results.json` | `pnpm check-numbers` | 0 problems |

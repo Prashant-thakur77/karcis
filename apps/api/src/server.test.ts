@@ -282,6 +282,19 @@ describe('refunds and the attendant\'s answer', () => {
   });
 });
 
+describe('simulated top-up', () => {
+  it('records a top-up of a listed amount and puts it in the audit ledger, moving no money', async () => {
+    const r = await post('/api/motorist/motorist-1/topup', { amount: 50_000 });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().status).toBe('simulated');
+    expect((await app.inject('/api/city/audit.csv')).body).toMatch(/,topup_simulated,topup:\d+,,motorist-1,,50000,/);
+  });
+  it('refuses other amounts and unknown wallets', async () => {
+    expect((await post('/api/motorist/motorist-1/topup', { amount: 12_345 })).statusCode).toBe(400);
+    expect((await post('/api/motorist/motorist-9/topup', { amount: 50_000 })).statusCode).toBe(400);
+  });
+});
+
 describe('shared demo', () => {
   it('a valid split change is scheduled with a reset time 15 minutes after it takes effect', async () => {
     const r = await post('/api/city/split', { city: 40, attendant: 50, supervisor: 10, effectiveInSec: 0 });

@@ -2,6 +2,12 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.13.0 · top up, simulated
+
+- Motorist top-up, simulated end to end: the wallet's Top up opens a sheet to pick Rp20.000, Rp50.000 or Rp100.000, shows a sample payment code stamped SAMPLE with a 5-minute validity, and a button to simulate the bank receiving it. The code holds plain text, so a real banking app cannot pay it. No QRIS provider is connected and no money moves; the balance does not change, and the screen says why.
+- Each simulated top-up is recorded: `POST /api/motorist/:id/topup`, a "Top-up requests" list on the operator page, and a `topup_simulated` line in the city's audit ledger.
+- Tests: 78 unit and contract tests (top-up amounts, wallets and the ledger line); a role check that tops up in the browser and finds the request on the operator page (10 of 10).
+
 ## v0.12.1 · refunds survive a restart
 
 - Every refund leg is recorded with its report. A retry, or a restart mid-refund, checks each earlier leg with the sending node before sending anything, so a leg that went through is never paid twice, and a report left claimed by a restart comes back retryable instead of stuck. A retry waits while a leg is still in flight.

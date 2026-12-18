@@ -49,7 +49,7 @@ For all of Surabaya that is about Rp27 million of forward float for one average 
 
 ## Getting money in
 
-Motorists pay by QRIS or e-wallet today, and Surabaya is moving parking to QRIS or a subscription tied to vehicle-registration renewal (E9). KARCIS does not replace that. The bank takes the QRIS or subscription money and credits the motorist's prepaid channel. Each parking payment then splits on the way to the attendant. In the demo the prepaid channels are funded with test tokens, and the top-up button says so.
+Motorists pay by QRIS or e-wallet today, and Surabaya is moving parking to QRIS or a subscription tied to vehicle-registration renewal (E9). KARCIS does not replace that. The bank takes the QRIS or subscription money and credits the motorist's prepaid channel. Each parking payment then splits on the way to the attendant. In the demo the prepaid channels are funded with test tokens. The wallet's Top up button walks through the motorist's side as a simulation: pick Rp20.000, Rp50.000 or Rp100.000, see a sample code (plain text, so no banking app can pay it), confirm, and the request appears in the operator's top-up list and the city's audit ledger. What is missing for a pilot is the provider and the bank: a QRIS merchant account for the city bank, and the bank's step that funds the motorist's prepaid channel once the payment settles.
 
 ## Cash leakage
 

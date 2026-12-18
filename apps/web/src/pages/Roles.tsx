@@ -982,6 +982,7 @@ interface OperatorView {
   liquidity: Liquidity[];
   transfers: { hash: string; kind: string; from_role: string; amount: number; status: string; created_at: number }[];
   cashOutRoom?: number | null;
+  topups?: { id: number; motorist: string; amount: number; status: string; created_at: number }[];
 }
 
 export function OperatorPage() {
@@ -1142,6 +1143,27 @@ export function OperatorPage() {
         </table>
       </div>
       <LiquidityCard rows={data.liquidity} />
+      <div className="card stack">
+        <div className="row between wrap">
+          <h3 style={{ margin: 0 }}>{L('Permintaan isi saldo', 'Top-up requests')}</h3>
+          <MockBadge>{L('QRIS simulasi', 'QRIS simulated')}</MockBadge>
+        </div>
+        <div className="small muted">
+          {L(
+            'Setiap isi saldo yang dikonfirmasi motoris di dompetnya. Di pilot, bank menerima pembayaran QRIS ini dan mengisi kanal prabayar motoris sebesar jumlah yang sama; di sini tidak ada uang yang berpindah.',
+            "Each top-up a motorist confirmed in the wallet. In a pilot the bank receives this QRIS payment and funds the motorist's prepaid channel with the same amount; here no money moves.",
+          )}
+        </div>
+        {!data.topups?.length && <div className="small muted">{L('Belum ada.', 'None yet.')}</div>}
+        {data.topups?.slice(0, 8).map((x) => (
+          <div key={x.id} className="row between small">
+            <span>
+              #{x.id} · {ROLE_LABEL[x.motorist] ?? x.motorist} · {wibDateTime(x.created_at)}
+            </span>
+            <b className="mono">{rp(x.amount)}</b>
+          </div>
+        ))}
+      </div>
       <div className="card">
         <h3>{L('Penarikan, pengembalian dan talangan', 'Cash-outs, redemptions, refunds and advances')}</h3>
         {data.transfers.length === 0 && <div className="muted small">None yet.</div>}
