@@ -171,11 +171,11 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
               </button>
             ))}
           </div>
-          <div className="seg" role="tablist">
-            <button className={vc === 'motorbike' ? 'on' : ''} onClick={() => setVc('motorbike')}>
+          <div className="seg" role="group" aria-label="Vehicle">
+            <button className={vc === 'motorbike' ? 'on' : ''} aria-pressed={vc === 'motorbike'} onClick={() => setVc('motorbike')}>
               {t('motorbike')} · {rp(config?.tariffs.motorbike ?? 2000)}
             </button>
-            <button className={vc === 'car' ? 'on' : ''} onClick={() => setVc('car')}>
+            <button className={vc === 'car' ? 'on' : ''} aria-pressed={vc === 'car'} onClick={() => setVc('car')}>
               {t('car')} · {rp(config?.tariffs.car ?? 5000)}
             </button>
           </div>

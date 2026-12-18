@@ -95,9 +95,9 @@ export function StagePage() {
       {last && (
         <div className="card">
           <div className="row between">
-            <h3 style={{ margin: 0 }}>
+            <h2 className="h-card" style={{ margin: 0 }}>
               Just now: {last.pointId} · {rp(last.tariff)} · {last.scanToPaidMs !== null ? `${(last.scanToPaidMs / 1000).toFixed(2)} s to the attendant` : ''}
-            </h3>
+            </h2>
             <Link className="small" to={`/receipts/${last.paymentHash}`}>
               receipt →
             </Link>
@@ -107,6 +107,7 @@ export function StagePage() {
           </div>
         </div>
       )}
+      <h2 className="sr-only">The four phones</h2>
       <div className="grid stage-phones" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
         <Phone title="Motorist">
           <Wallet embedded persona="motorist-1" />
