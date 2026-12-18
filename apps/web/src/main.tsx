@@ -10,6 +10,7 @@ import { AboutPage, NotFound, ProofPage } from './pages/Story';
 
 const Wallet = lazy(() => import('./pages/Wallet'));
 const AgentsPage = lazy(() => import('./pages/Agents'));
+const VerifyPage = lazy(() => import('./pages/Verify'));
 const roles = () => import('./pages/Roles');
 const misc = () => import('./pages/Misc');
 const AttendantPage = lazy(() => roles().then((m) => ({ default: m.AttendantPage })));
@@ -42,6 +43,7 @@ function App() {
         <Route path="/city" element={<CityPage />} />
         <Route path="/operator" element={<OperatorPage />} />
         <Route path="/agents" element={<AgentsPage />} />
+        <Route path="/verify" element={<VerifyPage />} />
         <Route path="/receipts" element={<ReceiptsPage />} />
         <Route path="/receipts/:hash" element={<ReceiptPage />} />
         <Route path="/vest/:id" element={<VestPage />} />

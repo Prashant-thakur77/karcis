@@ -2,6 +2,12 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.5.0 · income you can prove
+
+- Each attendant page has a 30-day income statement: takings per day, payments, days worked, and a CSV download with a SHA-256 digest of the payment hashes.
+- New page `/verify`: a lender drops in the CSV, the browser recomputes the digest and checks every line against its public receipt and the attendant node's balance change. A button shows the same check catching an edited amount.
+- Statement API with contract tests (empty statement digest, CSV header, window bounds).
+
 ## v0.4.0 · agents, tests and load
 
 - Fleet agent: a delivery bike pays parking from its own wallet within a shift budget, a per-stop limit and a wallet floor, and checks every ticket against the published split before paying. Refusals are logged with their reason.

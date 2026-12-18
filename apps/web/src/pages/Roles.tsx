@@ -47,8 +47,8 @@ function IncomeStatement({ id }: { id: string }) {
         </span>
       </div>
       <div className="small muted">
-        Every line is a Fiber payment with a public receipt, so a lender or a cooperative can check the record instead of taking the attendant's word for it. The digest changes if any line is
-        added, removed or edited.
+        Every line is a Fiber payment with a public receipt, so a lender or a cooperative can check the record instead of taking the attendant's word for it. The digest changes if a payment is
+        added or removed, and an edited amount fails against its receipt.
       </div>
       <div className="row" style={{ gap: 28, flexWrap: 'wrap' }}>
         <Kpi label="Earned in 30 days" value={rp(data.total.earned)} color="var(--att)" />
@@ -68,9 +68,14 @@ function IncomeStatement({ id }: { id: string }) {
       <div className="small mono stmt-digest">
         digest {data.digest.slice(0, 16)}…{data.digest.slice(-8)}
       </div>
-      <a className="btn ghost" href={`/api/attendant/${id}/statement.csv`} download>
-        Download the statement (CSV)
-      </a>
+      <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+        <a className="btn ghost" href={`/api/attendant/${id}/statement.csv`} download>
+          Download the statement (CSV)
+        </a>
+        <a className="btn ghost" href="/verify">
+          How a lender checks it
+        </a>
+      </div>
     </div>
   );
 }
