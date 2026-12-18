@@ -1,0 +1,87 @@
+{
+  "at": "2026-12-18T09:15:47.401Z",
+  "payment": {
+    "scan": {
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "hops": [
+        {
+          "party": "hub",
+          "rate": 0
+        },
+        {
+          "party": "supervisor",
+          "rate": 111111
+        },
+        {
+          "party": "city",
+          "rate": 1250000
+        }
+      ],
+      "attendantAmount": 800,
+      "fees": {
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "maxFeeAmount": 1200,
+      "maxFeeRate": 3000,
+      "invoice": "fibt8001pgw75ps6cknczxzat8almj4wk8sze39hnel63xyp8g9r7pkplj2x5y94w8p9f678jq9vmc2r6mzm739s0s4fxxknw5mm6lpwumxtz82zq384j470km0dvr4jalaug309n7sdrdru4afu300tx5h7g22gwxeztg5vhslp5jv32fl0ygdcnhumsjd6gj4ahuwmamlwfsk7vqx6tnrf844w79435jwjmcd8z35txvrfue9vfkyc7k6m39y667t8x9pnpdjzdwhqm5rrumht3cclrfv092u4p5urczefjrv55sc8lzjc3ah4lw4r80ar8lu72x09wsymcyqrhrucss65tasezzzlm365cw2up8pn8ahs4qnrrmtxvqvjulm4j4hpxr36hcu9s0stft48qt4enx3jfem20ffuaf0j4h6xdeaqqh82fv9wgjra4zl0srmnxz43tnlm7mzexp94nmny5hn62kfr462687acnwl25fv42h66l0n3h4jduem0mtp78gemdn6pw3t7sq3yddfqpy2zjqy",
+      "paymentHash": "0x20fbd8339fc1c2bfc294fcce7105b85256c8074ec1134f002d950cdfbc6a545f",
+      "expiresAt": 1797585931629
+    },
+    "ok": true,
+    "paymentHash": "0x20fbd8339fc1c2bfc294fcce7105b85256c8074ec1134f002d950cdfbc6a545f",
+    "startedAt": 1797585331633,
+    "status": "Success",
+    "fee": "1200",
+    "payToSuccessMs": 460,
+    "paidAt": 1797585332053,
+    "scanToPaidMs": 420,
+    "deltas": {
+      "motorist-1": -2000,
+      "hub": 0,
+      "supervisor": 200,
+      "city": 1000,
+      "attendant-a": 800
+    },
+    "exact": true,
+    "expected": {
+      "attendant": 800,
+      "fees": {
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "total": 2000,
+      "tariff": 2000,
+      "split": {
+        "city": 50,
+        "attendant": 40,
+        "supervisor": 10
+      },
+      "hubRate": 0,
+      "cityRate": 1250000,
+      "supervisorRate": 111111,
+      "maxFeeAmount": 1200,
+      "minMaxFeeRate": 1500,
+      "expected": {
+        "attendant": 800,
+        "city": 1000,
+        "supervisor": 200
+      },
+      "exact": true
+    }
+  },
+  "router": {
+    "failed": true,
+    "status": "rpc error",
+    "error": "send_payment_with_router: Send payment error: max_fee_amount is too low for selected route"
+  },
+  "second": {
+    "requested": "0x0642a0b5f28892e2f7416c47afdae6e61b04707684f52fad2640ec4a18c14ffa",
+    "error": null,
+    "opened": false,
+    "refused": true
+  }
+}

@@ -26,6 +26,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@ckb-ccc/core": "^1.25.0"
+    "@ckb-ccc/core": "^1.25.0",
+    "@karcis/fee-math": "workspace:*",
+    "@karcis/fiber-rpc": "workspace:*"
   }
 }

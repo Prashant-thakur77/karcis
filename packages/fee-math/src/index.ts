@@ -292,3 +292,19 @@ export const SPLITS = {
 
 export const TARIFFS = { motorbike: 2000, car: 5000 } as const;
 export type VehicleClass = keyof typeof TARIFFS;
+
+/**
+ * Invoice amount for the attendant given the LIVE rates on the route, so the
+ * motorist pays exactly the tariff. Returns undefined when no amount does.
+ * total(A) = A + fees(A) is non-decreasing in A, so a binary search finds it.
+ */
+export function attendantAmountFor(tariff: number, hops: Hop[]): number | undefined {
+  let lo = 1;
+  let hi = tariff;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi + 1) / 2);
+    if (routeFees(mid, hops).total <= tariff) lo = mid;
+    else hi = mid - 1;
+  }
+  return routeFees(lo, hops).total === tariff ? lo : undefined;
+}

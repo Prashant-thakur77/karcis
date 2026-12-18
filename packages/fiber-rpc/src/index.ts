@@ -91,7 +91,7 @@ export interface PaymentResult {
   last_updated_at: bigint;
   failed_error?: string | null;
   fee: bigint;
-  routers: { nodes: SessionRouteNode[] }[];
+  routers?: { nodes: SessionRouteNode[] }[];
 }
 
 export interface InvoiceResult {

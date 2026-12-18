@@ -5,7 +5,7 @@
  */
 import { ccc } from '@ckb-ccc/core';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROLES, NODE_ROLES, dataDir } from './roles.js';
 
@@ -18,10 +18,18 @@ export async function addressOf(role: string): Promise<string> {
   return addr.toString();
 }
 
+/** Plaintext key, kept outside the node dir because fnn encrypts its own copy on first start. */
 export function keyPath(role: string): string {
-  return NODE_ROLES.includes(role as never)
-    ? join(dataDir, 'nodes', role, 'ckb', 'key')
-    : join(dataDir, 'wallets', role, 'key');
+  return NODE_ROLES.includes(role as never) ? join(dataDir, 'keys', `${role}.key`) : join(dataDir, 'wallets', role, 'key');
+}
+
+/** Copy a node's key into <node>/ckb/key before the node's first start. */
+export function installNodeKey(role: string): void {
+  const dst = join(dataDir, 'nodes', role, 'ckb', 'key');
+  if (existsSync(dst)) return;
+  mkdirSync(join(dst, '..'), { recursive: true });
+  copyFileSync(keyPath(role), dst);
+  chmodSync(dst, 0o600);
 }
 
 async function main() {
@@ -32,6 +40,7 @@ async function main() {
       mkdirSync(join(p, '..'), { recursive: true });
       writeFileSync(p, randomBytes(32).toString('hex'), { mode: 0o600 });
     }
+    if (NODE_ROLES.includes(role as never)) installNodeKey(role);
     out[role] = await addressOf(role);
   }
   mkdirSync(dataDir, { recursive: true });

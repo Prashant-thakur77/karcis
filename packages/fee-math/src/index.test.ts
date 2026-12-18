@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SPLITS,
+  attendantAmountFor,
   computeSplit,
   hopFee,
   hopsCityFirst,
@@ -186,5 +187,22 @@ describe('quota mode', () => {
       expect(r.afterQuotaCityZero).toBe(true);
       expect(r.cityTotal + r.attendantTotal + r.supervisorTotal).toBe(day.reduce((a, b) => a + b, 0));
     }
+  });
+});
+
+describe('attendantAmountFor', () => {
+  it('recovers the attendant share from live rates', () => {
+        expect(attendantAmountFor(2000, hopsFor(SPLITS.plan2026))).toBe(800);
+    expect(attendantAmountFor(5000, hopsFor(SPLITS.demoChange))).toBe(2500);
+    expect(attendantAmountFor(2000, [{ party: 'hub', rate: 0 }, { party: 'supervisor', rate: 111_111 }, { party: 'city', rate: 0 }])).toBe(1800);
+  });
+  it('agrees with computeSplit for every whole-percent split at Rp2,000 and Rp5,000', () => {
+        for (let att = 1; att <= 100; att++)
+      for (let city = 0; city <= 100 - att; city++)
+        for (const t of [2000, 5000]) {
+          const split = { attendant: att, city, supervisor: 100 - att - city };
+          const r = computeSplit(t, split);
+          if (r.exact) expect(attendantAmountFor(t, hopsFor(split))).toBe(r.attendant);
+        }
   });
 });
