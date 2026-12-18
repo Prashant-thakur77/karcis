@@ -221,11 +221,12 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
         if (path.includes('/assets/')) reply.header('cache-control', 'public, max-age=31536000, immutable');
       },
     });
-    app.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'not_found' });
-      return reply.sendFile('index.html');
-    });
   }
+  const hasWeb = existsSync(WEB_DIST);
+  app.setNotFoundHandler((req, reply) => {
+    if (req.url.startsWith('/api/') || !hasWeb) return reply.code(404).send({ error: 'not_found' });
+    return reply.sendFile('index.html');
+  });
 
   return { app, k };
 }
