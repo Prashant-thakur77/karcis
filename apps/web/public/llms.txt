@@ -1,0 +1,30 @@
+# KARCIS
+
+> Street-parking payment for Indonesian cities where the fee is shared with the attendant (juru parkir). One Fiber Network payment travels motorist → hub → supervisor → city → attendant: the supervisor's and city's nodes keep their shares as routing fees and the attendant's invoice is the attendant's share, so all three are paid inside the same payment and nobody holds anyone else's money. Built for the Nervos CKB Fiber Network product hackathon. Runs on CKB testnet with fnn v0.10.1 and a test token (tIDR); top-ups and the bank transfer after a cash-out are simulated.
+
+Measured on testnet (all from measure/results.json in the repo): 300 held-out payments over 4 hops between 8 nodes, all successful, median 417 ms from send_payment to the attendant's invoice showing Paid; 600 of 600 checked shares exact to the rupiah with 0 overcharges. Known limits: all nodes run on one server, the public demo has no logins, and tIDR is not rupiah.
+
+## Check it
+
+- [Live self-check](https://karcis.prashantthakur.dev/check): re-tests the main claims now against the nodes, the CKB chain and the receipts; JSON at /api/v1/selfcheck
+- [Live demo](https://karcis.prashantthakur.dev/stage): four phones, one real testnet payment
+- [Receipts](https://karcis.prashantthakur.dev/receipts): every payment, each share read back from its owner's node
+- [Measured results](https://karcis.prashantthakur.dev/proof): every number, the negative result included
+- [Demo video](https://youtu.be/tCHCenGZP5Y): one full journey in under 4 minutes
+
+## Docs
+
+- [Source code (MIT)](https://github.com/Prashant-thakur77/karcis): README with the route, the fee maths, live vs mocked, tests and limits
+- [Architecture](https://github.com/Prashant-thakur77/karcis/blob/main/docs/architecture.md)
+- [Fee maths and the exhaustive test](https://github.com/Prashant-thakur77/karcis/blob/main/docs/fee-math.md)
+- [Results](https://github.com/Prashant-thakur77/karcis/blob/main/docs/results.md)
+- [Evidence and sources](https://github.com/Prashant-thakur77/karcis/blob/main/docs/evidence.md)
+- [Threat model](https://github.com/Prashant-thakur77/karcis/blob/main/docs/threat-model.md)
+- [Regulation](https://github.com/Prashant-thakur77/karcis/blob/main/docs/regulation.md)
+
+## For developers
+
+- [fiber-split on npm](https://www.npmjs.com/package/fiber-split): fee rates, exactness and RPC params for a payment split between 2 and 8 parties on one Fiber route
+- [Developer page and playground](https://karcis.prashantthakur.dev/developers)
+- [OpenAPI description](https://karcis.prashantthakur.dev/api/v1/openapi.json)
+- [Split planner endpoint](https://karcis.prashantthakur.dev/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40)

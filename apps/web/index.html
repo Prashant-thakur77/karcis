@@ -6,11 +6,58 @@
     <meta name="theme-color" content="#f26a1b" />
     <meta name="description" content="KARCIS: the parking fee that splits itself. One Fiber payment pays the attendant, the supervisor and the city at once." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>document.documentElement.classList.add("js")</script>
+    <style>.js .nojs-summary{visibility:hidden}</style>
     <title>KARCIS · the parking fee that splits itself</title>
+    <link rel="canonical" href="https://karcis.prashantthakur.dev/" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KARCIS" />
+    <meta property="og:title" content="KARCIS · the parking fee that splits itself" />
+    <meta property="og:description" content="One Fiber payment pays the parking attendant, the supervisor and the city at once, on CKB testnet. Live demo, public receipts and a live self-check." />
+    <meta property="og:url" content="https://karcis.prashantthakur.dev/" />
+    <meta property="og:image" content="https://karcis.prashantthakur.dev/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "KARCIS",
+        "url": "https://karcis.prashantthakur.dev/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "description": "Street-parking payment for Indonesian cities. One Fiber Network payment travels motorist, hub, supervisor, city, attendant; the supervisor's and city's nodes keep their shares as routing fees and the attendant's invoice is the attendant's share. Runs on CKB testnet with a test token.",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/Prashant-thakur77/karcis",
+        "sameAs": ["https://github.com/Prashant-thakur77/karcis", "https://youtu.be/tCHCenGZP5Y", "https://www.npmjs.com/package/fiber-split"]
+      }
+    </script>
     <link rel="preload" href="/fonts/archivo-wdth-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="nojs-summary" style="max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.55">
+        <h1>KARCIS: the parking fee that splits itself</h1>
+        <p>
+          Street-parking payment for Indonesian cities where the fee is shared with the attendant (juru parkir). A motorist pays once; that one Fiber Network payment travels motorist → hub →
+          supervisor → city → attendant. The supervisor's and the city's nodes keep their shares as the routing fee on the hop they forward, and the attendant's invoice is the attendant's
+          share, so everyone is paid inside the same payment and nobody holds anyone else's money.
+        </p>
+        <p>
+          Measured on CKB testnet with fnn v0.10.1: 300 held-out payments over 4 hops, all successful, median 0.42 s to the attendant; every share checked was exact to the rupiah. tIDR is a test
+          token, and top-ups and the bank transfer after a cash-out are simulated.
+        </p>
+        <ul>
+          <li><a href="/stage">Live demo: four phones, one real payment</a></li>
+          <li><a href="/check">Check it live: every main claim re-tested now</a></li>
+          <li><a href="/receipts">Every receipt, hop by hop</a></li>
+          <li><a href="/proof">Measured results</a> · <a href="/how">How it works</a> · <a href="/developers">Developers</a></li>
+          <li><a href="https://github.com/Prashant-thakur77/karcis">Source code (MIT)</a> · <a href="https://youtu.be/tCHCenGZP5Y">Demo video</a> · <a href="/llms.txt">Plain-text summary</a></li>
+        </ul>
+        <noscript><p>The interactive pages need JavaScript. The links above and the JSON API at /api/v1/selfcheck work without it.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

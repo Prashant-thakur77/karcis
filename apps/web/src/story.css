@@ -435,3 +435,30 @@ code { font-family: var(--mono); font-size: 0.92em; background: color-mix(in okl
 .dev-code .uses-code { margin: 0; padding-right: 92px; max-height: 420px; }
 .dev-copy { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 8px 12px; background: var(--paper); }
 .dev code { font-family: var(--mono); font-size: 0.92em; }
+
+/* /check: live self-check */
+.chk-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.chk-score { font: 800 clamp(28px, 4vw, 44px)/1.05 var(--display); letter-spacing: -0.02em; }
+.chk-score b { color: var(--city); }
+.chk .row-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.chk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.chk-item { display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 14px 0; border-top: 1.5px dashed var(--line); align-items: start; }
+.chk-item .badge { justify-self: start; margin-top: 2px; }
+.chk-claim { font-weight: 700; font-size: 17px; line-height: 1.35; }
+.chk-detail { font: 500 15px/1.45 var(--mono); margin: 4px 0; overflow-wrap: anywhere; }
+.chk-item.fail .chk-detail { color: var(--bad); }
+.chk-item.warn .chk-detail { color: var(--warn); }
+.chk-ev { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px; }
+.chk-paid { border: 1.5px solid var(--city); background: var(--city-soft); padding: 12px 14px; border-radius: var(--radius); }
+.chk-paid.bad { border-color: var(--bad); background: var(--pink); }
+@media (max-width: 520px) { .chk-item { grid-template-columns: 1fr; gap: 6px; } }
+.chk pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.chk-head > div { min-width: 0; }
+.chk .row-btns .btn { white-space: normal; max-width: 100%; }
+.chk-ev a { overflow-wrap: anywhere; }
+.live-check { display: inline-flex; align-items: center; gap: 8px; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+.live-dot.ok { background: var(--city-fill); box-shadow: 0 0 0 3px color-mix(in srgb, var(--city-fill) 25%, transparent); }
+.live-dot.warn { background: var(--warn); }
+@media (prefers-reduced-motion: no-preference) { .live-dot.ok { animation: live-pulse 2.4s var(--press) infinite; } }
+@keyframes live-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--city-fill) 0%, transparent); } }

@@ -12,6 +12,8 @@ import { openDb } from './db.js';
 import { Karcis, KarcisError } from './service.js';
 import { LIVE_VS_MOCKED, MOTORIST_PERSONAS, POINTS } from './catalog.js';
 import { Agents } from './agents.js';
+import { selfCheck } from './selfcheck.js';
+import { OPENAPI } from './openapi.js';
 import { TARIFFS, computeSplit, SPLITS } from '@karcis/fee-math';
 import { planSplit, nearestExactPrices, parseParties } from 'fiber-split';
 import { ATTENDANTS, type Attendant } from '../../../scripts/network.js';
@@ -52,6 +54,21 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
   });
 
   app.get('/api/health', async () => ({ ok: true, time: Date.now() }));
+
+  // Live self-check: re-tests the main claims against the nodes and the chain. Cached 15 s.
+  let lastCheck: { at: number; body: Awaited<ReturnType<typeof selfCheck>> } | null = null;
+  app.get('/api/v1/selfcheck', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (req, reply) => {
+    reply.header('access-control-allow-origin', '*');
+    // fresh=1 skips the 15 s cache, but never more often than every 3 s.
+    const fresh = (req.query as { fresh?: string }).fresh === '1' && (!lastCheck || Date.now() - lastCheck.at > 3_000);
+    if (fresh || !lastCheck || Date.now() - lastCheck.at > 15_000) lastCheck = { at: Date.now(), body: await selfCheck(k) };
+    return lastCheck.body;
+  });
+
+  app.get('/api/v1/openapi.json', async (_req, reply) => {
+    reply.header('access-control-allow-origin', '*');
+    return OPENAPI;
+  });
 
   app.get('/api/config', async () => ({
     points: POINTS,

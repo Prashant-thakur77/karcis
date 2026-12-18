@@ -14,6 +14,7 @@ export const NAV = [
   { to: '/stage', label: 'Live demo', note: 'Four phones, one real payment' },
   { to: '/receipts', label: 'Receipts', note: 'Every payment, hop by hop' },
   { to: '/proof', label: 'Measured', note: 'Every number, from the test runs' },
+  { to: '/check', label: 'Check it live', note: 'Every main claim, re-tested right now' },
   { to: '/about', label: 'Why Surabaya', note: 'The attendants, the rules, what is mocked' },
 ];
 const APPS = [
@@ -302,6 +303,7 @@ function Footer() {
             <span>CKB testnet (Pudge)</span>
             <span>tIDR is a test token, not rupiah</span>
             <span>Top-up and bank transfer are mocked</span>
+            <LiveCheck />
           </div>
         </div>
       </div>
@@ -351,6 +353,39 @@ export function Shell({ children, app }: { children: ReactNode; app: boolean }) 
   );
 }
 
+/** One live line: how many of the self-check's claims hold right now, linking to /check. */
+let liveCheckCache: { at: number; data: { passed: number; total: number } } | null = null;
+function LiveCheck({ className }: { className?: string }) {
+  const [data, setData] = useState(liveCheckCache?.data ?? null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      if (liveCheckCache && Date.now() - liveCheckCache.at < 60_000) return setData(liveCheckCache.data);
+      fetch('/api/v1/selfcheck')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d || !alive) return;
+          liveCheckCache = { at: Date.now(), data: { passed: d.passed, total: d.total } };
+          setData(liveCheckCache.data);
+        })
+        .catch(() => {});
+    };
+    load();
+    const t = setInterval(load, 120_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
+  const all = data && data.passed === data.total;
+  return (
+    <Link to="/check" className={`live-check ${className ?? ''}`} viewTransition>
+      <span className={`live-dot ${data ? (all ? 'ok' : 'warn') : ''}`} aria-hidden="true" />
+      {data ? `Live check: ${data.passed} of ${data.total} claims hold` : 'Live check'}
+    </Link>
+  );
+}
+
 /** App screens are for work: one quiet line instead of the story footer. */
 function AppFooter() {
   return (
@@ -359,6 +394,7 @@ function AppFooter() {
         KARCIS
       </Link>
       <span>Fiber Network fnn v0.10.1 on CKB testnet · tIDR is a test token · top-up and bank transfer are mocked</span>
+      <LiveCheck />
       <Link to="/proof" viewTransition>
         Measured
       </Link>

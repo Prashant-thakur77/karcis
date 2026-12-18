@@ -57,6 +57,30 @@ describe('reads', () => {
     expect((await app.inject('/api/v1/split?price=-1&parties=a:50,b:50')).statusCode).toBe(400);
   });
 
+  it('OpenAPI describes the public routes, open to any origin', async () => {
+    const r = await app.inject('/api/v1/openapi.json');
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['access-control-allow-origin']).toBe('*');
+    const doc = r.json();
+    expect(doc.openapi).toBe('3.1.0');
+    for (const path of ['/api/v1/split', '/api/v1/selfcheck', '/api/receipts/{hash}', '/api/pay']) expect(doc.paths[path]).toBeDefined();
+  });
+
+  it('self-check always answers, and reports failures instead of hiding them when nodes are down', async () => {
+    const r = await app.inject('/api/v1/selfcheck?fresh=1');
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['access-control-allow-origin']).toBe('*');
+    const rep = r.json();
+    expect(rep.total).toBe(rep.checks.length);
+    expect(rep.checks.map((c: { id: string }) => c.id)).toEqual(['nodes', 'route', 'rates', 'package', 'chain', 'exact', 'speed', 'private']);
+    for (const c of rep.checks) {
+      expect(['pass', 'warn', 'fail']).toContain(c.status);
+      expect(c.claim.length).toBeGreaterThan(10);
+      expect(c.how.length).toBeGreaterThan(10);
+    }
+    expect(rep.passed).toBe(rep.checks.filter((c: { status: string }) => c.status === 'pass').length);
+  });
+
   it('split preview refuses non-numbers', async () => {
     const r = await app.inject('/api/split/preview?city=x&attendant=40&supervisor=10');
     expect(r.statusCode).toBe(400);
