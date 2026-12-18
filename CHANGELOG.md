@@ -2,6 +2,13 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.5.2 · public repo
+
+- CI installs cleanly (the esbuild install script is allowed) and runs green on GitHub.
+- Unknown API paths answer with a JSON 404 even when the web app has not been built.
+- README badges for CI, the latest release and the live demo.
+- Quest answers rewritten for a solo entry, with the repo link and the agents, statement and verify features.
+
 ## v0.5.1 · review fixes
 
 - A changed split on the shared public demo goes back to 50/40/10 after 15 minutes; the city console says when.

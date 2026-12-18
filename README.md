@@ -1,5 +1,7 @@
 # KARCIS
 
+[![ci](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml/badge.svg)](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Prashant-thakur77/karcis)](https://github.com/Prashant-thakur77/karcis/releases) [![live demo](https://img.shields.io/badge/live%20demo-karcis.prashantthakur.dev-c2410c)](https://karcis.prashantthakur.dev) ![Fiber fnn v0.10.1](https://img.shields.io/badge/Fiber-fnn%20v0.10.1-1f2937) ![CKB testnet](https://img.shields.io/badge/CKB-testnet-1f2937)
+
 KARCIS pays a street-parking attendant his share inside the motorist's own payment, so the city never holds his money and never has to pay him later. It runs on Fiber Network (fnn v0.10.1) on CKB testnet. In this build every node, the attendant's included, runs on one KARCIS server, and the token is a test stand-in for rupiah; [Live and mocked](#live-and-mocked) lists exactly what is real.
 
 Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account) · Receipts: https://karcis.prashantthakur.dev/receipts · Video: _link added at submission_
