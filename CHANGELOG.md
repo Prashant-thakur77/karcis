@@ -2,6 +2,13 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.12.1 · refunds survive a restart
+
+- Every refund leg is recorded with its report. A retry, or a restart mid-refund, checks each earlier leg with the sending node before sending anything, so a leg that went through is never paid twice, and a report left claimed by a restart comes back retryable instead of stuck. A retry waits while a leg is still in flight.
+- A partial refund records that the bank's transfer to the motorist waits until every share is back.
+- Operator: old prepaid channels of a wallet that has another funded channel are folded into a "no action needed" line, so the attention list shows only what needs doing.
+- Tests: 76 (restart recovery added).
+
 ## v0.12.0 · the operator can act
 
 - Operator: a "Needs attention" list (offline nodes, low or empty channels with what refills each, and a return route too full for cash-outs) and a button that runs the liquidity keeper and shows what it did. The keeper now counts every prepaid channel of a wallet.

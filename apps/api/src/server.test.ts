@@ -271,6 +271,11 @@ describe('refunds and the attendant\'s answer', () => {
     expect((await k.resolveDispute(d.id, 'reject')).status).toBe('refund_partial');
     expect((await k.resolveDispute(d.id, 'refund')).status).toBe('refund_partial');
   });
+  it('a refund cut off by a restart comes back retryable, never stuck', () => {
+    db.prepare("UPDATE disputes SET status = 'refunding' WHERE payment_hash = ?").run(kept);
+    new Karcis(db);
+    expect(k.dispute(kept)!.status).toBe('refund_partial');
+  });
   it('the reply route checks its input', async () => {
     expect((await post('/api/disputes/1/reply', { attendant: 'attendant-z', reply: 'hello' })).statusCode).toBe(400);
     expect((await post('/api/disputes/999999/reply', { attendant: 'attendant-a', reply: 'hello' })).statusCode).toBe(404);

@@ -43,6 +43,9 @@ export class Karcis extends EventEmitter {
       const now = Date.now();
       db.prepare('INSERT INTO splits (city, attendant, supervisor, effective_at, applied_at, created_at) VALUES (50, 40, 10, ?, ?, ?)').run(now, now, now);
     }
+    // A refund cut off by a restart is left claimed. Release it as retryable; the retry checks each leg with the
+    // node before sending anything again, so a leg that did go through is not paid twice.
+    db.prepare("UPDATE disputes SET status = CASE WHEN resolution_json IS NULL THEN 'open' ELSE 'refund_partial' END WHERE status = 'refunding'").run();
   }
 
   // ---------- splits ----------
@@ -521,7 +524,7 @@ export class Karcis extends EventEmitter {
    * supervisor -> hub) or city/supervisor redemption. Every reverse hop charges 0.
    * The bank transfer that would follow is mocked.
    */
-  async sendToHub(from: NodeRole, amount: number, kind: 'cashout' | 'redeem' | 'refund') {
+  async sendToHub(from: NodeRole, amount: number, kind: 'cashout' | 'redeem' | 'refund', ref?: string) {
     if (!Number.isInteger(amount) || amount <= 0) throw new KarcisError('bad_amount', 'amount must be a positive whole number');
     const room = await this.reverseRoom(from);
     if (room !== null && amount > room) {
@@ -534,7 +537,7 @@ export class Karcis extends EventEmitter {
     const udt = await tidrScriptJson();
     const inv = await nodes.hub.newInvoice({ amount, currency: 'Fibt', udt_type_script: udt, description: `KARCIS ${kind} ${from}`, expiry: 600 });
     const hash = inv.invoice.data.payment_hash;
-    this.db.prepare("INSERT INTO transfers (hash, kind, from_role, amount, status, created_at) VALUES (?, ?, ?, ?, 'Pending', ?)").run(hash, kind, from, amount, Date.now());
+    this.db.prepare("INSERT INTO transfers (hash, kind, from_role, amount, status, created_at, ref) VALUES (?, ?, ?, ?, 'Pending', ?, ?)").run(hash, kind, from, amount, Date.now(), ref ?? null);
     try {
       await nodes[from].sendPayment({ invoice: inv.invoice_address, udt_type_script: udt, max_fee_amount: 0, max_fee_rate: 0, timeout: 60 });
       const p = await nodes[from].waitPayment(hash, { timeoutMs: 90_000 });
@@ -592,7 +595,11 @@ export class Karcis extends EventEmitter {
         this.db.prepare("UPDATE disputes SET status = 'rejected', resolved_at = ?, resolution_json = ? WHERE id = ?").run(Date.now(), JSON.stringify({ action }), id);
       } else {
         const r = this.receipt(d.paymentHash)!;
-        const before = (d.resolution as { legs?: Leg[] } | null)?.legs ?? [];
+        const before = await this.refundLegs(id);
+        if (before.some((l) => l.status !== 'Success' && l.status !== 'Failed')) {
+          this.db.prepare('UPDATE disputes SET status = ? WHERE id = ?').run(d.status, id);
+          throw new KarcisError('in_flight', 'A refund payment for this report is still in flight. Wait a minute, then try again; nothing will be sent twice.', 409);
+        }
         const parts: [NodeRole, number][] = [
           [r.attendant as NodeRole, Number(r.shares.attendant)],
           ['city', Number(r.shares.city)],
@@ -613,7 +620,7 @@ export class Karcis extends EventEmitter {
         const legs: Leg[] = before.filter((l) => l.status === 'Success');
         for (const [from, amount] of todo) {
           try {
-            const x = await this.sendToHub(from, amount, 'refund');
+            const x = await this.sendToHub(from, amount, 'refund', `dispute:${id}`);
             legs.push({ from, amount, status: x.status, hash: x.hash, error: x.error });
           } catch (e) {
             legs.push({ from, amount, status: 'Failed', error: (e as Error).message });
@@ -622,7 +629,12 @@ export class Karcis extends EventEmitter {
         const done = parts.every(([from, amount]) => amount <= 0 || legs.some((l) => l.from === from && l.status === 'Success'));
         this.db
           .prepare('UPDATE disputes SET status = ?, resolved_at = ?, resolution_json = ? WHERE id = ?')
-          .run(done ? 'refunded' : 'refund_partial', Date.now(), JSON.stringify({ action, legs, bank: { mocked: true, amount: r.tariff, to: r.payer } }), id);
+          .run(
+            done ? 'refunded' : 'refund_partial',
+            Date.now(),
+            JSON.stringify({ action, legs, bank: { mocked: true, amount: r.tariff, to: r.payer, status: done ? 'sent (simulated)' : 'waits until every share is back' } }),
+            id,
+          );
       }
     } catch (e) {
       // Never leave a report stuck in 'refunding'.
@@ -631,6 +643,31 @@ export class Karcis extends EventEmitter {
     }
     const out = shapeDispute(this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row);
     this.emit('event', { type: 'dispute', id, status: out.status });
+    return out;
+  }
+
+  /**
+   * The refund legs already sent for a report, read from the transfers ledger. A leg whose wait timed out is checked
+   * with the sending node, so a payment that did complete counts as done and is never sent twice.
+   */
+  async refundLegs(id: number): Promise<Leg[]> {
+    const rows = this.db.prepare("SELECT * FROM transfers WHERE kind = 'refund' AND ref = ? ORDER BY created_at").all(`dispute:${id}`) as Row[];
+    const out: Leg[] = [];
+    for (const x of rows) {
+      let status = x.status as string;
+      if (status !== 'Success') {
+        try {
+          const p = await nodes[x.from_role as NodeRole].getPayment(x.hash as string);
+          if (p.status !== status) {
+            status = p.status;
+            this.db.prepare('UPDATE transfers SET status = ?, done_at = ? WHERE hash = ?').run(status, Date.now(), x.hash as string);
+          }
+        } catch {
+          /* node unknown or unreachable: keep the stored status */
+        }
+      }
+      out.push({ from: x.from_role as NodeRole, amount: x.amount as number, status, hash: x.hash as string });
+    }
     return out;
   }
 

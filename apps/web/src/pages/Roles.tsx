@@ -1020,7 +1020,10 @@ export function OperatorPage() {
     }
   }
   if (!data) return <Waiting error={error} title="Operator" onRetry={reload} />;
-  const attention = data.liquidity.filter((l) => l.level !== 'ok');
+  // An old prepaid channel needs nothing while the same wallet has another channel with money in it.
+  const fundedElsewhere = (l: Liquidity) => l.from.startsWith('motorist') && data.liquidity.some((x) => x.from === l.from && x !== l && x.local >= 20_000);
+  const quiet = data.liquidity.filter((l) => l.level !== 'ok' && fundedElsewhere(l));
+  const attention = data.liquidity.filter((l) => l.level !== 'ok' && !fundedElsewhere(l));
   const offline = data.nodes.filter((n) => !n.online);
   const roomLow = typeof data.cashOutRoom === 'number' && data.cashOutRoom < 20_000;
   return (
@@ -1056,12 +1059,25 @@ export function OperatorPage() {
             </b>
             : {l.level === 'empty' ? 'empty' : 'running low'}, {rp(l.local)} of {rp(l.capacity)} on the sending side.{' '}
             {l.from.startsWith('motorist')
-              ? `An older prepaid channel of this wallet; its other channels still hold ${rp(data.liquidity.filter((x) => x.from === l.from && x !== l).reduce((t, x) => t + x.local, 0))}, so payments go over those. The bank tops it up (mocked here) or closes it.`
+              ? 'A motorist wallet with no other funded channel: the bank tops it up (mocked here).'
               : l.from.startsWith('attendant')
                 ? 'Cash-outs from this attendant refill it.'
                 : 'Attendant cash-outs and city or supervisor redemptions move tIDR back this way; the keeper below runs them.'}
           </div>
         ))}
+        {quiet.length > 0 && (
+          <details className="small muted">
+            <summary>
+              {quiet.length} {L('kanal prabayar lama, tidak perlu tindakan', 'older prepaid channels, no action needed')}
+            </summary>
+            {quiet.map((l) => (
+              <div key={`${l.from}-${l.outpoint}`}>
+                {ROLE_LABEL[l.from] ?? l.from}: {rp(l.local)} / {rp(l.capacity)}.{' '}
+                {L('Dompet ini masih punya kanal lain yang berisi, jadi pembayaran lewat sana. Bank bisa menutupnya.', 'This wallet has another funded channel, so payments go over that one. The bank can close this one.')}
+              </div>
+            ))}
+          </details>
+        )}
         <div className="row wrap">
           <input
             type="number"
