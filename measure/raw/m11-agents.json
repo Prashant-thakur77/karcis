@@ -1,0 +1,106 @@
+{
+  "conditions": {
+    "at": "2026-12-18T11:25:44.534Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000,
+    "payers": [
+      "motorist-2"
+    ]
+  },
+  "ride": {
+    "runId": "ride-mxswjlsa",
+    "spent": 6000,
+    "entries": [
+      {
+        "agent": "fleet",
+        "runId": "ride-mxswjlsa",
+        "verdict": "skip",
+        "reason": "Ride started: 4 stops, shift budget Rp6.000, at most Rp2.000 a stop, wallet floor Rp10.000.",
+        "subject": null,
+        "amount": null,
+        "paymentHash": null,
+        "at": 1797593142538
+      },
+      {
+        "agent": "fleet",
+        "runId": "ride-mxswjlsa",
+        "verdict": "paid",
+        "reason": "Paid Pak Darto at Jl. Tunjungan in 0.31 s: attendant Rp800, city Rp1000, supervisor Rp200.",
+        "subject": "SBY-TJN-01",
+        "amount": 2000,
+        "paymentHash": "0x5c8c53053b2714365e492f025ebe23f1e0e49108146464160c2a49ca26c02286",
+        "at": 1797593143183
+      },
+      {
+        "agent": "fleet",
+        "runId": "ride-mxswjlsa",
+        "verdict": "paid",
+        "reason": "Paid Bu Sri at Taman Bungkul in 0.31 s: attendant Rp800, city Rp1000, supervisor Rp200.",
+        "subject": "SBY-BKL-02",
+        "amount": 2000,
+        "paymentHash": "0xbeb5efa110aec055ce6a4b19e7410932b1a98bd96ab83e071b593e3492116566",
+        "at": 1797593143829
+      },
+      {
+        "agent": "fleet",
+        "runId": "ride-mxswjlsa",
+        "verdict": "paid",
+        "reason": "Paid Mas Yanto at Jl. Raya Darmo in 0.31 s: attendant Rp800, city Rp1000, supervisor Rp200.",
+        "subject": "SBY-DRM-03",
+        "amount": 2000,
+        "paymentHash": "0x81908dc540927ff96eea4c93b68ed837545fe1e58390a3b597e57bb906d3dfd5",
+        "at": 1797593144482
+      },
+      {
+        "agent": "fleet",
+        "runId": "ride-mxswjlsa",
+        "verdict": "refused",
+        "reason": "Paying would take the shift to Rp8.000, over its budget of Rp6.000. The rider pays cash or moves on.",
+        "subject": "SBY-TJN-01",
+        "amount": 2000,
+        "paymentHash": null,
+        "at": 1797593144487
+      },
+      {
+        "agent": "fleet",
+        "runId": "ride-mxswjlsa",
+        "verdict": "skip",
+        "reason": "Ride over: spent Rp6.000 of Rp6.000.",
+        "subject": null,
+        "amount": 6000,
+        "paymentHash": null,
+        "at": 1797593144492
+      }
+    ]
+  },
+  "keeper": {
+    "runId": "keep-mxswjnay",
+    "room": 6002,
+    "shares": {},
+    "entries": [
+      {
+        "agent": "keeper",
+        "runId": "keep-mxswjnay",
+        "verdict": "skip",
+        "reason": "Attendants hold attendant-a Rp161.540, attendant-b Rp368.507, attendant-c Rp594.255. The city and supervisor can pass back Rp6.002 now; split in proportion to holdings.",
+        "subject": null,
+        "amount": 6002,
+        "paymentHash": null,
+        "at": 1797593144511
+      },
+      {
+        "agent": "keeper",
+        "runId": "keep-mxswjnay",
+        "verdict": "skip",
+        "reason": "No cash-out this round: every fair share is under Rp5.000 (room Rp6.002).",
+        "subject": null,
+        "amount": null,
+        "paymentHash": null,
+        "at": 1797593144516
+      }
+    ]
+  }
+}

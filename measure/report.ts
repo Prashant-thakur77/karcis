@@ -229,6 +229,24 @@ function main() {
       ckb_usd_source: m10.ckbUsdSource,
     };
 
+  type AgentEntry = { verdict: string; subject: string | null; amount: number | null; reason: string };
+  const m11 = loadRaw<{ ride: { spent: number; entries: AgentEntry[] }; keeper: { room: number; shares: Record<string, number>; entries: AgentEntry[] }; conditions: Record<string, unknown> }>('m11-agents');
+  if (m11) {
+    const stops = m11.ride.entries.filter((e) => e.subject);
+    out.m11 = {
+      fleet: {
+        stops: stops.length,
+        paid: stops.filter((e) => e.verdict === 'paid').length,
+        refused_by_policy: stops.filter((e) => e.verdict === 'refused').length,
+        failed: stops.filter((e) => e.verdict === 'failed').length,
+        spent: m11.ride.spent,
+        shift_budget: 6000,
+      },
+      keeper: { room: m11.keeper.room, cashouts: Object.keys(m11.keeper.shares).length, moved: Object.values(m11.keeper.shares).reduce((a, b) => a + b, 0) },
+      at: m11.conditions.at,
+    };
+  }
+
   // The published negative result: the worst number, with its cause.
   const m4 = out.m4 as { gossip20s?: { propagation: { median_ms: number; max_ms: number } } | null; gossip1s?: { propagation: { median_ms: number } } } | undefined;
   if (m4?.gossip20s)

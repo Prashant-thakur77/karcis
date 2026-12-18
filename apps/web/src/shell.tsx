@@ -22,6 +22,7 @@ const APPS = [
   { to: '/supervisor', label: 'Supervisor' },
   { to: '/city', label: 'City console' },
   { to: '/operator', label: 'Operator' },
+  { to: '/agents', label: 'Agents' },
   { to: '/vest', label: 'Vest QR' },
 ];
 

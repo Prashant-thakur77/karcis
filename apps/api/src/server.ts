@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { openDb } from './db.js';
 import { Karcis, KarcisError } from './service.js';
 import { LIVE_VS_MOCKED, MOTORIST_PERSONAS, POINTS } from './catalog.js';
+import { Agents } from './agents.js';
 import { TARIFFS, computeSplit, SPLITS } from '@karcis/fee-math';
 import { ATTENDANTS, type Attendant } from '../../../scripts/network.js';
 
@@ -138,6 +139,26 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
   });
   app.get('/api/operator', async () => k.operatorView());
   app.get('/api/liquidity', async () => k.liquidity());
+
+  // ---- agents: a fleet bike that pays by itself, and a liquidity keeper ----
+  const agents = new Agents(k);
+  app.addHook('onClose', async () => agents.stop());
+  app.get('/api/agents', async () => agents.status());
+  app.post('/api/agents/fleet/ride', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z
+      .object({
+        stops: z.array(z.enum(POINTS.map((p) => p.id) as [string, ...string[]])).min(1).max(6).optional(),
+        shiftBudget: z.number().int().min(0).max(50_000).optional(),
+      })
+      .parse(req.body ?? {});
+    const stops = b.stops ?? ['SBY-TJN-01', 'SBY-BKL-02', 'SBY-DRM-03', 'SBY-TJN-01'];
+    return agents.fleetRide(stops, b.shiftBudget === undefined ? {} : { shiftBudget: b.shiftBudget });
+  });
+  app.post('/api/agents/keeper/run', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async () => agents.keeperRun());
+  app.post('/api/agents/keeper/auto', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({ enabled: z.boolean() }).parse(req.body);
+    return agents.setKeeperAuto(b.enabled);
+  });
 
   // ---- live events (server-sent events) ----
   app.get('/api/events', (req, reply) => {

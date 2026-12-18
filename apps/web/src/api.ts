@@ -79,6 +79,7 @@ export type KarcisEvent =
   | { type: 'payment'; receipt: Receipt }
   | { type: 'payment_failed'; receipt: Receipt }
   | { type: 'payment_pending'; hash: string; attendant: string }
+  | { type: 'agent'; entry: unknown }
   | { type: 'split_scheduled' | 'split_applied' | 'split_propagated' | 'quota' | 'quota_met' | 'cashout' | 'redeem' | 'split_updating'; [k: string]: unknown };
 
 /** One shared EventSource for the whole app (browsers allow few connections per host). */

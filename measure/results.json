@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T10:39:35.980Z",
+  "generatedAt": "2026-12-18T11:25:58.454Z",
   "generator": "measure/report.ts",
   "conditions": {
     "at": "2026-12-18T09:30:47.626Z",
@@ -423,6 +423,22 @@
     "funding_fees_usd_total": 0,
     "ckb_usd": 0.00131,
     "ckb_usd_source": "CKB price on 17 Dec 2026 used in the plan; re-check on submission day"
+  },
+  "m11": {
+    "fleet": {
+      "stops": 4,
+      "paid": 3,
+      "refused_by_policy": 1,
+      "failed": 0,
+      "spent": 6000,
+      "shift_budget": 6000
+    },
+    "keeper": {
+      "room": 6002,
+      "cashouts": 0,
+      "moved": 0
+    },
+    "at": "2026-12-18T11:25:44.534Z"
   },
   "negative": {
     "metric": "M4 at the default gossip interval",

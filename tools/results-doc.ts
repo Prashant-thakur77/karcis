@@ -68,7 +68,18 @@ if (r.m9) {
     '',
     ...m9.loop.map((l) => `- ${l.from}: ${rp(l.amount)} ${l.status === 'Success' ? 'moved back to the hub' : `refused (${l.error})`}`),
     '',
-    'A cash-out can only move what the city and supervisor can still forward back, and that room is what the day\'s fares brought in. Here the whole room went to the first attendant in the loop; the others wait for the next day\'s fares. The app shows each attendant the room left and caps the cash-out button at it. A fair split of the room between attendants is not built yet.',
+    'A cash-out can only move what the city and supervisor can still forward back, and that room is what the day\'s fares brought in. Here the whole room went to the first attendant in the loop; the others wait for the next day\'s fares. The app shows each attendant the room left and caps the cash-out button at it. The liquidity keeper agent (M11) now splits the room between attendants in proportion to what each holds.',
+    '',
+  );
+}
+if (r.m11) {
+  const a = r.m11 as { fleet: { stops: number; paid: number; refused_by_policy: number; failed: number; spent: number; shift_budget: number }; keeper: { room: number; cashouts: number; moved: number } };
+  p(
+    '## M11: agents',
+    '',
+    `The fleet bike rode ${a.fleet.stops} stops with a Rp${a.fleet.shift_budget.toLocaleString('id-ID')} shift budget: ${a.fleet.paid} paid, ${a.fleet.refused_by_policy} refused by its own policy before any payment was sent (nothing charged), ${a.fleet.failed} failed. It spent Rp${a.fleet.spent.toLocaleString('id-ID')}.`,
+    '',
+    `The liquidity keeper then found Rp${a.keeper.room.toLocaleString('id-ID')} of reverse room and made ${a.keeper.cashouts} cash-out${a.keeper.cashouts === 1 ? '' : 's'} (Rp${a.keeper.moved.toLocaleString('id-ID')} moved). It splits the room between attendants in proportion to what each holds and skips shares under Rp5.000, so a run straight after another one moves nothing. Both agents are rule-based; no language model is involved.`,
     '',
   );
 }
