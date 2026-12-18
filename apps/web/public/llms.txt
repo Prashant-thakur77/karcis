@@ -23,6 +23,7 @@ Measured on testnet (all from measure/results.json in the repo): 300 held-out pa
 - [Evidence and sources](https://github.com/Prashant-thakur77/karcis/blob/main/docs/evidence.md)
 - [Threat model](https://github.com/Prashant-thakur77/karcis/blob/main/docs/threat-model.md)
 - [Regulation](https://github.com/Prashant-thakur77/karcis/blob/main/docs/regulation.md)
+- [Running a pilot: onboarding, sign-in per role, liquidity, QRIS top-up, cash leakage, data](https://github.com/Prashant-thakur77/karcis/blob/main/docs/pilot.md)
 
 ## For developers
 
