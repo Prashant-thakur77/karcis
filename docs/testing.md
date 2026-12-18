@@ -56,7 +56,7 @@ Opens `/stage`, gets a ticket, pays it from the demo wallet, waits for "Paid", o
 CHROME_PATH=... node e2e/routes.mjs http://127.0.0.1:8787
 ```
 
-Opens all 16 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 32 of 32 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed.
+Opens all 17 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 34 of 34 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed.
 
 ## Measurements
 

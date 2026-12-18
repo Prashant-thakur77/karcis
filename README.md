@@ -12,6 +12,7 @@ Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account
 
 | Try it | What you see |
 | --- | --- |
+| [/check](https://karcis.prashantthakur.dev/check) | every main claim re-tested right now against the nodes, the chain and the receipts |
 | [/stage](https://karcis.prashantthakur.dev/stage) | four phones on one screen: pay Rp2.000 and watch three shares land |
 | [/agents](https://karcis.prashantthakur.dev/agents) | a fleet bike paying its own parking within a budget, and a keeper refilling the route |
 | [/verify](https://karcis.prashantthakur.dev/verify) | an attendant's income statement checked line by line against the receipts |
@@ -19,6 +20,37 @@ Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account
 | [/developers](https://karcis.prashantthakur.dev/developers) | the `fiber-split` package, its command line tool and the public split API, with a live playground |
 | [/receipts](https://karcis.prashantthakur.dev/receipts) | every payment so far, each share read back from its owner's node |
 | [/proof](https://karcis.prashantthakur.dev/proof) | the measurements, the negative result included |
+
+## Check it in five minutes
+
+Nothing below asks you to trust a screenshot. Each line is something you can open or run yourself.
+
+| Claim | How to check it |
+| --- | --- |
+| Eight separate Fiber nodes run the route, each with its own key | [/check](https://karcis.prashantthakur.dev/check) asks every node for its public key; [/receipts](https://karcis.prashantthakur.dev/receipts) lists them |
+| One payment pays all three parties, exact to the rupiah | Pay Rp2.000 on [/stage](https://karcis.prashantthakur.dev/stage), then open its receipt: each share is read back from its owner's node |
+| The split is the fee rate on the nodes | [/check](https://karcis.prashantthakur.dev/check) reads `tlc_fee_proportional_millionths` on the live channels and compares it with the split in force |
+| The channels are real and funded on CKB testnet | the funding transactions on the explorer: [hub → supervisor](https://testnet.explorer.nervos.org/transaction/0xd7f3581e9d085555f0c8bc857230ed9e1030cb86899bfd7fd0e31369eea787da), [supervisor → city](https://testnet.explorer.nervos.org/transaction/0xf48f9eb38118d7ef11d0c97c93631daf57fb36c0de7e5d2d47e0e4fb8a0f4b71), [city → attendant](https://testnet.explorer.nervos.org/transaction/0x76da0660b3816108a5f646e38cbb06e688d89f7aa7e0a24ec245f21eea0775b9) |
+| The city changes the rule with one channel update | on [/city](https://karcis.prashantthakur.dev/city) choose 40/50/10, then pay for a car on the stage |
+| A stale or wrong fee can't overcharge | [docs/results.md, M5](docs/results.md#m5-stale-fee-guard): fee changes paid at once with the old fee were refused by the payer's own node, nothing charged; the fee cap and graph check are unit-tested in `packages/fee-math` |
+| An attendant's income record can't be quietly edited | [/verify](https://karcis.prashantthakur.dev/verify) has a button that tries a statement with one changed line |
+| The numbers in this README match the measurements | `pnpm check-numbers` compares every marked number with `measure/results.json` |
+
+The same live report is JSON for scripts: `curl https://karcis.prashantthakur.dev/api/v1/selfcheck`. Every public route is described in [OpenAPI](https://karcis.prashantthakur.dev/api/v1/openapi.json).
+
+## Where each question is answered
+
+| Question | Where |
+| --- | --- |
+| What problem, for whom, and how often | [The problem](#the-problem), [docs/evidence.md](docs/evidence.md) (every source linked) |
+| How big the market is, with the working shown | [How big it is](#how-big-it-is), [submission/quest2.md](submission/quest2.md) answer 7 |
+| Why Fiber, and how it is used | [How it uses Fiber](#how-it-uses-fiber), [docs/architecture.md](docs/architecture.md) |
+| Why every share comes out exact | [docs/fee-math.md](docs/fee-math.md), with the exhaustive test |
+| What was measured, including what went wrong | [Measured results](#measured-results), [docs/results.md](docs/results.md) |
+| What is real and what is mocked | [Live and mocked](#live-and-mocked) |
+| Security, regulation and risks | [docs/threat-model.md](docs/threat-model.md), [docs/regulation.md](docs/regulation.md), [Known limitations](#known-limitations) |
+| Users, go-to-market and revenue | [submission/quest2.md](submission/quest2.md) answers 6, 9, 11 and 12 |
+| How it was tested | [Tests](#tests), [docs/testing.md](docs/testing.md) |
 
 ## The problem
 
@@ -121,7 +153,7 @@ The split maths is a package of its own, [`fiber-split`](packages/fiber-split), 
 npx fiber-split 2000 supervisor:10 city:50 attendant:40
 ```
 
-The same planner is a public endpoint, open to any origin: [`/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40`](https://karcis.prashantthakur.dev/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40). [/developers](https://karcis.prashantthakur.dev/developers) has a playground and lists every public read endpoint (receipts, income statements, results, live events). The tests check the package against the maths behind the live payments for every whole-percent three-party split.
+The same planner is a public endpoint, open to any origin: [`/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40`](https://karcis.prashantthakur.dev/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40). [/developers](https://karcis.prashantthakur.dev/developers) has a playground and lists every public read endpoint (receipts, income statements, results, live events), and the whole API is described in [OpenAPI](https://karcis.prashantthakur.dev/api/v1/openapi.json). The tests check the package against the maths behind the live payments for every whole-percent three-party split.
 
 ## Live and mocked
 
@@ -155,9 +187,10 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 
 | Layer | Command | Last run |
 | --- | --- | --- |
-| Fee maths, RPC client, agents, API contract | `pnpm test` | 64 passed, 9 live tests skipped without nodes |
+| Fee maths, RPC client, agents, API contract | `pnpm test` | 66 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
-| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 32 of 32 |
+| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 34 of 34 |
+| Every main claim, live against the running nodes and the chain | `curl /api/v1/selfcheck` or [/check](https://karcis.prashantthakur.dev/check) | 8 of 8 hold |
 | The judge path in a real browser | `node e2e/flow.mjs` | paid in under a second, no console errors |
 | Numbers in the docs vs `measure/results.json` | `pnpm check-numbers` | 0 problems |
 
@@ -184,7 +217,7 @@ npx tsx scripts/phase2.ts                  # one Rp2,000 payment splits 800 / 1,
 pnpm --filter @karcis/web build && npx tsx apps/api/src/server.ts   # http://127.0.0.1:8787
 ```
 
-Step-by-step, including measurements and recovery, in [docs/runbook.md](docs/runbook.md).
+Step-by-step, including measurements and recovery, in [docs/runbook.md](docs/runbook.md). The public demo runs the same way on one small cloud server, with the nodes, the API and the Cloudflare tunnel as system services that restart on their own.
 
 ## Known limitations
 

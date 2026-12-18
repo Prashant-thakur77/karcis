@@ -2,6 +2,16 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.8.0 · check it yourself
+
+- New page `/check` and endpoint `GET /api/v1/selfcheck`: eight of the project's main claims re-tested live every time, against the running nodes (keys, channels, fee rates, RPC binding), a public CKB testnet RPC (funding transactions) and the stored receipts (exactness, overcharges, speed). Each line says how it was checked. A button pays Rp2.000 on testnet and runs the checks again with that payment included.
+- Every page footer shows how many of those claims hold right now and links to `/check`.
+- `GET /api/v1/openapi.json`: an OpenAPI 3.1 description of the public API.
+- The site now reads without JavaScript: a plain summary with links in the page itself, `llms.txt`, `sitemap.xml`, `robots.txt`, structured data and a link preview image.
+- The public demo moved from a laptop to a cloud server, with the nodes, the API and the tunnel as system services that come back after a restart.
+- README: a five-minute table of claims and how to check each one, and a map of where each judging question is answered.
+- Tests: 66 unit and contract tests pass (the self-check reports failures instead of hiding them when nodes are down); the every-route browser check covers 17 routes (34 of 34).
+
 ## v0.7.0 · for developers
 
 - New package `fiber-split` ([on npm](https://www.npmjs.com/package/fiber-split)): plans a split of one Fiber payment between 2 to 8 parties (fee rate per forwarding node, exactness, nearest exact prices, fee budget, ready-to-send RPC params), with a command line tool and a small fnn JSON-RPC helper. No dependencies. The tarball is attached to this release.
