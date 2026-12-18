@@ -24,6 +24,7 @@ const APPS = [
   { to: '/operator', label: 'Operator' },
   { to: '/agents', label: 'Agents' },
   { to: '/verify', label: 'Check a statement' },
+  { to: '/uses', label: 'Split any fee' },
   { to: '/vest', label: 'Vest QR' },
 ];
 

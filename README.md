@@ -15,6 +15,7 @@ Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account
 | [/stage](https://karcis.prashantthakur.dev/stage) | four phones on one screen: pay Rp2.000 and watch three shares land |
 | [/agents](https://karcis.prashantthakur.dev/agents) | a fleet bike paying its own parking within a budget, and a keeper refilling the route |
 | [/verify](https://karcis.prashantthakur.dev/verify) | an attendant's income statement checked line by line against the receipts |
+| [/uses](https://karcis.prashantthakur.dev/uses) | the same route for other shared fees: motorbike taxi fares, village tickets, minibus fares, tips |
 | [/receipts](https://karcis.prashantthakur.dev/receipts) | every payment so far, each share read back from its owner's node |
 | [/proof](https://karcis.prashantthakur.dev/proof) | the measurements, the negative result included |
 
@@ -107,6 +108,10 @@ The liquidity keeper reads what each attendant holds and how much the city and s
 
 Attendants are paid in cash or by a transfer that carries no detail, so they have no record of what they earn. Every KARCIS payment is a Fiber payment with a public receipt, which makes the record possible. Each attendant page has a 30-day income statement with a CSV download. The file carries a SHA-256 digest of its payment hashes. On [/verify](https://karcis.prashantthakur.dev/verify) a lender or a cooperative drops in the file: the browser recomputes the digest and checks every line against its receipt and against what the attendant's node received. Add or drop a payment and the digest fails; change an amount and that line fails against its receipt. The page has a button that tries a statement with one edited line.
 
+## Beyond parking
+
+Any payment that has to be shared between three parties fits the same route: the last party gets an invoice, and the two before it keep routing fees. [/uses](https://karcis.prashantthakur.dev/uses) works out the split for a motorbike taxi fare (driver, platform, cooperative), a tourist village ticket (village group, regency, guides), a minibus fare (driver, owner, route association), a street performer's tip, or any three parties and price you type. It shows each node's fee rate, whether every share is exact to the rupiah (and the nearest prices that are, when not), the payer's fee cap, and the `update_channel` and `send_payment` settings to run it. Only parking runs on the testnet network behind the site; the other cases use the same fee maths the live payments use.
+
 ## Live and mocked
 
 | Live on CKB testnet | Mocked |
@@ -141,7 +146,7 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 | --- | --- | --- |
 | Fee maths, RPC client, agents, API contract | `pnpm test` | 55 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
-| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 28 of 28 |
+| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 30 of 30 |
 | The judge path in a real browser | `node e2e/flow.mjs` | paid in under a second, no console errors |
 | Numbers in the docs vs `measure/results.json` | `pnpm check-numbers` | 0 problems |
 

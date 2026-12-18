@@ -2,6 +2,12 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.6.0 · beyond parking
+
+- New page `/uses`: design a shared fee for any three parties on the KARCIS route, with presets for a motorbike taxi fare, a tourist village ticket, a minibus fare and a street performer's tip. It shows each hop's fee rate, whether every share is exact (with the nearest exact prices when not), the payer's fee cap and the Fiber settings to run it. Only parking is live on testnet.
+- The demo video is linked from the README and the quest answers.
+- The every-route browser check covers 15 routes (30 of 30 pass).
+
 ## v0.5.2 · public repo
 
 - CI installs cleanly (the esbuild install script is allowed) and runs green on GitHub.
