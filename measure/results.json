@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-18T09:34:38.634Z",
+  "generator": "measure/report.ts",
+  "conditions": {
+    "at": "2026-12-18T09:30:47.626Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000
+  },
+  "m1": {
+    "baseline": "at the latest 24 hours (H+1), agency head, 1 Sep 2026 (E4)",
+    "tuning": {
+      "label": "tuning",
+      "at": "2026-12-18T09:28:51.132Z",
+      "n": 60,
+      "succeeded": 60,
+      "success_rate": 1,
+      "median_ms": 419,
+      "p95_ms": 424,
+      "p99_ms": 4840,
+      "min_ms": 308,
+      "max_ms": 4840,
+      "exact": 60,
+      "checked": 60,
+      "overcharges": 0,
+      "failures": []
+    },
+    "runs": [
+      {
+        "label": "heldout",
+        "at": "2026-12-18T09:30:47.626Z",
+        "n": 300,
+        "succeeded": 300,
+        "success_rate": 1,
+        "median_ms": 417,
+        "p95_ms": 421,
+        "p99_ms": 423,
+        "min_ms": 306,
+        "max_ms": 425,
+        "exact": 300,
+        "checked": 300,
+        "overcharges": 0,
+        "failures": []
+      }
+    ]
+  },
+  "m2": {
+    "checked": 300,
+    "exact": 300,
+    "exact_rate": 1,
+    "overcharges": 0
+  },
+  "m3": {
+    "definition": "share of successful payments in which the attendant's share reached the attendant's own node inside the motorist's payment, with no party holding it first",
+    "n": 300,
+    "rate": 1,
+    "baseline": "bank transfer H+1 (E5) and gateway splits after settlement (E18, E19): 100% held by a third party first"
+  },
+  "headline": {
+    "median_s": 0.417,
+    "p95_s": 0.421,
+    "n": 300,
+    "success_rate": 1,
+    "baseline_hours": 24,
+    "speedup_vs_24h": 207194
+  }
+}

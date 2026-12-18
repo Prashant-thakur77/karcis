@@ -46,21 +46,23 @@ async function main() {
     lastUpdate.set(att, t0);
     const tariff = 2000;
 
+    // M4 propagation is timed from the update, in parallel with the stale attempt.
+    const propagation = (async () => {
+      for (let k = 0; k < 1800; k++) {
+        const v = await payerViewOfCityFee(PAYER, att);
+        if (v?.rate === to) return Date.now() - t0;
+        await sleep(100);
+      }
+      return null;
+    })();
+
     // M5: pay at once with the stale graph.
     const staleView = await payerViewOfCityFee(PAYER, att);
     const stale = await pay({ payer: PAYER, attendant: att, tariff }).catch((e) => ({ ok: false, status: 'Error', error: (e as Error).message, deltas: undefined, exact: undefined, scan: undefined, scanToPaidMs: undefined }));
     const staleCharged = stale.deltas ? -(stale.deltas[PAYER] ?? 0) : 0;
 
-    // M4: wait for the payer's graph, as the wallet does, then pay.
-    let propagatedMs: number | null = null;
-    for (let k = 0; k < 1800; k++) {
-      const v = await payerViewOfCityFee(PAYER, att);
-      if (v?.rate === to) {
-        propagatedMs = Date.now() - t0;
-        break;
-      }
-      await sleep(100);
-    }
+    // M4: the wallet waits until its graph shows the new fee, then pays.
+    const propagatedMs = await propagation;
     const fresh = await pay({ payer: PAYER, attendant: att, tariff });
     // First payment whose deltas match the new split: the stale attempt itself when the
     // FeeInsufficient retry succeeded at the new fee, otherwise the wallet's fresh payment.

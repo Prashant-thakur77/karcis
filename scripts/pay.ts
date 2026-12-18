@@ -136,10 +136,21 @@ export async function payInvoice(
     return { ...base, status: 'Refused', error: (e as Error).message };
   }
   opts.onSent?.();
-  const [paid, payment] = await Promise.all([
-    nodes[s.attendant].waitInvoice(s.paymentHash, { timeoutMs: 90_000, intervalMs: 100 }),
-    nodes[payer].waitPayment(s.paymentHash, { timeoutMs: 90_000, intervalMs: 100 }),
-  ]);
+  // Wait for the payment to settle; stop waiting for the invoice as soon as the payment fails.
+  let failed = false;
+  const paymentP = nodes[payer].waitPayment(s.paymentHash, { timeoutMs: 90_000, intervalMs: 100 }).then((p) => {
+    if (p.status === 'Failed') failed = true;
+    return p;
+  });
+  const invoiceP = (async () => {
+    const end = Date.now() + 90_000;
+    for (;;) {
+      const r = await nodes[s.attendant].getInvoice(s.paymentHash);
+      if (r.status === 'Paid' || failed || Date.now() > end) return { ...r, at: Date.now() };
+      await sleep(100);
+    }
+  })();
+  const [paid, payment] = await Promise.all([invoiceP, paymentP]);
   const out: PayOutcome = {
     ...base,
     status: payment.status,
