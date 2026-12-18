@@ -14,3 +14,4 @@ test-results/
 *.sqlite-*
 *.db
 KARCIS build plan.md
+.design-refs/

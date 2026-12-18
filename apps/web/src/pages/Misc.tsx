@@ -108,7 +108,7 @@ export function StagePage() {
       )}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'start' }}>
         <Phone title="Motorist">
-          <Wallet embedded persona="motorist-1" />
+          <Wallet embedded persona="motorist-2" />
         </Phone>
         <Phone title="Attendant · Jl. Tunjungan">
           <AttendantPage id="attendant-a" compact />

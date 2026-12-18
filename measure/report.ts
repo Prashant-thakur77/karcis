@@ -49,7 +49,7 @@ function m45Summary(raw: M45Raw) {
   const prop = raw.rows.map((r) => r.propagatedMs).filter((x): x is number => x !== null);
   const first = raw.rows.map((r) => r.firstCorrectMs).filter((x): x is number => x !== null);
   const side = (kind: 'drop' | 'rise') => {
-    const rs = raw.rows.filter((r) => r.kind === kind);
+    const rs = raw.rows.filter((r) => r.kind === kind && r.stale.status !== 'Skipped');
     return {
       trials: rs.length,
       truly_stale: rs.filter((r) => r.staleWasStale).length,

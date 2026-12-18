@@ -44,7 +44,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
   const { t } = useT();
   const [params] = useSearchParams();
   const [persona, setPersona] = useState<'motorist-1' | 'motorist-2'>(
-    fixedPersona ?? ((localStorage.getItem('karcis-persona') as 'motorist-1') || 'motorist-1'),
+    fixedPersona ?? ((localStorage.getItem('karcis-persona') as 'motorist-1') || 'motorist-2'),
   );
   const { data: config } = useLive<Config>('/config', 30_000);
   const { data: me, reload } = useLive<MotoristView>(`/motorist/${persona}`, 8000);

@@ -25,7 +25,11 @@ const trials = Number(process.argv[3] ?? 30);
 const ATT: NodeRole[] = ['attendant-a', 'attendant-b', 'attendant-c'];
 const HIGH = 1_250_000;
 const LOW = 800_000;
-const PAYER: NodeRole = 'motorist-1';
+// motorist-2: a stale payment that reaches the city and gets FeeInsufficient makes
+// fnn's payment history refuse every later route from that payer for a long time
+// (see measure/m5-lockout.ts), so rises are not paid stale here; drops are refused
+// locally, before any TLC is sent, and leave the payer usable.
+const PAYER: NodeRole = 'motorist-2';
 const MIN_GAP_PER_CHANNEL_MS = 62_000;
 
 async function main() {
@@ -58,12 +62,24 @@ async function main() {
 
     // M5: pay at once with the stale graph.
     const staleView = await payerViewOfCityFee(PAYER, att);
-    const stale = await pay({ payer: PAYER, attendant: att, tariff }).catch((e) => ({ ok: false, status: 'Error', error: (e as Error).message, deltas: undefined, exact: undefined, scan: undefined, scanToPaidMs: undefined }));
+    const stale = kind === 'rise'
+      ? { ok: false, status: 'Skipped', error: 'rise: stale pay not attempted (payer lockout, see m5-lockout)', deltas: undefined, exact: undefined, scan: undefined, scanToPaidMs: undefined }
+      : await pay({ payer: PAYER, attendant: att, tariff }).catch((e) => ({ ok: false, status: 'Error', error: (e as Error).message, deltas: undefined, exact: undefined, scan: undefined, scanToPaidMs: undefined }));
     const staleCharged = stale.deltas ? -(stale.deltas[PAYER] ?? 0) : 0;
 
     // M4: the wallet waits until its graph shows the new fee, then pays.
     const propagatedMs = await propagation;
-    const fresh = await pay({ payer: PAYER, attendant: att, tariff });
+    // The wallet pays once its graph shows the new fee; retry every second for up to
+    // 60 s in case the first attempt still fails, and record the attempts.
+    let fresh = await pay({ payer: PAYER, attendant: att, tariff });
+    let freshAttempts = 1;
+    const freshErrors: string[] = [];
+    while (!fresh.ok && Date.now() - t0 < 60_000) {
+      freshErrors.push((fresh.error ?? fresh.status).slice(0, 100));
+      await sleep(1000);
+      fresh = await pay({ payer: PAYER, attendant: att, tariff });
+      freshAttempts++;
+    }
     // First payment whose deltas match the new split: the stale attempt itself when the
     // FeeInsufficient retry succeeded at the new fee, otherwise the wallet's fresh payment.
     const staleCorrect = stale.ok && stale.exact && 'paidAt' in stale && stale.paidAt && stale.scan?.hops[2]?.rate === to;
@@ -85,12 +101,12 @@ async function main() {
       staleWasStale: staleView?.rate === from,
       stale: { ok: stale.ok, status: stale.status, error: stale.error ?? null, charged: staleCharged, overcharge: Math.max(0, staleCharged - tariff), exact: stale.exact ?? null },
       propagatedMs,
-      fresh: { ok: fresh.ok, exact: fresh.exact ?? null, scanToPaidMs: fresh.scanToPaidMs ?? null },
+      fresh: { ok: fresh.ok, exact: fresh.exact ?? null, scanToPaidMs: fresh.scanToPaidMs ?? null, attempts: freshAttempts, firstError: freshErrors[0] ?? null },
       firstCorrectMs: firstCorrect?.ms ?? null,
       firstCorrectViaStaleRetry: firstCorrect?.viaStaleRetry ?? null,
     };
     rows.push(row);
-    console.log(label, i, kind, att, 'stale:', stale.status, staleCharged, 'prop', propagatedMs, 'fresh', fresh.ok, fresh.exact);
+    console.log(label, i, kind, att, 'stale:', stale.status, staleCharged, 'prop', propagatedMs, 'fresh', fresh.ok, fresh.exact, 'attempts', freshAttempts, 'first', firstCorrect?.ms);
   }
   saveRaw(`m45-${label}`, { label, conditions: cond, trials, rows });
 }
