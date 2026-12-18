@@ -47,7 +47,31 @@ if (r.m8?.length) {
   for (const x of r.m8) p(`- ${x.label}: ${x.payments} payments over a planned ${x.planned_minutes} min${x.complete ? '' : ' (incomplete)'}; ${x.succeeded} succeeded; median ${s(x.median_ms)}, p95 ${s(x.p95_ms)}; first half ${s(x.first_half_median_ms)}, second half ${s(x.second_half_median_ms)}; ${x.exact} of ${x.exact_checked} checked payments exact${x.exact < x.exact_checked ? ' (the raw rows of this run do not record per-node deltas, so the hop of the mismatch is not known)' : ''}.`);
   p('', 'The plan called for a longer soak; this run is shorter and is labelled with its real length.', '');
 }
-if (r.m9) p('## M9: liquidity over a day and the redemption loop', '', '```json', JSON.stringify(r.m9, null, 2).slice(0, 4000), '```', '');
+if (r.m9) {
+  const m9 = r.m9 as {
+    fares: { n: number; ok: number; takings: number };
+    loop: { from: string; amount: number; status: string; error: string | null }[];
+    before: Record<string, number>;
+    afterDay: Record<string, number>;
+    afterLoop: Record<string, number>;
+  };
+  const rp = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
+  const rows = Object.keys(m9.before).map((k) => `| ${k} | ${rp(m9.before[k]!)} | ${rp(m9.afterDay[k]!)} | ${rp(m9.afterLoop[k]!)} |`);
+  p(
+    '## M9: liquidity over a day and the refill loop',
+    '',
+    `A simulated day of ${m9.fares.n} fares (${m9.fares.ok} paid, ${rp(m9.fares.takings)} in takings), then the refill loop: attendants cash out to the hub first, then the city redeems. Every reverse hop charges 0. Sender-side balance of each forward channel:`,
+    '',
+    '| channel | before | after the day | after the loop |',
+    '|---|---|---|---|',
+    ...rows,
+    '',
+    ...m9.loop.map((l) => `- ${l.from}: ${rp(l.amount)} ${l.status === 'Success' ? 'moved back to the hub' : `refused (${l.error})`}`),
+    '',
+    'A cash-out can only move what the city and supervisor can still forward back, and that room is what the day\'s fares brought in. Here the whole room went to the first attendant in the loop; the others wait for the next day\'s fares. The app shows each attendant the room left and caps the cash-out button at it. A fair split of the room between attendants is not built yet.',
+    '',
+  );
+}
 if (r.m10)
   p(
     '## M10: on-chain cost',

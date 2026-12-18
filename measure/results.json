@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T10:30:52.073Z",
+  "generatedAt": "2026-12-18T10:39:35.980Z",
   "generator": "measure/report.ts",
   "conditions": {
     "at": "2026-12-18T09:30:47.626Z",
@@ -369,68 +369,44 @@
   ],
   "m9": {
     "conditions": {
-      "at": "2026-12-18T09:56:34.083Z",
+      "at": "2026-12-18T10:39:25.079Z",
       "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
       "network": "CKB testnet (Pudge)",
       "machine": "20 vCPU, 15 GB RAM",
       "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
       "gossipIntervalMs": 1000,
       "payers": [
-        "motorist-2"
+        "motorist-1"
       ]
     },
     "before": {
-      "hub>supervisor": 234000,
-      "supervisor>city": 360600,
-      "city>attendant-a": 702100,
-      "city>attendant-b": 569000,
-      "city>attendant-c": 544600
+      "hub>supervisor": 1500000,
+      "supervisor>city": 1416400,
+      "city>attendant-a": 560700,
+      "city>attendant-b": 433000,
+      "city>attendant-c": 204600
     },
     "afterDay": {
-      "hub>supervisor": 144000,
-      "supervisor>city": 279600,
-      "city>attendant-a": 694100,
-      "city>attendant-b": 561000,
-      "city>attendant-c": 524600
+      "hub>supervisor": 1410000,
+      "supervisor>city": 1335400,
+      "city>attendant-a": 552700,
+      "city>attendant-b": 425000,
+      "city>attendant-c": 184600
     },
     "loop": [
       {
         "from": "attendant-a",
-        "amount": 105900,
-        "status": "Refused",
-        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
-      },
-      {
-        "from": "attendant-b",
-        "amount": 239000,
-        "status": "Refused",
-        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
-      },
-      {
-        "from": "attendant-c",
-        "amount": 275400,
-        "status": "Refused",
-        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
-      },
-      {
-        "from": "city",
-        "amount": 1220400,
-        "status": "Success",
-        "error": null
-      },
-      {
-        "from": "supervisor",
-        "amount": 135600,
+        "amount": 90000,
         "status": "Success",
         "error": null
       }
     ],
     "afterLoop": {
-      "hub>supervisor": 1364400,
-      "supervisor>city": 1500000,
-      "city>attendant-a": 694100,
-      "city>attendant-b": 561000,
-      "city>attendant-c": 524600
+      "hub>supervisor": 1500000,
+      "supervisor>city": 1425400,
+      "city>attendant-a": 642700,
+      "city>attendant-b": 425000,
+      "city>attendant-c": 184600
     },
     "fares": {
       "n": 30,

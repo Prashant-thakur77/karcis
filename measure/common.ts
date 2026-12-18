@@ -50,8 +50,10 @@ export async function rebalance(log = console.log) {
   const moves: { from: NodeRole; amount: bigint }[] = [];
   // Attendants first: their cash-out is forwarded by the city and the supervisor,
   // so those hops must still hold the balance. Then the city's own redemption.
-  // Each cash-out is capped by what the city -> supervisor hop can still forward.
-  let cityRoom = (await channelBetween('city', 'supervisor'))?.local_balance ?? 0n;
+  // Each cash-out is capped by what the city -> supervisor and supervisor -> hub hops can still forward.
+  const supRoom = (await channelBetween('supervisor', 'hub'))?.local_balance ?? 0n;
+  const cityLocal = (await channelBetween('city', 'supervisor'))?.local_balance ?? 0n;
+  let cityRoom = cityLocal < supRoom ? cityLocal : supRoom;
   for (const a of ATTENDANTS) {
     const ch = await channelBetween(a, 'city');
     const amount = ch ? (ch.local_balance < cityRoom ? ch.local_balance : cityRoom) : 0n;
@@ -64,8 +66,9 @@ export async function rebalance(log = console.log) {
   for (const m of [...moves, { from: 'city' as NodeRole, amount: -1n }]) {
     if (m.amount === -1n) {
       const cityUp = await channelBetween('city', 'supervisor');
-      if (!cityUp || cityUp.local_balance === 0n) continue;
-      m.amount = cityUp.local_balance;
+      const supUp = (await channelBetween('supervisor', 'hub'))?.local_balance ?? 0n;
+      if (!cityUp || cityUp.local_balance === 0n || supUp === 0n) continue;
+      m.amount = cityUp.local_balance < supUp ? cityUp.local_balance : supUp;
     }
     const inv = await nodes.hub.newInvoice({ amount: m.amount, currency: 'Fibt', udt_type_script: udt, description: `KARCIS rebalance ${m.from}`, expiry: 600 });
     try {

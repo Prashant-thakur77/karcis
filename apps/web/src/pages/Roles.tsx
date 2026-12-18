@@ -16,10 +16,16 @@ interface AttendantView {
   point: Point;
   online: boolean;
   heldOnNode: number;
+  cashOutRoom: number | null;
   today: { count: number; total: number };
   payments: Receipt[];
   quota: Quota | null;
   split: Split;
+}
+
+/** The most one cash-out can move: the attendant's balance, capped by what the city and supervisor can still forward. */
+function cashLimit(d: { heldOnNode: number; cashOutRoom: number | null }) {
+  return Math.max(0, Math.min(d.heldOnNode, 50_000, d.cashOutRoom ?? Infinity));
 }
 
 export function AttendantPage({ id: fixed, compact = false }: { id?: string; compact?: boolean }) {
@@ -32,7 +38,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
 
   async function cashOut() {
     if (!data) return;
-    const amount = Math.min(data.heldOnNode, 50_000);
+    const amount = cashLimit(data);
     if (amount <= 0) return;
     setBusy(true);
     setCash(null);
@@ -98,8 +104,13 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
             Runs a real Fiber payment from this node back to the hub (attendant → city → supervisor → hub, every reverse hop at fee 0), which refills the channels for tomorrow. The
             bank transfer that follows is simulated.
           </div>
-          <button className="btn att" disabled={busy || data.heldOnNode <= 0} onClick={cashOut}>
-            {busy ? <span className="spinner" /> : null} {t('cashOut')} ({rp(Math.min(data.heldOnNode, 50_000))})
+          {data.cashOutRoom !== null && data.cashOutRoom < Math.min(data.heldOnNode, 50_000) && (
+            <div className="small muted">
+              The city and supervisor can pass on {rp(data.cashOutRoom)} right now. That room grows with every parking payment they forward.
+            </div>
+          )}
+          <button className="btn att" disabled={busy || cashLimit(data) <= 0} onClick={cashOut}>
+            {busy ? <span className="spinner" /> : null} {t('cashOut')} ({rp(cashLimit(data))})
           </button>
           {cash && <div className="banner info small">{cash}</div>}
         </div>

@@ -405,6 +405,14 @@ export class Karcis extends EventEmitter {
    */
   async sendToHub(from: NodeRole, amount: number, kind: 'cashout' | 'redeem') {
     if (!Number.isInteger(amount) || amount <= 0) throw new KarcisError('bad_amount', 'amount must be a positive whole number');
+    const room = await this.reverseRoom(from);
+    if (room !== null && amount > room) {
+      throw new KarcisError(
+        'no_room',
+        `The nodes between you and the hub can pass on at most Rp${room.toLocaleString('id-ID')} right now. Cash out up to that; the room grows with every parking payment.`,
+        409,
+      );
+    }
     const udt = await tidrScriptJson();
     const inv = await nodes.hub.newInvoice({ amount, currency: 'Fibt', udt_type_script: udt, description: `KARCIS ${kind} ${from}`, expiry: 600 });
     const hash = inv.invoice.data.payment_hash;
@@ -418,6 +426,18 @@ export class Karcis extends EventEmitter {
     } catch (e) {
       this.db.prepare("UPDATE transfers SET status = 'Failed', error = ?, done_at = ? WHERE hash = ?").run((e as Error).message, Date.now(), hash);
       throw new KarcisError('transfer_failed', explain((e as Error).message), 502);
+    }
+  }
+
+  /** What the reverse hops (city -> supervisor -> hub) can still forward for a transfer from `from`. */
+  async reverseRoom(from: NodeRole): Promise<number | null> {
+    try {
+      const hops: [NodeRole, NodeRole][] = from === 'supervisor' ? [] : from === 'city' ? [['supervisor', 'hub']] : [['city', 'supervisor'], ['supervisor', 'hub']];
+      let room = Infinity;
+      for (const [a, b] of hops) room = Math.min(room, Number((await channelBetween(a, b))?.local_balance ?? 0n));
+      return Number.isFinite(room) ? room : null;
+    } catch {
+      return null;
     }
   }
 
@@ -447,6 +467,7 @@ export class Karcis extends EventEmitter {
       point,
       online,
       heldOnNode: held,
+      cashOutRoom: await this.reverseRoom(att),
       today: { count: today.length, total: today.reduce((s, r) => s + r.shares.attendant, 0) },
       payments: today.slice(0, 50),
       quota: this.quota(att),
