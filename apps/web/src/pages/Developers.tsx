@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
 
-const VERSION = '0.1.0';
-const RELEASE = 'v0.7.0';
-const TARBALL = `https://github.com/Prashant-thakur77/karcis/releases/download/${RELEASE}/fiber-split-${VERSION}.tgz`;
 const ORIGIN = typeof window === 'undefined' ? 'https://karcis.prashantthakur.dev' : window.location.origin;
 
 const EXAMPLES = [
@@ -110,7 +107,7 @@ export default function DevelopersPage() {
     };
   }, [url]);
 
-  const cli = `npx --yes ${TARBALL} ${price} ${parties.split(',').map((s) => s.trim()).join(' ')}`;
+  const cli = `npx fiber-split ${price} ${parties.split(',').map((s) => s.trim()).join(' ')}`;
 
   return (
     <div className="stack dev">
@@ -206,8 +203,8 @@ export default function DevelopersPage() {
         <h2 className="h-card" id="install" style={{ margin: 0 }}>
           Install
         </h2>
-        <p className="small">The package has no dependencies and runs on Node 18 or later and in the browser. Install it from the release:</p>
-        <Code label="Install command">{`npm install ${TARBALL}`}</Code>
+        <p className="small">The package has no dependencies and runs on Node 18 or later and in the browser. Install it from npm:</p>
+        <Code label="Install command">{'npm install fiber-split'}</Code>
         <p className="small">Or run the command line tool without installing. It prints the plan for the split above; add --json for the full plan.</p>
         <Code label="Command line">{cli}</Code>
       </section>
@@ -247,7 +244,7 @@ export default function DevelopersPage() {
         </div>
         <p className="small muted">
           All endpoints are read-only and rate-limited. Amounts are in tIDR, a CKB testnet token where 1 unit stands for Rp1. Source and docs:{' '}
-          <a href="https://github.com/Prashant-thakur77/karcis/tree/main/packages/fiber-split">packages/fiber-split</a>.
+          <a href="https://www.npmjs.com/package/fiber-split">fiber-split on npm</a> and <a href="https://github.com/Prashant-thakur77/karcis/tree/main/packages/fiber-split">its source</a>.
         </p>
       </section>
     </div>

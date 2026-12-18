@@ -11,7 +11,7 @@ It runs the street-parking payments in [KARCIS](https://karcis.prashantthakur.de
 ## Install
 
 ```
-npm install https://github.com/Prashant-thakur77/karcis/releases/download/v0.7.0/fiber-split-0.1.0.tgz
+npm install fiber-split
 ```
 
 No dependencies. Node 18 or later, or the browser.
@@ -19,10 +19,8 @@ No dependencies. Node 18 or later, or the browser.
 ## Command line
 
 ```
-npx --yes https://github.com/Prashant-thakur77/karcis/releases/download/v0.7.0/fiber-split-0.1.0.tgz 2000 supervisor:10 city:50 attendant:40
+npx fiber-split 2000 supervisor:10 city:50 attendant:40
 ```
-
-Once installed, the same tool is `fiber-split 2000 supervisor:10 city:50 attendant:40`.
 
 ```
 Price 2000, exact

@@ -1,6 +1,6 @@
 {
   "name": "fiber-split",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Split one Fiber Network payment between several parties at the moment of payment, exact to the smallest unit.",
   "license": "MIT",
   "type": "module",

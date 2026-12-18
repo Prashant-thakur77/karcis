@@ -1,6 +1,6 @@
 # KARCIS
 
-[![ci](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml/badge.svg)](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Prashant-thakur77/karcis)](https://github.com/Prashant-thakur77/karcis/releases) [![live demo](https://img.shields.io/badge/live%20demo-karcis.prashantthakur.dev-c2410c)](https://karcis.prashantthakur.dev) ![Fiber fnn v0.10.1](https://img.shields.io/badge/Fiber-fnn%20v0.10.1-1f2937) ![CKB testnet](https://img.shields.io/badge/CKB-testnet-1f2937)
+[![ci](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml/badge.svg)](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Prashant-thakur77/karcis)](https://github.com/Prashant-thakur77/karcis/releases) [![live demo](https://img.shields.io/badge/live%20demo-karcis.prashantthakur.dev-c2410c)](https://karcis.prashantthakur.dev) [![npm fiber-split](https://img.shields.io/npm/v/fiber-split)](https://www.npmjs.com/package/fiber-split) ![Fiber fnn v0.10.1](https://img.shields.io/badge/Fiber-fnn%20v0.10.1-1f2937) ![CKB testnet](https://img.shields.io/badge/CKB-testnet-1f2937)
 
 KARCIS pays a street-parking attendant his share inside the motorist's own payment, so the city never holds his money and never has to pay him later. It runs on Fiber Network (fnn v0.10.1) on CKB testnet. In this build every node, the attendant's included, runs on one KARCIS server, and the token is a test stand-in for rupiah; [Live and mocked](#live-and-mocked) lists exactly what is real.
 
@@ -118,7 +118,7 @@ Any payment that has to be shared between three parties fits the same route: the
 The split maths is a package of its own, [`fiber-split`](packages/fiber-split), with no dependencies. Give it a price and 2 to 8 parties in route order, and it returns the fee rate each forwarding node must set, whether every share is exact, the nearest exact prices when it isn't, and the `update_channel`, `new_invoice` and `send_payment` parameters. A small `FiberNode` helper applies them over fnn's JSON-RPC.
 
 ```
-npx --yes https://github.com/Prashant-thakur77/karcis/releases/download/v0.7.0/fiber-split-0.1.0.tgz 2000 supervisor:10 city:50 attendant:40
+npx fiber-split 2000 supervisor:10 city:50 attendant:40
 ```
 
 The same planner is a public endpoint, open to any origin: [`/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40`](https://karcis.prashantthakur.dev/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40). [/developers](https://karcis.prashantthakur.dev/developers) has a playground and lists every public read endpoint (receipts, income statements, results, live events). The tests check the package against the maths behind the live payments for every whole-percent three-party split.
