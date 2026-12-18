@@ -348,6 +348,8 @@ function wibDateTime(t: number) {
 }
 
 interface SupervisorView {
+  day?: string;
+  isToday?: boolean;
   perPoint: { point: Point; count: number; motorbikes?: number; cars?: number; share: number; lastPaidAt?: number | null; online?: boolean; openComplaints?: number }[];
   total: number;
   heldOnNode: number | null;
@@ -357,7 +359,9 @@ interface SupervisorView {
 export function SupervisorPage({ compact = false }: { compact?: boolean }) {
   const { t, lang } = useT();
   const st = useServerText();
-  const { data, error, reload } = useLive<SupervisorView>('/supervisor', 4000);
+  const todayWib = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  const [day, setDay] = useState('');
+  const { data, error, reload } = useLive<SupervisorView>(`/supervisor${day && day !== todayWib ? `?day=${day}` : ''}`, 4000);
   const [redeemMsg, setRedeemMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [redeeming, setRedeeming] = useState(false);
   async function redeem() {
@@ -383,7 +387,20 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
         </div>
       )}
       <div className="card">
-        <Kpi label={t('earnedToday')} value={rp(data.total)} color="var(--sup)" />
+        {!compact && (
+          <div className="row wrap" style={{ gap: 8, marginBottom: 8, alignItems: 'flex-end' }}>
+            <label className="field" style={{ maxWidth: 200 }}>
+              {lang === 'id' ? 'Hari (WIB)' : 'Day (WIB)'}
+              <input type="date" value={day || todayWib} max={todayWib} onChange={(e) => setDay(e.target.value)} />
+            </label>
+            {data.isToday === false && (
+              <button className="btn ghost" onClick={() => setDay('')}>
+                {lang === 'id' ? 'Kembali ke hari ini' : 'Back to today'}
+              </button>
+            )}
+          </div>
+        )}
+        <Kpi label={data.isToday === false ? `${lang === 'id' ? 'Masuk pada' : 'Earned on'} ${data.day}` : t('earnedToday')} value={rp(data.total)} color="var(--sup)" />
         <div className="small muted">
           {rp(data.heldOnNode)}: {t('supHeld')}
         </div>
@@ -432,8 +449,8 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
                         {p.openComplaints ? <span className="badge warn">{p.openComplaints}</span> : 0}
                       </td>
                       <td className="small" data-label={t('lastPaid')}>
-                        {p.lastPaidAt ? wib(p.lastPaidAt) : t('noneToday')}
-                        {idleMin !== null && idleMin >= 120 && <span style={{ color: 'var(--warn)' }}> · {t('quiet')} {Math.floor(idleMin / 60)} h</span>}
+                        {p.lastPaidAt ? wib(p.lastPaidAt) : data.isToday === false ? '–' : t('noneToday')}
+                        {data.isToday !== false && idleMin !== null && idleMin >= 120 && <span style={{ color: 'var(--warn)' }}> · {t('quiet')} {Math.floor(idleMin / 60)} h</span>}
                       </td>
                     </tr>
                   );

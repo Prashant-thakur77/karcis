@@ -299,7 +299,25 @@ export class Karcis extends EventEmitter {
     }
     const receipt = this.receipt(hash);
     this.emit('event', { type: r.ok ? 'payment' : 'payment_failed', receipt });
-    return { ...r, receipt, humanError: r.ok ? undefined : explain(r.error ?? r.status) };
+    return { ...r, receipt, humanError: r.ok ? undefined : await this.explainFailure(r.error ?? r.status, payer as NodeRole, att as NodeRole, s.tariff, s.attendantAmount) };
+  }
+
+  /**
+   * Fiber reports a liquidity failure the same way whichever channel ran short. Look at the two channels a motorist
+   * or a city can act on, so the message says who should do what.
+   */
+  async explainFailure(error: string, payer: NodeRole, att: NodeRole, tariff: number, attendantAmount: number): Promise<string> {
+    const plain = explain(error);
+    if (!plain.startsWith('A channel on the route')) return plain;
+    try {
+      const own = await this.readyChannels(payer, 'hub');
+      if (Math.max(0, ...own.map((c) => Number(c.local_balance))) < tariff) return 'Your prepaid balance is too low for this tariff. Nothing was charged. Top up first.';
+      const toAtt = await channelBetween('city', att);
+      if (toAtt && Number(toAtt.local_balance) < attendantAmount) return "The city's channel to this attendant is full for now. Nothing was charged. The city tops it up, or the attendant cashes out.";
+    } catch {
+      /* fall back to the general message */
+    }
+    return plain;
   }
 
   payment(hash: string) {
@@ -799,8 +817,11 @@ export class Karcis extends EventEmitter {
     };
   }
 
-  async supervisorView() {
-    const today = this.receipts(1000, { since: this.todayStart() }).filter((r) => r.status === 'Success' && !r.refunded);
+  /** The supervisor's day, today by default; `day` is a WIB date (YYYY-MM-DD) to look back at an earlier one. */
+  async supervisorView(day?: string) {
+    const start = day ? Date.parse(`${day}T00:00:00+07:00`) : this.todayStart();
+    const end = start + 86_400_000;
+    const today = this.receipts(5000, { since: start }).filter((r) => r.status === 'Success' && !r.refunded && (r.startedAt ?? 0) < end);
     const open = this.disputes(500).filter((d) => d.status === 'open');
     const per = await Promise.all(
       POINTS.map(async (p) => {
@@ -822,7 +843,14 @@ export class Karcis extends EventEmitter {
       }),
     );
     const ch = await channelBetween('supervisor', 'hub').catch(() => undefined);
-    return { perPoint: per, total: per.reduce((s, x) => s + x.share, 0), heldOnNode: ch ? Number(ch.local_balance) : null, recent: today.slice(0, 30) };
+    return {
+      day: new Date(start + 7 * 3_600_000).toISOString().slice(0, 10),
+      isToday: start === this.todayStart(),
+      perPoint: per,
+      total: per.reduce((s, x) => s + x.share, 0),
+      heldOnNode: ch ? Number(ch.local_balance) : null,
+      recent: today.slice(0, 30),
+    };
   }
 
   async cityView() {

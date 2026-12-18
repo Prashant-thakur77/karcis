@@ -282,6 +282,17 @@ describe('refunds and the attendant\'s answer', () => {
   });
 });
 
+describe('supervisor day', () => {
+  it('looks back at an earlier WIB day and refuses a malformed one', async () => {
+    const r = await app.inject('/api/supervisor?day=2026-12-01');
+    expect(r.statusCode).toBe(200);
+    expect(r.json().day).toBe('2026-12-01');
+    expect(r.json().isToday).toBe(false);
+    expect(r.json().total).toBe(0);
+    expect((await app.inject('/api/supervisor?day=01-12-2026')).statusCode).toBe(400);
+  });
+});
+
 describe('simulated top-up', () => {
   it('records a top-up of a listed amount and puts it in the audit ledger, moving no money', async () => {
     const r = await post('/api/motorist/motorist-1/topup', { amount: 50_000 });

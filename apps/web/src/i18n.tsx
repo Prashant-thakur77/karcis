@@ -157,6 +157,13 @@ const SERVER_ID: [RegExp, string][] = [
   [/^The payment did not go through/, 'Pembayaran tidak berhasil. Tidak ada yang ditagih.'],
   [/^The nodes between you and the hub can pass on at most (Rp[\d.]+)/, 'Node antara Anda dan hub saat ini hanya bisa meneruskan paling banyak $1. Tarik sebanyak itu dulu; ruangnya bertambah setiap ada pembayaran parkir.'],
   [/^receipt not found/, 'Struk tidak ditemukan.'],
+  [/^Your prepaid balance is too low/, 'Saldo prabayar Anda kurang untuk tarif ini. Tidak ada yang ditagih. Isi saldo dulu.'],
+  [/^The city's channel to this attendant is full/, 'Kanal Pemkot ke jukir ini sedang penuh. Tidak ada yang ditagih. Pemkot mengisinya ulang, atau jukir menarik uangnya.'],
+  [/^The return route can pass back only (Rp[\d.]+)/, 'Rute balik saat ini hanya bisa meneruskan $1. Tidak ada yang dikirim dan laporan tetap seperti semula.'],
+  [/^A refund payment for this report is still in flight/, 'Pembayaran pengembalian untuk laporan ini masih berjalan. Tunggu sebentar lalu coba lagi; tidak ada yang dikirim dua kali.'],
+  [/^This report is about another attendant/, 'Laporan ini tentang jukir lain.'],
+  [/^The city has already decided this report/, 'Pemkot sudah memutuskan laporan ini.'],
+  [/^You have already answered this report/, 'Anda sudah menjawab laporan ini.'],
 ];
 export function useServerText() {
   const { lang } = useT();

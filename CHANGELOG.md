@@ -2,6 +2,14 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.14.0 · clearer failures, any day, more Indonesian
+
+- A payment that cannot get through now says which side is short: the motorist's prepaid balance (top up first) or the city's channel to that attendant (the city tops it up, or the attendant cashes out). Both say nothing was charged.
+- Supervisor: a day picker to look back at any earlier day in WIB (`GET /api/supervisor?day=YYYY-MM-DD`), with a way back to today.
+- Indonesian: the impact calculator, the header, the menu and both footers, and the server's error messages for refunds, replies and failed payments.
+- The language switch stays readable while the menu is open.
+- Tests: 79 unit and contract tests (supervisor day added); 40 of 40 routes; 10 of 10 role checks.
+
 ## v0.13.0 · top up, simulated
 
 - Motorist top-up, simulated end to end: the wallet's Top up opens a sheet to pick Rp20.000, Rp50.000 or Rp100.000, shows a sample payment code stamped SAMPLE with a 5-minute validity, and a button to simulate the bank receiving it. The code holds plain text, so a real banking app cannot pay it. No QRIS provider is connected and no money moves; the balance does not change, and the screen says why.

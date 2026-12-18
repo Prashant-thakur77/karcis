@@ -10,26 +10,26 @@ import { Perf, Stamp } from './art';
 export const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const NAV = [
-  { to: '/how', label: 'How it works', note: 'The route, the fee maths, the regulation' },
-  { to: '/stage', label: 'Live demo', note: 'Four phones, one real payment' },
-  { to: '/receipts', label: 'Receipts', note: 'Every payment, hop by hop' },
-  { to: '/proof', label: 'Measured', note: 'Every number, from the test runs' },
-  { to: '/check', label: 'Check it live', note: 'Every main claim, re-tested right now' },
-  { to: '/about', label: 'Why Surabaya', note: 'The attendants, the rules, what is mocked' },
+  { to: '/how', label: 'How it works', id: 'Cara kerja', note: 'The route, the fee maths, the regulation', noteId: 'Rute, hitungan biaya, aturannya' },
+  { to: '/stage', label: 'Live demo', id: 'Demo langsung', note: 'Four phones, one real payment', noteId: 'Empat ponsel, satu pembayaran nyata' },
+  { to: '/receipts', label: 'Receipts', id: 'Struk', note: 'Every payment, hop by hop', noteId: 'Setiap pembayaran, lompatan demi lompatan' },
+  { to: '/proof', label: 'Measured', id: 'Terukur', note: 'Every number, from the test runs', noteId: 'Setiap angka, dari uji coba' },
+  { to: '/check', label: 'Check it live', id: 'Cek langsung', note: 'Every main claim, re-tested right now', noteId: 'Setiap klaim utama, diuji ulang sekarang' },
+  { to: '/about', label: 'Why Surabaya', id: 'Kenapa Surabaya', note: 'The attendants, the rules, what is mocked', noteId: 'Para jukir, aturannya, apa yang disimulasikan' },
 ];
 const APPS = [
-  { to: '/pay', label: 'Motorist wallet' },
-  { to: '/attendant/attendant-a', label: 'Attendant' },
-  { to: '/supervisor', label: 'Supervisor' },
-  { to: '/city', label: 'City console' },
-  { to: '/operator', label: 'Operator' },
-  { to: '/network', label: 'Network map' },
-  { to: '/impact', label: 'Impact calculator' },
-  { to: '/agents', label: 'Agents' },
-  { to: '/verify', label: 'Check a statement' },
-  { to: '/uses', label: 'Split any fee' },
-  { to: '/developers', label: 'Developers' },
-  { to: '/vest', label: 'Vest QR' },
+  { to: '/pay', label: 'Motorist wallet', id: 'Dompet pengendara' },
+  { to: '/attendant/attendant-a', label: 'Attendant', id: 'Jukir' },
+  { to: '/supervisor', label: 'Supervisor', id: 'Korlap' },
+  { to: '/city', label: 'City console', id: 'Konsol Pemkot' },
+  { to: '/operator', label: 'Operator', id: 'Operator' },
+  { to: '/network', label: 'Network map', id: 'Peta jaringan' },
+  { to: '/impact', label: 'Impact calculator', id: 'Kalkulator dampak' },
+  { to: '/agents', label: 'Agents', id: 'Agen' },
+  { to: '/verify', label: 'Check a statement', id: 'Cek laporan' },
+  { to: '/uses', label: 'Split any fee', id: 'Bagi biaya apa pun' },
+  { to: '/developers', label: 'Developers', id: 'Pengembang' },
+  { to: '/vest', label: 'Vest QR', id: 'QR rompi' },
 ];
 
 /** The logo: a ticket with notched sides holding a K, then the wordmark. */
@@ -94,6 +94,7 @@ function useHeaderHide() {
 }
 
 function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const id = useT().lang === 'id';
   const ref = useRef<HTMLDivElement>(null);
   const loc = useLocation();
   useEffect(() => {
@@ -140,23 +141,23 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
     <div ref={ref} className={`menu ${open ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" hidden={!open}>
       <div className="menu-inner">
         <ol className="menu-big">
-          {[{ to: '/', label: 'Home', note: 'The whole story on one page' }, ...NAV].map((n, i) => (
+          {[{ to: '/', label: 'Home', id: 'Beranda', note: 'The whole story on one page', noteId: 'Seluruh cerita dalam satu halaman' }, ...NAV].map((n, i) => (
             <li key={n.to}>
               <span className="menu-mask">
                 <Link to={n.to} viewTransition>
                   <span className="menu-no">{String(i).padStart(2, '0')}</span>
-                  {n.label}
+                  {id ? n.id : n.label}
                 </Link>
               </span>
-              <span className="menu-note">{n.note}</span>
+              <span className="menu-note">{id ? n.noteId : n.note}</span>
             </li>
           ))}
         </ol>
         <div className="menu-apps">
-          <div className="menu-label">The working app (calm screens)</div>
+          <div className="menu-label">{id ? 'Aplikasi kerja (layar tenang)' : 'The working app (calm screens)'}</div>
           {APPS.map((a) => (
             <Link key={a.to} to={a.to} viewTransition>
-              {a.label}
+              {id ? a.id : a.label}
             </Link>
           ))}
         </div>
@@ -202,8 +203,8 @@ function Header() {
         <nav className="head-nav" aria-label="Main">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} viewTransition>
-              <span className="roll" data-text={n.label}>
-                {n.label}
+              <span className="roll" data-text={lang === 'id' ? n.id : n.label}>
+                {lang === 'id' ? n.id : n.label}
               </span>
             </NavLink>
           ))}
@@ -219,7 +220,7 @@ function Header() {
           </div>
           <button className="menu-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <span className="menu-btn-lines" aria-hidden="true" />
-            {open ? 'Close' : 'Menu'}
+            {open ? (lang === 'id' ? 'Tutup' : 'Close') : 'Menu'}
           </button>
         </div>
       </header>
@@ -230,6 +231,7 @@ function Header() {
 
 /** Footer: the wordmark's letters drop in like rubber stamps and settle; pointer nudges them. */
 function Footer() {
+  const id = useT().lang === 'id';
   const ref = useRef<HTMLDivElement>(null);
   const { data: rc } = useLive<{ count?: number }>('/receipts?limit=1', 60_000);
   const paid = rc?.count ?? 0;
@@ -280,31 +282,31 @@ function Footer() {
   return (
     <footer className="site-foot" ref={ref}>
       <div className="foot-top">
-        <p className="foot-tag">Pay the jukir, not the gap.</p>
+        <p className="foot-tag">{id ? 'Bayar jukirnya, bukan celahnya.' : 'Pay the jukir, not the gap.'}</p>
         <div className="foot-cols">
           <div>
-            <div className="foot-label">Story</div>
-            <Link to="/">Home</Link>
+            <div className="foot-label">{id ? 'Cerita' : 'Story'}</div>
+            <Link to="/">{id ? 'Beranda' : 'Home'}</Link>
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} viewTransition>
-                {n.label}
+                {id ? n.id : n.label}
               </Link>
             ))}
           </div>
           <div>
-            <div className="foot-label">App</div>
+            <div className="foot-label">{id ? 'Aplikasi' : 'App'}</div>
             {APPS.map((a) => (
               <Link key={a.to} to={a.to} viewTransition>
-                {a.label}
+                {id ? a.id : a.label}
               </Link>
             ))}
           </div>
           <div>
-            <div className="foot-label">On the record</div>
+            <div className="foot-label">{id ? 'Tercatat' : 'On the record'}</div>
             <span>Fiber Network fnn v0.10.1</span>
             <span>CKB testnet (Pudge)</span>
-            <span>tIDR is a test token, not rupiah</span>
-            <span>Top-up and bank transfer are mocked</span>
+            <span>{id ? 'tIDR adalah token uji, bukan rupiah' : 'tIDR is a test token, not rupiah'}</span>
+            <span>{id ? 'Isi saldo dan transfer bank disimulasikan' : 'Top-up and bank transfer are mocked'}</span>
             <LiveCheck />
           </div>
         </div>
@@ -323,7 +325,7 @@ function Footer() {
           ))}
         </div>
         <div className="foot-stub-row">
-          <span>{paid.toLocaleString('id-ID')} payments split on CKB testnet so far</span>
+          <span>{paid.toLocaleString('id-ID')} {id ? 'pembayaran dibagi di CKB testnet sejauh ini' : 'payments split on CKB testnet so far'}</span>
           <span>SOBEK DI SINI · TEAR HERE</span>
         </div>
         <Stamp className="foot-lunas" color="var(--red)" rotate={-9} sub="paid · dibayar">
@@ -390,6 +392,7 @@ function OfflineBanner() {
 /** One live line: how many of the self-check's claims hold right now, linking to /check. */
 let liveCheckCache: { at: number; data: { passed: number; total: number } } | null = null;
 function LiveCheck({ className }: { className?: string }) {
+  const id = useT().lang === 'id';
   const [data, setData] = useState(liveCheckCache?.data ?? null);
   useEffect(() => {
     let alive = true;
@@ -415,22 +418,33 @@ function LiveCheck({ className }: { className?: string }) {
   return (
     <Link to="/check" className={`live-check ${className ?? ''}`} viewTransition>
       <span className={`live-dot ${data ? (all ? 'ok' : 'warn') : ''}`} aria-hidden="true" />
-      {data ? `Live check: ${data.passed} of ${data.total} claims hold` : 'Live check'}
+      {data
+        ? id
+          ? `Cek langsung: ${data.passed} dari ${data.total} klaim terbukti`
+          : `Live check: ${data.passed} of ${data.total} claims hold`
+        : id
+          ? 'Cek langsung'
+          : 'Live check'}
     </Link>
   );
 }
 
 /** App screens are for work: one quiet line instead of the story footer. */
 function AppFooter() {
+  const id = useT().lang === 'id';
   return (
     <footer className="app-foot">
       <Link to="/" viewTransition>
         KARCIS
       </Link>
-      <span>Fiber Network fnn v0.10.1 on CKB testnet · tIDR is a test token · top-up and bank transfer are mocked</span>
+      <span>
+        {id
+          ? 'Fiber Network fnn v0.10.1 di CKB testnet · tIDR adalah token uji · isi saldo dan transfer bank disimulasikan'
+          : 'Fiber Network fnn v0.10.1 on CKB testnet · tIDR is a test token · top-up and bank transfer are mocked'}
+      </span>
       <LiveCheck />
       <Link to="/proof" viewTransition>
-        Measured
+        {id ? 'Terukur' : 'Measured'}
       </Link>
     </footer>
   );

@@ -185,7 +185,10 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     const b = z.object({ amount: z.number().int() }).parse(req.body);
     return k.simulateTopUp(id, b.amount);
   });
-  app.get('/api/supervisor', async () => k.supervisorView());
+  app.get('/api/supervisor', async (req) => {
+    const { day } = z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).parse(req.query);
+    return k.supervisorView(day);
+  });
   app.get('/api/city', async () => k.cityView());
   app.post('/api/city/split', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => {
     const b = z
