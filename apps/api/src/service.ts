@@ -327,6 +327,11 @@ export class Karcis extends EventEmitter {
     return rows.map(shapeReceipt);
   }
 
+  /** Number of successful payments so far (the ticket serial shown on the site). */
+  paidCount(): number {
+    return (this.db.prepare(`SELECT COUNT(*) AS n FROM payments WHERE status = 'Success'`).get() as { n: number }).n;
+  }
+
   auditCsv(): string {
     const rows = this.receipts(100_000).filter((r) => r.status === 'Success');
     const head = 'time_utc,payment_hash,point,attendant,vehicle,tariff,attendant_share,city_share,supervisor_share,split_version,quota_met,scan_to_paid_ms,exact';

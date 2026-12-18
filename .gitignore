@@ -15,3 +15,6 @@ test-results/
 *.db
 KARCIS build plan.md
 .design-refs/
+.design/tiles/
+.design/*.mjs
+!.design/palette-check.mjs

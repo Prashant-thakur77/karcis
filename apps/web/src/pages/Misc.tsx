@@ -1,3 +1,4 @@
+import { StoryHead } from './Story';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
@@ -108,7 +109,7 @@ export function StagePage() {
       )}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'start' }}>
         <Phone title="Motorist">
-          <Wallet embedded persona="motorist-2" />
+          <Wallet embedded persona="motorist-1" />
         </Phone>
         <Phone title="Attendant · Jl. Tunjungan">
           <AttendantPage id="attendant-a" compact />
@@ -160,11 +161,14 @@ export function VestPage() {
 
 export function HowPage() {
   return (
-    <div className="stack" style={{ maxWidth: 860 }}>
-      <div>
-        <div className="kicker">How it works</div>
-        <h1 className="page-title">Each share is a routing fee its owner&apos;s node keeps</h1>
-      </div>
+    <div className="story">
+      <StoryHead
+        ink="ink"
+        eyebrow="How it works"
+        title={['Every share', 'is a fee']}
+        lead="Each share is a routing fee that its owner's node keeps as it forwards the payment. The rest is arithmetic, and the arithmetic is exact."
+      />
+    <div className="stack doc">
       <div className="card">
         <RouteDiagram tariff={2000} shares={{ attendant: 800, city: 1000, supervisor: 200, hub: 0 }} />
       </div>
@@ -268,6 +272,7 @@ export function HowPage() {
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   );
 }

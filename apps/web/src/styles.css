@@ -1,28 +1,38 @@
-@import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
 
 :root {
-  --paper: #f3ede2;
-  --paper-2: #ebe3d4;
-  --card: #fffaf1;
-  --ink: #16130f;
-  --ink-2: #4a443b;
-  --ink-3: #8a8172;
-  --line: #d9cfbd;
-  --att: #e8590c;
-  --att-soft: #fde3d2;
-  --city: #0b6e72;
-  --city-soft: #d3ecea;
-  --sup: #a67c00;
-  --sup-soft: #f4e8c4;
-  --hub: #6b6458;
-  --ok: #18794e;
-  --warn: #b45309;
-  --bad: #b42318;
-  --radius: 14px;
-  --display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Karcis Lunas: ticket stock, asphalt ink, vest orange; see .design/DESIGN.md */
+  --paper: #f6f0e1;
+  --paper-2: #efe6d2;
+  --card: #fffbf1;
+  --ink: #23201a;
+  --ink-2: #4a4336;
+  --ink-3: #6e6552;
+  --line: #d9cdb4;
+  --vest: #f26a1b;
+  --att: #a93d06;
+  --att-fill: #f26a1b;
+  --att-soft: #fde0cc;
+  --city: #006b48;
+  --city-fill: #00845a;
+  --city-soft: #d2eadf;
+  --sup: #4b3b8f;
+  --sup-fill: #4b3b8f;
+  --sup-soft: #e3def3;
+  --hub: #6e6552;
+  --red: #c8202f;
+  --pink: #f4c9c4;
+  --kerb: #f2c230;
+  --ok: #006b48;
+  --warn: #9a5b00;
+  --bad: #b3261e;
+  --radius: 4px;
+  --display: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --press: cubic-bezier(0.33, 0, 0, 1);
+  --tear: cubic-bezier(0.19, 1, 0.22, 1);
   color-scheme: light;
 }
 
@@ -120,7 +130,7 @@ button {
   font-size: 13px;
 }
 .lang button.on {
-  background: var(--att);
+  background: var(--att-fill);
   color: #fff;
 }
 .net-pill {
@@ -142,16 +152,18 @@ button {
   margin-right: 6px;
   box-shadow: 0 0 8px #3ddc84;
 }
-main {
+.app-main {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 28px 20px 80px;
+  padding: 96px 20px 80px;
 }
 .page-title {
-  font-size: clamp(28px, 4vw, 44px);
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: clamp(36px, 5.4vw, 64px);
+  line-height: 0.9;
+  font-weight: 820;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
   margin: 0 0 6px;
 }
 .lede {
@@ -164,7 +176,7 @@ main {
 /* ---------- cards & tickets ---------- */
 .card {
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
   padding: 18px;
 }
@@ -250,9 +262,9 @@ main {
   color: var(--paper);
 }
 .btn.att {
-  background: var(--att);
-  border-color: var(--att);
-  color: #fff;
+  background: var(--att-fill);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .btn.big {
   width: 100%;
@@ -298,13 +310,13 @@ main {
   transition: flex-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .c-att {
-  background: var(--att);
+  background: var(--att-fill);
 }
 .c-city {
-  background: var(--city);
+  background: var(--city-fill);
 }
 .c-sup {
-  background: var(--sup);
+  background: var(--sup-fill);
 }
 .split-legend {
   display: grid;
@@ -697,7 +709,7 @@ th.num {
 }
 .liq > div {
   height: 100%;
-  background: var(--city);
+  background: var(--city-fill);
 }
 .liq.low > div {
   background: var(--warn);
@@ -737,7 +749,7 @@ label.field {
   display: inline-block;
 }
 .vest {
-  background: var(--att);
+  background: var(--att-fill);
   color: #fff;
   border-radius: 28px;
   padding: 28px;
@@ -758,4 +770,15 @@ label.field {
 }
 .phone .ticket {
   padding: 16px 14px;
+}
+.feed-item > * {
+  min-width: 0;
+}
+.phone .feed-item {
+  gap: 6px;
+  font-size: 12.5px;
+}
+.phone .feed-item .amount,
+.phone .feed-item b {
+  white-space: nowrap;
 }

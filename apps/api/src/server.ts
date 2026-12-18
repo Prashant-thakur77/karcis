@@ -86,7 +86,7 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
 
   app.get('/api/receipts', async (req) => {
     const q = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100), attendant: z.string().optional() }).parse(req.query);
-    return { receipts: k.receipts(q.limit, { attendant: q.attendant }), nodes: await k.nodeDirectory() };
+    return { receipts: k.receipts(q.limit, { attendant: q.attendant }), count: k.paidCount(), nodes: await k.nodeDirectory() };
   });
 
   app.get('/api/receipts/:hash', async (req) => {
