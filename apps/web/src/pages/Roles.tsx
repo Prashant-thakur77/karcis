@@ -456,6 +456,8 @@ const PRESETS: { label: string; split: Split }[] = [
 
 export function CityPage({ compact = false }: { compact?: boolean }) {
   const { data, error, reload } = useLive<CityView>('/city', 4000);
+  const { lang } = useT();
+  const L = (id: string, en: string) => (lang === 'id' ? id : en);
   const [draft, setDraft] = useState<Split>({ city: 50, attendant: 40, supervisor: 10 });
   const [touched, setTouched] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -529,37 +531,53 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div>
           <div className="kicker">Dinas Perhubungan · city transport agency</div>
-          <h1 className="page-title">The regulation is the fee</h1>
-          <p className="lede">The city&apos;s share is the routing fee its node charges. Change the regulation here and the next car pays the new split.</p>
+          <h1 className="page-title">{L('Peraturannya adalah tarifnya', 'The regulation is the fee')}</h1>
+          <p className="lede">
+            {L(
+              'Bagian Pemkot adalah biaya routing yang ditarik node-nya. Ubah peraturan di sini dan kendaraan berikutnya membayar pembagian baru.',
+              "The city's share is the routing fee its node charges. Change the regulation here and the next car pays the new split.",
+            )}
+          </p>
         </div>
       )}
       <div className="grid g3">
         <div className="card">
-          <Kpi label="City share today" value={rp(data.total)} color="var(--city)" />
-          <div className="small muted">On the city&apos;s own node: {rp(data.heldOnNode)}</div>
+          <Kpi label={L('Bagian Pemkot hari ini', 'City share today')} value={rp(data.total)} color="var(--city)" />
+          <div className="small muted">
+            {L('Di node Pemkot sendiri', "On the city's own node")}: {rp(data.heldOnNode)}
+          </div>
         </div>
         <div className="card">
-          <div className="kpi-label">Current split · v{data.split.version}</div>
+          <div className="kpi-label">
+            {L('Pembagian berlaku', 'Current split')} · v{data.split.version}
+          </div>
           <div className="mono" style={{ fontSize: 28, fontWeight: 700 }}>
             {data.split.city}/{data.split.attendant}/{data.split.supervisor}
           </div>
-          <div className="small muted">city / attendant / supervisor</div>
+          <div className="small muted">{L('Pemkot / jukir / korlap', 'city / attendant / supervisor')}</div>
           <div style={{ marginTop: 8 }}>
             <SplitBar shares={{ attendant: data.split.attendant, city: data.split.city, supervisor: data.split.supervisor }} />
           </div>
         </div>
         {!compact && <div className="card">
-          <div className="kpi-label">Split changes in the last {data.gossip.windowMin} min</div>
+          <div className="kpi-label">
+            {L('Perubahan pembagian dalam', 'Split changes in the last')} {data.gossip.windowMin} min
+          </div>
           <div className="mono" style={{ fontSize: 28, fontWeight: 700 }}>
             {data.gossip.used}/{data.gossip.burst}
           </div>
-          <div className="small muted">The network passes on up to {data.gossip.burst} fee changes at once, then one a minute, so KARCIS stops the city at that limit.</div>
+          <div className="small muted">
+            {L(
+              `Jaringan meneruskan paling banyak ${data.gossip.burst} perubahan tarif sekaligus, lalu satu per menit, jadi KARCIS menahan Pemkot di batas itu.`,
+              `The network passes on up to ${data.gossip.burst} fee changes at once, then one a minute, so KARCIS stops the city at that limit.`,
+            )}
+          </div>
         </div>}
       </div>
 
       {!compact && (
         <div className="card stack">
-          <h3>Split editor</h3>
+          <h3>{L('Ubah pembagian', 'Split editor')}</h3>
           <div className="row wrap">
             {PRESETS.map((p) => (
               <button key={p.label} className="btn ghost" onClick={() => edit(p.split)}>
@@ -588,8 +606,8 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
                   <thead>
                     <tr>
                       <th>Tariff</th>
-                      <th className="num">Attendant</th>
-                      <th className="num">City</th>
+                      <th className="num">{L('Jukir', 'Attendant')}</th>
+                      <th className="num">{L('Pemkot', 'City')}</th>
                       <th className="num">Supervisor</th>
                     </tr>
                   </thead>
@@ -612,7 +630,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           )}
           {!confirming ? (
             <button className="btn primary" disabled={busy || sum !== 100 || unchanged || Boolean(data.pending)} onClick={() => setConfirming(true)}>
-              {busy ? <span className="spinner" /> : null} {unchanged ? 'This is the split in force' : 'Review the change'}
+              {busy ? <span className="spinner" /> : null} {unchanged ? L('Ini pembagian yang berlaku', 'This is the split in force') : L('Tinjau perubahan', 'Review the change')}
             </button>
           ) : (
             <div className="banner warn stack" role="alertdialog" aria-label="Confirm the new split">
@@ -648,16 +666,16 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
         </div>
       ) : (
       <div className="card">
-        <h3>Revenue per point today</h3>
+        <h3>{L('Pendapatan per titik hari ini', 'Revenue per point today')}</h3>
         <div className="scroll-x">
           <table tabIndex={0} className="cards-sm">
             <thead>
               <tr>
                 <th>Point</th>
-                <th className="num">Vehicles</th>
-                <th className="num">Digital takings</th>
-                <th className="num">City</th>
-                <th className="num">Attendant</th>
+                <th className="num">{L('Kendaraan', 'Vehicles')}</th>
+                <th className="num">{L('Pendapatan digital', 'Digital takings')}</th>
+                <th className="num">{L('Pemkot', 'City')}</th>
+                <th className="num">{L('Jukir', 'Attendant')}</th>
                 {!compact && <th>Quota mode (daily deposit)</th>}
               </tr>
             </thead>
@@ -670,10 +688,10 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
                       {p.point.id} · {p.point.attendantName}
                     </div>
                   </td>
-                  <td className="num" data-label="Vehicles">{p.count}</td>
-                  <td className="num" data-label="Digital takings">{rp(p.takings)}</td>
-                  <td className="num" data-label="City">{rp(p.city)}</td>
-                  <td className="num" data-label="Attendant">{rp(p.attendant)}</td>
+                  <td className="num" data-label={L('Kendaraan', 'Vehicles')}>{p.count}</td>
+                  <td className="num" data-label={L('Pendapatan digital', 'Digital takings')}>{rp(p.takings)}</td>
+                  <td className="num" data-label={L('Pemkot', 'City')}>{rp(p.city)}</td>
+                  <td className="num" data-label={L('Jukir', 'Attendant')}>{rp(p.attendant)}</td>
                   {!compact && (
                     <td data-label="Quota mode">
                       <QuotaControl attendant={p.point.attendant} quota={p.quota} onSet={setQuota} />
@@ -697,7 +715,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           <LiquidityCard rows={data.liquidity.filter((l) => !l.from.startsWith('motorist'))} note="The route the city's share travels. Motorist wallets are the operator's to refill and are listed on the operator page." />
           <div className="card stack">
             <div className="row between">
-              <h3 style={{ margin: 0 }}>Redeem to the bank</h3>
+              <h3 style={{ margin: 0 }}>{L('Tarik ke bank', 'Redeem to the bank')}</h3>
               <MockBadge>bank leg mocked</MockBadge>
             </div>
             <div className="small muted">Sends tIDR back to the hub over Fiber at fee 0, which refills the hub → supervisor → city channels.</div>
@@ -709,7 +727,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
             <div className="small muted">The supervisor redeems their own share from the supervisor page.</div>
           </div>
           <div className="card">
-            <h3>Regulation history</h3>
+            <h3>{L('Riwayat peraturan', 'Regulation history')}</h3>
             <div className="scroll-x">
             <table tabIndex={0} className="cards-sm">
               <thead>
@@ -749,6 +767,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
 
 /** The city's queue of motorist reports. A refund sends each share back to the hub over Fiber at fee 0. */
 function DisputeQueue() {
+  const { lang } = useT();
   const { data, reload } = useLive<{ disputes: (Dispute & { receipt: Receipt | null })[] }>('/disputes', 10_000);
   const [busy, setBusy] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -770,7 +789,7 @@ function DisputeQueue() {
   return (
     <div className="card stack">
       <div className="row between wrap">
-        <h3 style={{ margin: 0 }}>Motorist reports {open.length > 0 && <span className="badge warn">{open.length} open</span>}</h3>
+        <h3 style={{ margin: 0 }}>{lang === 'id' ? 'Laporan pengendara' : 'Motorist reports'} {open.length > 0 && <span className="badge warn">{open.length} open</span>}</h3>
         <MockBadge>bank refund mocked</MockBadge>
       </div>
       <div className="small muted">
@@ -901,16 +920,82 @@ interface OperatorView {
   nodes: { role: string; pubkey: string | null; online: boolean }[];
   liquidity: Liquidity[];
   transfers: { hash: string; kind: string; from_role: string; amount: number; status: string; created_at: number }[];
+  cashOutRoom?: number | null;
 }
 
 export function OperatorPage() {
   const { data, error, reload } = useLive<OperatorView>('/operator', 5000);
+  const [run, setRun] = useState<{ busy: boolean; entries: { verdict: string; reason: string; subject: string | null }[] | null; err: string | null }>({ busy: false, entries: null, err: null });
+  async function keeper() {
+    setRun({ busy: true, entries: null, err: null });
+    try {
+      const r = await api<{ entries: { verdict: string; reason: string; subject: string | null }[] }>('/agents/keeper/run', {});
+      setRun({ busy: false, entries: r.entries, err: null });
+      reload();
+    } catch (e) {
+      setRun({ busy: false, entries: null, err: (e as Error).message });
+    }
+  }
   if (!data) return <Waiting error={error} title="Operator" onRetry={reload} />;
+  const attention = data.liquidity.filter((l) => l.level !== 'ok');
+  const offline = data.nodes.filter((n) => !n.online);
+  const roomLow = typeof data.cashOutRoom === 'number' && data.cashOutRoom < 20_000;
   return (
     <div className="stack">
       <div>
         <div className="kicker">Operator · city&apos;s bank · hub</div>
         <h1 className="page-title">Nodes, liquidity and redemptions</h1>
+      </div>
+      <div className="card stack">
+        <h3 style={{ margin: 0 }}>
+          Needs attention{' '}
+          {attention.length + offline.length + (roomLow ? 1 : 0) > 0 ? (
+            <span className="badge warn">{attention.length + offline.length + (roomLow ? 1 : 0)}</span>
+          ) : (
+            <span className="badge ok">nothing</span>
+          )}
+        </h3>
+        {roomLow && (
+          <div className="small">
+            <b>Return route</b>: the city and the supervisor can pass back only {rp(data.cashOutRoom ?? 0)} right now, so attendant cash-outs and redemptions wait. The room
+            grows with every parking payment. For more room, the city and the supervisor would fund channels in the return direction, an on-chain step.
+          </div>
+        )}
+        {offline.map((n) => (
+          <div key={n.role} className="small">
+            <b>{ROLE_LABEL[n.role] ?? n.role}</b>: node offline. Payments to or through it fail with nothing charged until it is back (runbook: restart the node).
+          </div>
+        ))}
+        {attention.map((l) => (
+          <div key={`${l.from}-${l.to}-${l.outpoint}`} className="small">
+            <b>
+              {ROLE_LABEL[l.from] ?? l.from} → {l.to ? (ROLE_LABEL[l.to] ?? l.to) : '?'}
+            </b>
+            : {l.level === 'empty' ? 'empty' : 'running low'}, {rp(l.local)} of {rp(l.capacity)} on the sending side.{' '}
+            {l.from.startsWith('motorist')
+              ? `An older prepaid channel of this wallet; its other channels still hold ${rp(data.liquidity.filter((x) => x.from === l.from && x !== l).reduce((t, x) => t + x.local, 0))}, so payments go over those. The bank tops it up (mocked here) or closes it.`
+              : l.from.startsWith('attendant')
+                ? 'Cash-outs from this attendant refill it.'
+                : 'Attendant cash-outs and city or supervisor redemptions move tIDR back this way; the keeper below runs them.'}
+          </div>
+        ))}
+        <div className="row wrap">
+          <button className="btn primary" disabled={run.busy} onClick={keeper}>
+            {run.busy ? <span className="spinner" /> : null} Run the liquidity keeper now
+          </button>
+          <span className="small muted">Cashes attendants out in proportion to what they hold, as far as the return route allows, and lists what still needs a top-up. Real Fiber payments; the bank leg is mocked.</span>
+        </div>
+        {run.entries && (
+          <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+            {run.entries.map((e, i) => (
+              <li key={i}>
+                <b>{e.verdict}</b>
+                {e.subject ? ` · ${ROLE_LABEL[e.subject] ?? e.subject}` : ''}: {e.reason}
+              </li>
+            ))}
+          </ul>
+        )}
+        {run.err && <div className="banner bad small">{run.err}</div>}
       </div>
       <div className="card">
         <h3>Nodes (each party has its own key)</h3>

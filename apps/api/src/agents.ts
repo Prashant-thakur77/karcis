@@ -245,8 +245,8 @@ export class Agents {
         if (left < p.minPaymentsLeft) out.push(this.log('keeper', runId, 'alert', `Channel from the city can take only ${left} more motorbike payments: the city should top it up before the morning.`, { subject: a, amount: r }));
       }
       for (const m of ['motorist-1', 'motorist-2'] as const) {
-        const ch = await channelBetween(m, 'hub').catch(() => undefined);
-        const bal = ch ? Number(ch.local_balance) : 0;
+        const chans = await this.k.readyChannels(m, 'hub').catch(() => []);
+        const bal = chans.reduce((t, c) => t + Number(c.local_balance), 0);
         if (bal < p.walletLow) out.push(this.log('keeper', runId, 'alert', `Wallet holds Rp${bal.toLocaleString('id-ID')}: a top-up is due (top-up is mocked).`, { subject: m, amount: bal }));
       }
       return { runId, room, shares, entries: out };

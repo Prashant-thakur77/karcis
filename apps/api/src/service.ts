@@ -758,7 +758,7 @@ export class Karcis extends EventEmitter {
   }
 
   async operatorView() {
-    return { nodes: await this.nodeDirectory(), liquidity: await this.liquidity(), transfers: this.transfers() };
+    return { nodes: await this.nodeDirectory(), liquidity: await this.liquidity(), transfers: this.transfers(), cashOutRoom: await this.reverseRoom('attendant-a') };
   }
 
   async tick() {
