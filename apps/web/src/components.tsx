@@ -243,7 +243,7 @@ export function Feed({ receipts, show = 'attendant' }: { receipts: Receipt[]; sh
     <div>
       {receipts.map((r) => (
         <Link key={r.paymentHash} to={`/receipts/${r.paymentHash}`} className="feed-item" style={{ textDecoration: 'none' }}>
-          <span className="badge">{r.vehicleClass === 'car' ? 'Car' : 'Bike'} · {r.pointId}</span>
+          <span className="badge">{r.vehicleClass === 'car' ? 'Mobil' : 'Motor'} · {r.pointId}</span>
           <span className="small muted feed-when">
             {r.startedAt ? `${new Date(r.startedAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })} WIB` : ''}
             {r.scanToPaidMs !== null ? ` · ${(r.scanToPaidMs / 1000).toFixed(2)} s` : ''}

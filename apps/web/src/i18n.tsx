@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export type Lang = 'id' | 'en';
 
@@ -68,6 +68,23 @@ const STRINGS = {
   unknownPoint: { id: 'Titik parkir ini tidak dikenal. Pilih titik dari daftar.', en: 'This parking point is not known. Pick one from the list.' },
   cameraHint: { id: 'Di iPhone: buka aplikasi Kamera dan arahkan ke QR rompi; tautannya membuka dompet ini.', en: 'On iPhone: open the Camera app and point it at the vest QR; the link opens this wallet.' },
   showAttendant: { id: 'Tunjukkan kode ini ke jukir. Kode yang sama tampil di HP-nya.', en: 'Show this code to the attendant. The same code shows on his phone.' },
+  today: { id: 'Hari ini', en: 'Today' },
+  share: { id: 'bagian', en: 'share' },
+  cashOutHow: {
+    id: 'Mengirim pembayaran Fiber sungguhan dari node Anda kembali ke hub (jukir → Pemkot → korlap → hub, tanpa biaya di setiap langkah balik), yang mengisi ulang kanal untuk besok. Transfer bank sesudahnya masih tiruan.',
+    en: 'Runs a real Fiber payment from this node back to the hub (attendant → city → supervisor → hub, every reverse hop at fee 0), which refills the channels for tomorrow. The bank transfer that follows is simulated.',
+  },
+  incomeStatement: { id: 'Laporan pendapatan', en: 'Income statement' },
+  incomeWhy: {
+    id: 'Setiap baris adalah pembayaran Fiber dengan struk publik, jadi pemberi pinjaman atau koperasi bisa memeriksa catatannya sendiri. Digest berubah jika ada pembayaran ditambah atau dihapus.',
+    en: "Every line is a Fiber payment with a public receipt, so a lender or a cooperative can check the record instead of taking the attendant's word for it. The digest changes if a payment is added or removed, and an edited amount fails against its receipt.",
+  },
+  earned30: { id: 'Pendapatan 30 hari', en: 'Earned in 30 days' },
+  payments: { id: 'Pembayaran', en: 'Payments' },
+  daysWorked: { id: 'Hari kerja', en: 'Days worked' },
+  downloadStatement: { id: 'Unduh laporan (CSV)', en: 'Download the statement (CSV)' },
+  howLenderChecks: { id: 'Cara pemberi pinjaman memeriksa', en: 'How a lender checks it' },
+  cityDeposit: { id: 'Setoran Pemkot hari ini', en: 'City deposit today' },
   backOnline: { id: 'Tersambung lagi.', en: 'Back online.' },
 } satisfies Record<string, Record<Lang, string>>;
 
@@ -80,12 +97,40 @@ const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: Key) 
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('karcis-lang') as Lang) || 'en');
+  const [lang, setLangState] = useState<Lang>(
+    // A phone set to Indonesian opens in Indonesian; everyone else starts in English and can switch.
+    () => (localStorage.getItem('karcis-lang') as Lang) || (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en'),
+  );
   const setLang = (l: Lang) => {
     localStorage.setItem('karcis-lang', l);
     setLangState(l);
   };
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   return <Ctx.Provider value={{ lang, setLang, t: (k) => STRINGS[k][lang] }}>{children}</Ctx.Provider>;
 }
 
 export const useT = () => useContext(Ctx);
+
+/** Server messages a motorist or attendant may see, in Indonesian. Anything not listed is shown as sent. */
+const SERVER_ID: [RegExp, string][] = [
+  [/^The split was just updated/, 'Pembagian baru saja diperbarui. Tidak ada yang ditagih. Coba lagi.'],
+  [/^A channel on the route needs refilling/, 'Salah satu kanal di rute perlu diisi ulang. Tidak ada yang ditagih.'],
+  [/^This ticket expired/, 'Karcis ini kedaluwarsa. Tidak ada yang ditagih. Pindai lagi.'],
+  [/^The attendant's node is not reachable/, 'Node jukir tidak bisa dihubungi. Tidak ada yang ditagih.'],
+  [/^The payment did not go through/, 'Pembayaran tidak berhasil. Tidak ada yang ditagih.'],
+  [/^The nodes between you and the hub can pass on at most (Rp[\d.]+)/, 'Node antara Anda dan hub saat ini hanya bisa meneruskan paling banyak $1. Tarik sebanyak itu dulu; ruangnya bertambah setiap ada pembayaran parkir.'],
+  [/^receipt not found/, 'Struk tidak ditemukan.'],
+];
+export function useServerText() {
+  const { lang } = useT();
+  return (msg: string) => {
+    if (lang !== 'id') return msg;
+    for (const [re, id] of SERVER_ID) {
+      const m = msg.match(re);
+      if (m) return id.replace('$1', m[1] ?? '');
+    }
+    return msg;
+  };
+}

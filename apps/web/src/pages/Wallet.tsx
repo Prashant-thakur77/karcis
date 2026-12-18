@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, ApiError, matchCode, rp, useLive, wib, type Config, type Receipt } from '../api';
 import { MockBadge, SplitBar, SplitLegend } from '../components';
-import { useT } from '../i18n';
+import { useServerText, useT } from '../i18n';
 
 interface ScanResp {
   paymentHash: string;
@@ -42,6 +42,7 @@ type Phase =
 
 export default function Wallet({ embedded = false, persona: fixedPersona }: { embedded?: boolean; persona?: 'motorist-1' | 'motorist-2' }) {
   const { t } = useT();
+  const st = useServerText();
   const [params] = useSearchParams();
   const [persona, setPersona] = useState<'motorist-1' | 'motorist-2'>(
     fixedPersona ?? ((localStorage.getItem('karcis-persona') as 'motorist-1') || 'motorist-1'),
@@ -283,7 +284,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
       {phase.k === 'failed' && (
         <div className="card stack">
           <div className="banner bad">
-            {phase.message} {!/nothing/i.test(phase.message) && t('nothingCharged')}
+            {st(phase.message)} {!/nothing|tidak ada yang ditagih/i.test(st(phase.message)) && t('nothingCharged')}
           </div>
           <div className="row">
             <button className="btn primary" onClick={() => (phase.scan ? getTicket(phase.scan.point.id, phase.scan.vehicleClass) : setPhase({ k: 'pick' }))}>

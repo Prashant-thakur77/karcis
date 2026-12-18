@@ -4,7 +4,7 @@ import { api, ApiError, EXPLORER_TX, matchCode, outpointTx, rp, short, useEvents
 import { QrSheet } from '../vest';
 import { DISPUTE_STATUS, REASON_LABEL, type Dispute } from '../disputes';
 import { Feed, Kpi, MockBadge, SplitBar, SplitLegend, Waiting } from '../components';
-import { useT } from '../i18n';
+import { useServerText, useT } from '../i18n';
 
 interface Quota {
   attendant: string;
@@ -38,24 +38,22 @@ interface Statement {
 /** Thirty days of takings, each one a Fiber payment with a public receipt: a record a lender can check. */
 function IncomeStatement({ id }: { id: string }) {
   const { data } = useLive<Statement>(`/attendant/${id}/statement?days=30`, 15000);
+  const { t } = useT();
   if (!data) return null;
   const max = Math.max(1, ...data.days.map((d) => d.earned));
   return (
     <div className="card stack">
       <div className="row between">
-        <h3 style={{ margin: 0 }}>Income statement</h3>
+        <h3 style={{ margin: 0 }}>{t('incomeStatement')}</h3>
         <span className="small muted mono">
           {data.from} → {data.to}
         </span>
       </div>
-      <div className="small muted">
-        Every line is a Fiber payment with a public receipt, so a lender or a cooperative can check the record instead of taking the attendant's word for it. The digest changes if a payment is
-        added or removed, and an edited amount fails against its receipt.
-      </div>
+      <div className="small muted">{t('incomeWhy')}</div>
       <div className="row" style={{ gap: 28, flexWrap: 'wrap' }}>
-        <Kpi label="Earned in 30 days" value={rp(data.total.earned)} color="var(--att)" />
-        <Kpi label="Payments" value={String(data.total.payments)} />
-        <Kpi label="Days worked" value={String(data.total.activeDays)} />
+        <Kpi label={t('earned30')} value={rp(data.total.earned)} color="var(--att)" />
+        <Kpi label={t('payments')} value={String(data.total.payments)} />
+        <Kpi label={t('daysWorked')} value={String(data.total.activeDays)} />
       </div>
       {data.days.length > 0 && (
         <div className="stmt-bars" role="img" aria-label={`Takings per day, highest ${rp(max)}`}>
@@ -72,10 +70,10 @@ function IncomeStatement({ id }: { id: string }) {
       </div>
       <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <a className="btn ghost" href={`/api/attendant/${id}/statement.csv`} download>
-          Download the statement (CSV)
+          {t('downloadStatement')}
         </a>
         <a className="btn ghost" href="/verify">
-          How a lender checks it
+          {t('howLenderChecks')}
         </a>
       </div>
     </div>
@@ -131,6 +129,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
   const params = useParams();
   const id = fixed ?? params.id ?? 'attendant-a';
   const { t } = useT();
+  const st = useServerText();
   const { data, error } = useLive<AttendantView>(`/attendant/${id}`, 4000);
   const [cash, setCash] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -158,7 +157,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
       const r = await api<{ status: string; bank: { note: string } }>(`/attendant/${id}/cashout`, { amount });
       setCash(r.status === 'Success' ? `Fiber leg done: ${rp(amount)} moved attendant → city → supervisor → hub at fee 0. ${r.bank.note}` : `Cash-out ${r.status}`);
     } catch (e) {
-      setCash((e as ApiError).message);
+      setCash(st((e as ApiError).message));
     } finally {
       setBusy(false);
     }
@@ -222,13 +221,13 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
         <div style={{ marginTop: compact ? 14 : 8 }}>
           {compact && <Kpi label={t('todayEarnings')} value={rp(data.today.total)} color="var(--att)" />}
           <div className="small muted">
-            {data.today.count} {t('vehicles')} · share {data.split.attendant}%{q?.enabled ? ` · quota mode` : ''}
+            {data.today.count} {t('vehicles')} · {t('share')} {data.split.attendant}%{q?.enabled ? ` · quota mode` : ''}
           </div>
         </div>
         {q?.enabled ? (
           <div style={{ marginTop: 12 }}>
             <div className="small">
-              City deposit today: <b className="mono">{rp(q.collected)}</b> / {rp(q.deposit)}
+              {t('cityDeposit')}: <b className="mono">{rp(q.collected)}</b> / {rp(q.deposit)}
             </div>
             <div className="liq" style={{ marginTop: 6 }}>
               <div style={{ width: `${Math.min(100, (q.collected / Math.max(1, q.deposit)) * 100)}%`, background: 'var(--city)' }} />
@@ -238,7 +237,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
         ) : null}
       </div>
       <div className="card">
-        <h3>Today</h3>
+        <h3>{t('today')}</h3>
         <Feed receipts={data.payments.slice(0, compact ? 5 : 30)} show="attendant" />
       </div>
       {!compact && (
@@ -247,15 +246,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
             <h3 style={{ margin: 0 }}>{t('cashOut')}</h3>
             <MockBadge>bank transfer mocked</MockBadge>
           </div>
-          <div className="small muted">
-            Runs a real Fiber payment from this node back to the hub (attendant → city → supervisor → hub, every reverse hop at fee 0), which refills the channels for tomorrow. The
-            bank transfer that follows is simulated.
-          </div>
-          {data.cashOutRoom !== null && data.cashOutRoom < Math.min(data.heldOnNode, 50_000) && (
-            <div className="small muted">
-              The city and supervisor can pass on {rp(data.cashOutRoom)} right now. That room grows with every parking payment they forward.
-            </div>
-          )}
+          <div className="small muted">{t('cashOutHow')}</div>
           <button className="btn att" disabled={busy || cashLimit(data) <= 0} onClick={cashOut}>
             {busy ? <span className="spinner" /> : null} {t('cashOut')} ({rp(cashLimit(data))})
           </button>

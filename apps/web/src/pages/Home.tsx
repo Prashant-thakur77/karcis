@@ -97,7 +97,7 @@ function Hero({ results, serial }: { results: Results | null; serial: number }) 
               A motorist taps the code on the attendant&apos;s vest. One Fiber payment splits on its way: Pak Darto holds his share on his own node{' '}
               <b className="lead-num">{median ? `${median.toFixed(2)} s` : '· · ·'}</b> later, and the city and his supervisor keep theirs as routing fees. Today he waits up to a day.
             </p>
-            <p className="small muted" style={{ margin: '6px 0 0' }}>
+            <p className="hero-note">
               Testnet demo: each party&apos;s node has its own key, and all eight run on one server. tIDR stands in for rupiah.
             </p>
             <div className="hero-ctas">
