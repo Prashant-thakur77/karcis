@@ -30,7 +30,7 @@ This is the hardest part to sell. Fiber needs money already sitting in the chann
 - the hub's channel to the supervisor, the supervisor's to the city, and the city's to each attendant must hold at least one busy day of takings;
 - cash-outs run back through the same channels, so the attendant can only cash out as much as the city's and the supervisor's channels can pass back. His screen shows both figures and explains the gap.
 
-The city or the bank provides this float. It is a working-capital cost, and `/impact` estimates its size for Surabaya. In the demo a keeper agent tops up the route when it runs low (`/agents`). In a pilot that job belongs to the bank.
+When parking payments have not yet flowed forward enough to carry the day's cash-outs back, the bank can advance float to the supervisor over their channel. The operator page does this as a real Fiber payment at fee 0, recorded as an advance in the ledger, and the next cash-outs carry it back to the hub. The city or the bank provides this float. It is a working-capital cost, and `/impact` estimates its size for Surabaya. In the demo a keeper agent tops up the route when it runs low (`/agents`). In a pilot that job belongs to the bank.
 
 ## Getting money in
 

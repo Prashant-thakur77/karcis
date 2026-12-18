@@ -314,8 +314,10 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
               <span className="small muted feed-when">
                 {wib(r.startedAt)}
                 {r.status !== 'Success' ? ` · ${r.status}` : ''} · <b className="mono">{matchCode(r.paymentHash)}</b>
+                {r.refunded && <span className="feed-flag"> · {t('refunded')}</span>}
+                {!r.refunded && r.disputeStatus && r.disputeStatus !== 'rejected' && <span className="feed-flag"> · {t('reported')}</span>}
               </span>
-              <span className="amount">−{rp(r.tariff)}</span>
+              <span className={`amount${r.refunded ? ' refunded-amt' : ''}`}>{r.refunded ? <s>−{rp(r.tariff)}</s> : `−${rp(r.tariff)}`}</span>
             </Link>
           ))}
         </div>

@@ -41,11 +41,13 @@ export interface KeeperPolicy {
   minPaymentsLeft: number;
   /** Alert when a demo wallet holds less than this. */
   walletLow: number;
+  /** Return room the keeper leaves free for refunds and redemptions. */
+  reserve: number;
 }
 
 export const FLEET_WALLET = 'motorist-2' as const;
 export const DEFAULT_FLEET: FleetPolicy = { shiftBudget: 6000, maxPerStop: TARIFFS.motorbike, walletFloor: 10_000 };
-export const DEFAULT_KEEPER: KeeperPolicy = { minCashout: 5000, minPaymentsLeft: 25, walletLow: 20_000 };
+export const DEFAULT_KEEPER: KeeperPolicy = { minCashout: 5000, minPaymentsLeft: 25, walletLow: 20_000, reserve: 20_000 };
 export const KEEPER_INTERVAL_MS = 10 * 60_000;
 
 export class Agents {
@@ -218,7 +220,7 @@ export class Agents {
         canReceive[a] = Number(ch.remote_balance);
       }
       const room = (await this.k.reverseRoom('attendant-a')) ?? 0;
-      const shares = Agents.fairShares(held, room, p.minCashout);
+      const shares = Agents.fairShares(held, Math.max(0, room - p.reserve), p.minCashout);
       out.push(
         this.log(
           'keeper',
@@ -226,7 +228,7 @@ export class Agents {
           'skip',
           `Attendants hold ${Object.entries(held)
             .map(([a, h]) => `${a} Rp${h.toLocaleString('id-ID')}`)
-            .join(', ')}. The city and supervisor can pass back Rp${room.toLocaleString('id-ID')} now; split in proportion to holdings.`,
+            .join(', ')}. The city and supervisor can pass back Rp${room.toLocaleString('id-ID')} now; keeping Rp${p.reserve.toLocaleString('id-ID')} free for refunds and redemptions, the rest is split in proportion to holdings.`,
           { amount: room },
         ),
       );

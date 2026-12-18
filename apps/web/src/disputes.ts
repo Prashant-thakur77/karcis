@@ -24,7 +24,8 @@ export const REASON_LABEL: Record<string, string> = {
 export const DISPUTE_STATUS: Record<string, string> = {
   open: 'Sedang ditinjau Pemkot · With the city for review',
   refunded: 'Dikembalikan · Refunded',
-  refund_partial: 'Sebagian dikembalikan · Partly refunded',
+  refunding: 'Sedang dikembalikan · Refunding',
+  refund_partial: 'Sebagian dikembalikan, bisa diulang · Partly refunded, can be retried',
   rejected: 'Ditolak · Rejected',
 };
 

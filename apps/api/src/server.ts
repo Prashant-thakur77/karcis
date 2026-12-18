@@ -226,6 +226,10 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     return k.dailySummaryCsv(q.from, q.to);
   });
   app.get('/api/operator', async () => k.operatorView());
+  app.post('/api/operator/advance', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({ amount: z.number().int().positive().max(500_000) }).parse(req.body);
+    return k.advanceFloat(b.amount);
+  });
   app.get('/api/liquidity', async () => k.liquidity());
 
   // ---- agents: a fleet bike that pays by itself, and a liquidity keeper ----

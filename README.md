@@ -85,7 +85,7 @@ Each role has its own screen. The demo has no logins, so any visitor can open an
 | Attendant (jukir) | [/attendant/attendant-a](https://karcis.prashantthakur.dev/attendant/attendant-a) | Show my QR opens a full-screen code for the motorist. When a payment lands the screen flashes PAID with the same match code (vibration, optional sound). Your money card says what was earned today, what can be cashed out now and why the rest waits. Reports from motorists show up here, and the attendant can answer each one once before the city decides; a refunded payment is struck through and left out of his income and his statement. |
 | Supervisor (korlap) | [/supervisor](https://karcis.prashantthakur.dev/supervisor) | Per point: motorbikes and cars today, the supervisor's share, whether the attendant's node is up, the last payment, points quiet for two hours or more, and open reports per point. Redeem the supervisor's own share to the bank. |
 | City transport agency (Dishub) | [/city](https://karcis.prashantthakur.dev/city) | Change the split (starts from the split in force and asks for confirmation), switch quota mode, redeem the city's share, handle motorist reports (with the attendant's answer beside each) by a refund over Fiber, and export the audit ledger and daily totals for any date range. |
-| Operator (the city's bank) | [/operator](https://karcis.prashantthakur.dev/operator) | A list of what needs attention (offline nodes, low channels, a return route too full for cash-outs) and a button that runs the liquidity keeper; node keys, channel liquidity, every cash-out, redemption and refund. |
+| Operator (the city's bank) | [/operator](https://karcis.prashantthakur.dev/operator) | A list of what needs attention (offline nodes, low channels, a return route too full for cash-outs), a button that advances the bank's float to the return route and one that runs the liquidity keeper; node keys, channel liquidity, every cash-out, redemption and refund. |
 
 Every role screen has Indonesian and English, with the switch in the header on phones too, and wide tables turn into cards on a phone. [docs/pilot.md](docs/pilot.md) covers what a real pilot adds: onboarding, sign-in per role, liquidity, QRIS top-up, cash leakage and data.
 
@@ -211,7 +211,7 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 
 | Layer | Command | Last run |
 | --- | --- | --- |
-| Fee maths, RPC client, agents, API contract | `pnpm test` | 74 passed, 9 live tests skipped without nodes |
+| Fee maths, RPC client, agents, API contract | `pnpm test` | 75 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
 | Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 40 of 40 |
 | Each role on day one: match code, QR, not-found, split confirm, exports, camera scan, offline | `node e2e/roles.mjs` | 9 of 9 |

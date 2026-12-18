@@ -7,7 +7,7 @@ export const OPENAPI = {
   openapi: '3.1.0',
   info: {
     title: 'KARCIS API',
-    version: '0.11.0',
+    version: '0.12.0',
     summary: 'Street-parking payments split between attendant, supervisor and city inside one Fiber payment.',
     description:
       'Every balance is read from the Fiber nodes (fnn v0.10.1, CKB testnet). The tIDR token, top-ups and the bank transfer after a cash-out are mocked. Write routes drive the shared public demo and are rate-limited.',
@@ -90,6 +90,13 @@ export const OPENAPI = {
           },
         },
         responses: ok('The dispute'),
+      },
+    },
+    '/api/operator/advance': {
+      post: {
+        summary: 'The hub advances float to the supervisor over their channel (fee 0), so the return route can carry cash-outs and refunds',
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['amount'], properties: { amount: { type: 'integer', minimum: 1, maximum: 500000 } } } } } },
+        responses: { '200': { description: 'Fiber status and the return room after the advance' } },
       },
     },
     '/api/disputes/{id}/reply': {

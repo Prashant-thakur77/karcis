@@ -105,8 +105,8 @@ const STRINGS = {
   noReports: { id: 'Tidak ada laporan.', en: 'No reports.' },
   supTitle: { id: 'Bagian korlap, dibayar dalam pembayaran yang sama', en: 'Supervisor share, paid in the same payment' },
   supHeld: {
-    id: 'Tersimpan di node korlap sendiri. Termasuk hari-hari sebelumnya yang belum ditarik ke bank, jadi lebih besar dari angka hari ini.',
-    en: "Kept on the supervisor's own node. That includes earlier days not yet redeemed to the bank, so it is more than today's figure.",
+    id: 'bisa dikirim balik ke bank sekarang: saldo korlap di kanalnya ke hub. Angka ini juga berubah saat uang jukir lewat korlap ke bank, jadi bukan pendapatan.',
+    en: "can go back to the bank right now: the supervisor's side of its channel to the hub. It also moves when attendants' cash-outs pass through the supervisor, so it is not the same as earnings.",
   },
   perPoint: { id: 'Per titik', en: 'Per point' },
   point: { id: 'Titik', en: 'Point' },

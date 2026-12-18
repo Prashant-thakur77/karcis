@@ -540,10 +540,15 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
     }
   }
 
+  const [redeemAmt, setRedeemAmt] = useState(10_000);
   async function redeem(from: 'city' | 'supervisor') {
     try {
-      const r = await api<{ status: string; bank: { note: string } }>('/city/redeem', { from, amount: 10_000 });
-      setMsg({ kind: 'ok', text: `Redeemed Rp10.000 from ${from} to the hub over Fiber (${r.status}). ${r.bank.note}` });
+      const r = await api<{ status: string; bank: { note: string } }>('/city/redeem', { from, amount: redeemAmt });
+      setMsg(
+        r.status === 'Success'
+          ? { kind: 'ok', text: `${rp(redeemAmt)} → hub over Fiber (${r.status}). ${r.bank.note}` }
+          : { kind: 'bad', text: `Fiber ${r.status}: nothing reached the bank.` },
+      );
       reload();
     } catch (e) {
       setMsg({ kind: 'bad', text: (e as ApiError).message });
@@ -613,17 +618,19 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           <div className="grid g4">
             {(['city', 'attendant', 'supervisor'] as const).map((k) => (
               <label key={k} className="field">
-                {k} %
+                {L({ city: 'Pemkot', attendant: 'Jukir', supervisor: 'Korlap' }[k], k)} %
                 <input type="number" min={0} max={100} value={draft[k]} onChange={(e) => edit({ ...draft, [k]: Number(e.target.value) })} />
               </label>
             ))}
             <label className="field">
-              takes effect in (seconds)
+              {L('berlaku dalam (detik)', 'takes effect in (seconds)')}
               <input type="number" min={0} max={3600} value={delay} onChange={(e) => setDelay(Number(e.target.value))} />
             </label>
           </div>
           {sum !== 100 ? (
-            <div className="banner warn small">The split must add up to 100 (now {sum}).</div>
+            <div className="banner warn small">
+              {L('Jumlahnya harus 100', 'The split must add up to 100')} ({L('sekarang', 'now')} {sum}).
+            </div>
           ) : (
             preview && (
               <div className="scroll-x">
@@ -660,16 +667,20 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           ) : (
             <div className="banner warn stack" role="alertdialog" aria-label="Confirm the new split">
               <div>
-                Change the regulation from <b className="mono">{data.split.city}/{data.split.attendant}/{data.split.supervisor}</b> to{' '}
-                <b className="mono">{draft.city}/{draft.attendant}/{draft.supervisor}</b> (city/attendant/supervisor){delay ? `, in ${delay} s` : ', now'}? Every payment after that
-                pays the new shares. The demo is shared, so it goes back to 50/40/10 after 15 minutes.
+                {L('Ubah peraturan dari', 'Change the regulation from')} <b className="mono">{data.split.city}/{data.split.attendant}/{data.split.supervisor}</b>{' '}
+                {L('menjadi', 'to')} <b className="mono">{draft.city}/{draft.attendant}/{draft.supervisor}</b> ({L('Pemkot/jukir/korlap', 'city/attendant/supervisor')})
+                {delay ? L(`, dalam ${delay} detik`, `, in ${delay} s`) : L(', sekarang', ', now')}?{' '}
+                {L(
+                  'Setiap pembayaran sesudahnya membayar bagian baru. Demo ini dipakai bersama, jadi kembali ke 50/40/10 setelah 15 menit.',
+                  'Every payment after that pays the new shares. The demo is shared, so it goes back to 50/40/10 after 15 minutes.',
+                )}
               </div>
               <div className="row wrap">
                 <button className="btn primary" autoFocus onClick={applySplit}>
-                  Yes, change it
+                  {L('Ya, ubah', 'Yes, change it')}
                 </button>
                 <button className="btn ghost" onClick={() => setConfirming(false)}>
-                  Cancel
+                  {L('Batal', 'Cancel')}
                 </button>
               </div>
             </div>
@@ -741,15 +752,29 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           <div className="card stack">
             <div className="row between">
               <h3 style={{ margin: 0 }}>{L('Tarik ke bank', 'Redeem to the bank')}</h3>
-              <MockBadge>bank leg mocked</MockBadge>
+              <MockBadge>{L('transfer bank tiruan', 'bank leg mocked')}</MockBadge>
             </div>
-            <div className="small muted">Sends tIDR back to the hub over Fiber at fee 0, which refills the hub → supervisor → city channels.</div>
-            <div className="row">
-              <button className="btn" onClick={() => redeem('city')}>
-                Redeem Rp10.000 of the city&apos;s share
+            <div className="small muted">
+              {L(
+                'Mengirim tIDR kembali ke hub lewat Fiber tanpa biaya, yang mengisi ulang kanal hub → korlap → Pemkot. Korlap menarik bagiannya sendiri dari halaman korlap.',
+                'Sends tIDR back to the hub over Fiber at fee 0, which refills the hub → supervisor → city channels. The supervisor redeems their own share from the supervisor page.',
+              )}
+            </div>
+            <div className="row wrap">
+              <input
+                type="number"
+                min={1000}
+                step={1000}
+                max={2_000_000}
+                value={redeemAmt}
+                onChange={(e) => setRedeemAmt(Math.max(0, Math.floor(Number(e.target.value))))}
+                style={{ width: 130 }}
+                aria-label={L('Jumlah', 'Amount')}
+              />
+              <button className="btn" disabled={redeemAmt <= 0} onClick={() => redeem('city')}>
+                {L('Tarik bagian Pemkot', "Redeem the city's share")}
               </button>
             </div>
-            <div className="small muted">The supervisor redeems their own share from the supervisor page.</div>
           </div>
           <div className="card">
             <h3>{L('Riwayat peraturan', 'Regulation history')}</h3>
@@ -793,6 +818,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
 /** The city's queue of motorist reports. A refund sends each share back to the hub over Fiber at fee 0. */
 function DisputeQueue() {
   const { lang } = useT();
+  const L = (id: string, en: string) => (lang === 'id' ? id : en);
   const { data, reload } = useLive<{ disputes: (Dispute & { receipt: Receipt | null })[] }>('/disputes', 10_000);
   const [busy, setBusy] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -814,14 +840,16 @@ function DisputeQueue() {
   return (
     <div className="card stack">
       <div className="row between wrap">
-        <h3 style={{ margin: 0 }}>{lang === 'id' ? 'Laporan pengendara' : 'Motorist reports'} {open.length > 0 && <span className="badge warn">{open.length} open</span>}</h3>
-        <MockBadge>bank refund mocked</MockBadge>
+        <h3 style={{ margin: 0 }}>{lang === 'id' ? 'Laporan pengendara' : 'Motorist reports'} {open.length > 0 && <span className="badge warn">{open.length} {L('terbuka', 'open')}</span>}</h3>
+        <MockBadge>{L('pengembalian bank tiruan', 'bank refund mocked')}</MockBadge>
       </div>
       <div className="small muted">
-        A motorist reports a problem from the receipt. Refund sends the attendant&apos;s, the city&apos;s and the supervisor&apos;s shares back to the hub as real Fiber payments at fee
-        0; the bank then returns the fare to the motorist (simulated here). Every decision goes into the audit ledger.
+        {L(
+          'Pengendara melaporkan masalah dari struk, dan jukir bisa menjawab. Kembalikan mengirim bagian jukir, Pemkot dan korlap kembali ke hub sebagai pembayaran Fiber sungguhan tanpa biaya, hanya jika rute balik cukup untuk semuanya; lalu bank mengembalikan tarif ke pengendara (tiruan di sini). Setiap keputusan masuk buku audit.',
+          "A motorist reports a problem from the receipt, and the attendant can answer. Refund sends the attendant's, the city's and the supervisor's shares back to the hub as real Fiber payments at fee 0, only if the return route can carry all of them; the bank then returns the fare to the motorist (simulated here). Every decision goes into the audit ledger.",
+        )}
       </div>
-      {list.length === 0 && <div className="small muted">No reports yet.</div>}
+      {list.length === 0 && <div className="small muted">{L('Belum ada laporan.', 'No reports yet.')}</div>}
       {list.slice(0, 12).map((d) => (
         <div key={d.id} className="dispute-row">
           <div>
@@ -831,35 +859,41 @@ function DisputeQueue() {
             · {d.receipt ? `${d.receipt.pointId} · ${rp(d.receipt.tariff)} · ${wib(d.receipt.startedAt)}` : ''}
             <div className="small">{REASON_LABEL[d.reason] ?? d.reason}</div>
             {d.note && <div className="small muted">“{d.note}”</div>}
-            {d.attendantReply && <div className="small">Attendant&apos;s answer: “{d.attendantReply}”</div>}
-            {d.status === 'open' && !d.attendantReply && <div className="small muted">No answer from the attendant yet.</div>}
+            {d.attendantReply && <div className="small">
+                {L('Jawaban jukir', "Attendant's answer")}: “{d.attendantReply}”
+              </div>}
+            {d.status === 'open' && !d.attendantReply && <div className="small muted">{L('Jukir belum menjawab.', 'No answer from the attendant yet.')}</div>}
             {d.resolution?.legs && (
               <div className="small muted">
                 {d.resolution.legs.map((l) => `${ROLE_LABEL[l.from] ?? l.from} ${rp(l.amount)} ${l.status}`).join(' · ')}
               </div>
             )}
           </div>
-          {d.status === 'open' ? (
+          {d.status === 'open' || d.status === 'refund_partial' ? (
             <div className="row wrap">
               <button className="btn" disabled={busy !== null} onClick={() => act(d.id, 'refund')}>
-                {busy === d.id ? <span className="spinner" /> : null} Refund
+                {busy === d.id ? <span className="spinner" /> : null} {d.status === 'refund_partial' ? L('Ulangi bagian yang gagal', 'Retry the failed legs') : L('Kembalikan', 'Refund')}
               </button>
-              <button className="btn ghost" disabled={busy !== null} onClick={() => act(d.id, 'reject')}>
-                Reject
-              </button>
+              {d.status === 'open' && (
+                <button className="btn ghost" disabled={busy !== null} onClick={() => act(d.id, 'reject')}>
+                  {L('Tolak', 'Reject')}
+                </button>
+              )}
             </div>
           ) : (
             <span className={`badge ${d.status === 'refunded' ? 'ok' : d.status === 'rejected' ? 'bad' : 'warn'}`}>{DISPUTE_STATUS[d.status]?.split(' · ')[1] ?? d.status}</span>
           )}
         </div>
       ))}
-      {msg && <div className="banner info small">{msg}</div>}
+      {msg && <div className={`banner ${/refunded|rejected|Dikembalikan|Ditolak/i.test(msg) ? 'info' : 'bad'} small`}>{msg}</div>}
     </div>
   );
 }
 
 /** Exports for the city's books and the audit board: a full ledger and a per-day, per-point summary, for any WIB date range. */
 function AuditExport() {
+  const { lang } = useT();
+  const L = (id: string, en: string) => (lang === 'id' ? id : en);
   const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
   const [from, setFrom] = useState(new Date(Date.now() + 7 * 3_600_000 - 6 * 86_400_000).toISOString().slice(0, 10));
   const [to, setTo] = useState(today);
@@ -868,25 +902,27 @@ function AuditExport() {
     <div className="stack" style={{ marginTop: 12 }}>
       <div className="row wrap" style={{ gap: 12, alignItems: 'flex-end' }}>
         <label className="field">
-          From (WIB)
+          {L('Dari', 'From')} (WIB)
           <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label className="field">
-          To (WIB)
+          {L('Sampai', 'To')} (WIB)
           <input type="date" value={to} min={from} max={today} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
       <div className="row wrap">
         <a className="btn ghost" href={`/api/city/audit.csv${q}`} download>
-          Audit ledger (CSV)
+          {L('Buku audit', 'Audit ledger')} (CSV)
         </a>
         <a className="btn ghost" href={`/api/city/daily.csv${q}`} download>
-          Daily totals per point (CSV)
+          {L('Total harian per titik', 'Daily totals per point')} (CSV)
         </a>
       </div>
       <div className="small muted">
-        The ledger lists every paid and failed payment, every cash-out and redemption, and every regulation change, with WIB and UTC times. Each payment line carries its hash, so
-        an auditor can open the public receipt and the funding transactions on the CKB explorer.
+        {L(
+          'Buku audit mencatat setiap pembayaran lunas dan gagal, setiap penarikan, pengembalian dan perubahan peraturan, dengan waktu WIB dan UTC. Setiap baris pembayaran membawa hash-nya, jadi auditor bisa membuka struk publik dan transaksi pendanaan di explorer CKB.',
+          'The ledger lists every paid and failed payment, every cash-out, redemption and refund, and every regulation change, with WIB and UTC times. Each payment line carries its hash, so an auditor can open the public receipt and the funding transactions on the CKB explorer.',
+        )}
       </div>
     </div>
   );
@@ -961,6 +997,26 @@ export function OperatorPage() {
       setRun({ busy: false, entries: null, err: (e as Error).message });
     }
   }
+  const [adv, setAdv] = useState(100_000);
+  const [advBusy, setAdvBusy] = useState(false);
+  const [advMsg, setAdvMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  async function advance() {
+    setAdvBusy(true);
+    setAdvMsg(null);
+    try {
+      const r = await api<{ status: string; cashOutRoom: number | null }>('/operator/advance', { amount: adv });
+      setAdvMsg(
+        r.status === 'Success'
+          ? { ok: true, text: `Advanced ${rp(adv)} over Fiber. The return route can now pass back ${rp(r.cashOutRoom ?? 0)}.` }
+          : { ok: false, text: `Fiber ${r.status}: nothing moved.` },
+      );
+      reload();
+    } catch (e) {
+      setAdvMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setAdvBusy(false);
+    }
+  }
   if (!data) return <Waiting error={error} title="Operator" onRetry={reload} />;
   const attention = data.liquidity.filter((l) => l.level !== 'ok');
   const offline = data.nodes.filter((n) => !n.online);
@@ -982,8 +1038,8 @@ export function OperatorPage() {
         </h3>
         {roomLow && (
           <div className="small">
-            <b>Return route</b>: the city and the supervisor can pass back only {rp(data.cashOutRoom ?? 0)} right now, so attendant cash-outs and redemptions wait. The room
-            grows with every parking payment. For more room, the city and the supervisor would fund channels in the return direction, an on-chain step.
+            <b>Return route</b>: the city and the supervisor can pass back only {rp(data.cashOutRoom ?? 0)} right now, so attendant cash-outs, refunds and redemptions wait. The
+            room grows with every parking payment, or the bank can advance float below.
           </div>
         )}
         {offline.map((n) => (
@@ -1004,6 +1060,26 @@ export function OperatorPage() {
                 : 'Attendant cash-outs and city or supervisor redemptions move tIDR back this way; the keeper below runs them.'}
           </div>
         ))}
+        <div className="row wrap">
+          <input
+            type="number"
+            min={10_000}
+            max={500_000}
+            step={10_000}
+            value={adv}
+            onChange={(e) => setAdv(Math.max(0, Math.floor(Number(e.target.value))))}
+            style={{ width: 130 }}
+            aria-label="Float to advance"
+          />
+          <button className="btn" disabled={advBusy || adv <= 0} onClick={advance}>
+            {advBusy ? <span className="spinner" /> : null} Advance float to the return route
+          </button>
+          <span className="small muted">
+            The hub pays the supervisor directly over their channel (fee 0), so cash-outs and refunds can travel back now. It is the bank&apos;s money, recorded as an advance in the
+            ledger; it comes back to the hub with the next cash-outs.
+          </span>
+        </div>
+        {advMsg && <div className={`banner ${advMsg.ok ? 'ok' : 'bad'} small`}>{advMsg.text}</div>}
         <div className="row wrap">
           <button className="btn primary" disabled={run.busy} onClick={keeper}>
             {run.busy ? <span className="spinner" /> : null} Run the liquidity keeper now
@@ -1065,7 +1141,7 @@ export function OperatorPage() {
           <tbody>
             {data.transfers.map((t) => (
               <tr key={t.hash}>
-                <td>{new Date(t.created_at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' })}</td>
+                <td>{wibDateTime(t.created_at)}</td>
                 <td>{t.kind}</td>
                 <td>{ROLE_LABEL[t.from_role] ?? t.from_role}</td>
                 <td className="num">{rp(t.amount)}</td>

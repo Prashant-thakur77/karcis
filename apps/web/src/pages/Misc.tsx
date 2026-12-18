@@ -18,7 +18,7 @@ export function ReceiptsPage() {
         <p className="lede">Every payment KARCIS has made on CKB testnet, with what each hop carried and kept, read back from each node with list_channels.</p>
       </div>
       <div className="card scroll-x">
-        <table tabIndex={0}>
+        <table tabIndex={0} className="cards-sm">
           <thead>
             <tr>
               <th>Time (WIB)</th>
@@ -35,17 +35,17 @@ export function ReceiptsPage() {
           <tbody>
             {data?.receipts.map((r) => (
               <tr key={r.paymentHash}>
-                <td className="small">{r.startedAt ? new Date(r.startedAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''}</td>
-                <td>{r.pointId}</td>
-                <td className="num">{rp(r.tariff)}</td>
-                <td className="num">{rp(r.shares.attendant)}</td>
-                <td className="num">{rp(r.shares.city)}</td>
-                <td className="num">{rp(r.shares.supervisor)}</td>
-                <td className="num">{r.scanToPaidMs !== null ? `${(r.scanToPaidMs / 1000).toFixed(2)} s` : '–'}</td>
-                <td>
+                <td className="small" data-label="Time (WIB)">{r.startedAt ? new Date(r.startedAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''}</td>
+                <td data-label="Point">{r.pointId}</td>
+                <td className="num" data-label="Tariff">{rp(r.tariff)}</td>
+                <td className="num" data-label="Attendant">{rp(r.shares.attendant)}</td>
+                <td className="num" data-label="City">{rp(r.shares.city)}</td>
+                <td className="num" data-label="Supervisor">{rp(r.shares.supervisor)}</td>
+                <td className="num" data-label="To Paid">{r.scanToPaidMs !== null ? `${(r.scanToPaidMs / 1000).toFixed(2)} s` : '–'}</td>
+                <td data-label="Status">
                   <StatusBadge status={r.refunded ? 'Refunded' : r.status} exact={r.exact} />
                 </td>
-                <td className="mono tiny">
+                <td className="mono tiny" data-label="Hash">
                   <Link to={`/receipts/${r.paymentHash}`}>{short(r.paymentHash)}</Link>
                 </td>
               </tr>
@@ -302,7 +302,7 @@ export function HowPage() {
           Rounding the rates down and letting Fiber round each fee up gives exact rupiah amounts: an exhaustive test over every whole-percent split and every tariff from Rp1,000 to
           Rp10,000 finds that a split is inexact only when the shares are not whole rupiah. With the supervisor at 10%, a regulation change only changes the city&apos;s rate.
         </p>
-        <table tabIndex={0}>
+        <table tabIndex={0} className="cards-sm">
           <thead>
             <tr>
               <th>Split (city/att/sup)</th>
@@ -326,13 +326,13 @@ export function HowPage() {
             ].map((r, i) => (
               <tr key={i}>
                 <td>{r[0]}</td>
-                <td className="num">{rp(r[1] as number)}</td>
-                <td className="num">{rp(r[2] as number)}</td>
-                <td className="num">{r[3]}</td>
-                <td className="num">{rp(r[4] as number)}</td>
-                <td className="num">{r[5]}</td>
-                <td className="num">{rp(r[6] as number)}</td>
-                <td className="num">{rp(r[7] as number)}</td>
+                <td className="num" data-label="Tariff">{rp(r[1] as number)}</td>
+                <td className="num" data-label="Attendant">{rp(r[2] as number)}</td>
+                <td className="num" data-label="City rate">{r[3]}</td>
+                <td className="num" data-label="City">{rp(r[4] as number)}</td>
+                <td className="num" data-label="Sup. rate">{r[5]}</td>
+                <td className="num" data-label="Supervisor">{rp(r[6] as number)}</td>
+                <td className="num" data-label="Fee cap">{rp(r[7] as number)}</td>
               </tr>
             ))}
           </tbody>

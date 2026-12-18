@@ -6,7 +6,12 @@ All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throu
 
 - Operator: a "Needs attention" list (offline nodes, low or empty channels with what refills each, and a return route too full for cash-outs) and a button that runs the liquidity keeper and shows what it did. The keeper now counts every prepaid channel of a wallet.
 - City screen in Indonesian: headings, figures, the split editor and the revenue table.
-- Supervisor: redeems their own share to the bank from their own page (the bank leg is mocked).
+- Supervisor: redeems their own share to the bank from their own page (the bank leg is mocked). The balance shown is labelled for what it is: what can go back to the bank now, not earnings.
+- Return liquidity: the operator can advance float from the hub to the supervisor over their channel (a real Fiber payment at fee 0, recorded as an advance in the ledger), so cash-outs and refunds can travel back before enough parking payments have flowed forward. On testnet an advance of Rp100.000 took the return room from Rp2 to Rp68.402. The keeper now leaves Rp20.000 of room free for refunds and redemptions.
+- Refunds are safer: a report is claimed before any money moves, so two clicks cannot refund it twice; a refund is sent only when the return route can carry all of it; a partly refunded payment stays counted as income and the city can retry the failed legs.
+- The motorist's history marks refunded and reported payments; /receipts and /how fit a phone; the city's redeem amount can be set and a failed redeem shows as failed; operator transfers show their date.
+- The rest of the city screen in Indonesian: the split editor and its confirmation, the report queue and the audit export.
+- Tests: 75 unit and contract tests (concurrent and partial refunds added); 40 of 40 routes; 9 of 9 role checks.
 
 ## v0.11.0 · refunds count, every role can read it
 

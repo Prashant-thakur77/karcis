@@ -256,6 +256,21 @@ describe('refunds and the attendant\'s answer', () => {
     expect(() => k.replyDispute(d.id, 'attendant-a', 'again')).toThrow(/already answered/);
     expect(k.disputesFor('attendant-a')[0]!.attendantReply).toBe('I gave the change in cash');
   });
+  it('a refund whose legs fail is partial, still counts as income, and can be retried but not rejected', async () => {
+    const d = k.disputesFor('attendant-a').find((x) => x.paymentHash === kept)!;
+    // No Fiber node runs in tests, so every refund leg fails.
+    const [a, b] = await Promise.all([k.resolveDispute(d.id, 'refund'), k.resolveDispute(d.id, 'refund')]);
+    // Whichever call claimed the report ran the legs; the other saw it claimed and sent nothing.
+    expect(['refund_partial', 'refunding']).toContain(a.status);
+    expect(['refund_partial', 'refunding']).toContain(b.status);
+    expect([a.status, b.status]).toContain('refund_partial');
+    const after = k.dispute(kept)!;
+    expect(after.status).toBe('refund_partial');
+    expect(k.receipt(kept)!.refunded).toBe(false);
+    expect(k.statement('attendant-a', 7).total.payments).toBe(1);
+    expect((await k.resolveDispute(d.id, 'reject')).status).toBe('refund_partial');
+    expect((await k.resolveDispute(d.id, 'refund')).status).toBe('refund_partial');
+  });
   it('the reply route checks its input', async () => {
     expect((await post('/api/disputes/1/reply', { attendant: 'attendant-z', reply: 'hello' })).statusCode).toBe(400);
     expect((await post('/api/disputes/999999/reply', { attendant: 'attendant-a', reply: 'hello' })).statusCode).toBe(404);

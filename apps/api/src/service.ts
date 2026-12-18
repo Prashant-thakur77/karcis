@@ -366,7 +366,7 @@ export class Karcis extends EventEmitter {
     for (const x of this.db.prepare('SELECT * FROM transfers ORDER BY created_at').all() as Row[]) {
       const t = x.created_at as number;
       if (!inRange(t)) continue;
-      lines.push({ t, cols: [x.kind, x.hash, '', x.from_role, '', x.amount, '', '', '', '', x.status, '', '', '', 'to hub over Fiber at fee 0; bank leg mocked'] });
+      lines.push({ t, cols: [x.kind, x.hash, '', x.from_role, '', x.amount, '', '', '', '', x.status, '', '', '', x.kind === 'advance' ? 'hub to supervisor over Fiber at fee 0: float for the return route' : 'to hub over Fiber at fee 0; bank leg mocked'] });
     }
     for (const x of this.db.prepare('SELECT * FROM splits ORDER BY version').all() as Row[]) {
       const t = (x.applied_at as number | null) ?? (x.effective_at as number);
@@ -582,34 +582,80 @@ export class Karcis extends EventEmitter {
     const row = this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row | undefined;
     if (!row) throw new KarcisError('not_found', 'dispute not found', 404);
     const d = shapeDispute(row);
-    if (d.status !== 'open') return d;
-    if (action === 'reject') {
-      this.db.prepare("UPDATE disputes SET status = 'rejected', resolved_at = ?, resolution_json = ? WHERE id = ?").run(Date.now(), JSON.stringify({ action }), id);
-    } else {
-      const r = this.receipt(d.paymentHash)!;
-      const legs: { from: NodeRole; amount: number; status: string; hash?: string; error?: string }[] = [];
-      const parts: [NodeRole, number][] = [
-        [r.attendant as NodeRole, Number(r.shares.attendant)],
-        ['city', Number(r.shares.city)],
-        ['supervisor', Number(r.shares.supervisor)],
-      ];
-      for (const [from, amount] of parts) {
-        if (amount <= 0) continue;
-        try {
-          const x = await this.sendToHub(from, amount, 'refund');
-          legs.push({ from, amount, status: x.status, hash: x.hash, error: x.error });
-        } catch (e) {
-          legs.push({ from, amount, status: 'Failed', error: (e as Error).message });
+    // An open report can be decided; a partly refunded one can only be retried as a refund.
+    if (d.status !== 'open' && !(d.status === 'refund_partial' && action === 'refund')) return d;
+    // Claim the report before any money moves, so two clicks (or two tabs) cannot refund it twice.
+    const claimed = this.db.prepare("UPDATE disputes SET status = 'refunding' WHERE id = ? AND status = ?").run(id, d.status);
+    if (Number(claimed.changes) !== 1) return shapeDispute(this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row);
+    try {
+      if (action === 'reject') {
+        this.db.prepare("UPDATE disputes SET status = 'rejected', resolved_at = ?, resolution_json = ? WHERE id = ?").run(Date.now(), JSON.stringify({ action }), id);
+      } else {
+        const r = this.receipt(d.paymentHash)!;
+        const before = (d.resolution as { legs?: Leg[] } | null)?.legs ?? [];
+        const parts: [NodeRole, number][] = [
+          [r.attendant as NodeRole, Number(r.shares.attendant)],
+          ['city', Number(r.shares.city)],
+          ['supervisor', Number(r.shares.supervisor)],
+        ];
+        const todo = parts.filter(([from, amount]) => amount > 0 && !before.some((l) => l.from === from && l.status === 'Success'));
+        // Every leg crosses the supervisor's channel to the hub; check the whole refund fits before sending any of it.
+        const need = todo.reduce((t, [, a]) => t + a, 0);
+        const room = await this.reverseRoom(r.attendant as NodeRole);
+        if (room !== null && need > room) {
+          this.db.prepare('UPDATE disputes SET status = ? WHERE id = ?').run(d.status, id);
+          throw new KarcisError(
+            'no_room',
+            `The return route can pass back only Rp${room.toLocaleString('id-ID')} right now and this refund needs Rp${need.toLocaleString('id-ID')}. Nothing was sent and the report stays as it was. The operator can advance float to the return route, or try again after more parking payments.`,
+            409,
+          );
         }
+        const legs: Leg[] = before.filter((l) => l.status === 'Success');
+        for (const [from, amount] of todo) {
+          try {
+            const x = await this.sendToHub(from, amount, 'refund');
+            legs.push({ from, amount, status: x.status, hash: x.hash, error: x.error });
+          } catch (e) {
+            legs.push({ from, amount, status: 'Failed', error: (e as Error).message });
+          }
+        }
+        const done = parts.every(([from, amount]) => amount <= 0 || legs.some((l) => l.from === from && l.status === 'Success'));
+        this.db
+          .prepare('UPDATE disputes SET status = ?, resolved_at = ?, resolution_json = ? WHERE id = ?')
+          .run(done ? 'refunded' : 'refund_partial', Date.now(), JSON.stringify({ action, legs, bank: { mocked: true, amount: r.tariff, to: r.payer } }), id);
       }
-      const done = legs.every((l) => l.status === 'Success');
-      this.db
-        .prepare('UPDATE disputes SET status = ?, resolved_at = ?, resolution_json = ? WHERE id = ?')
-        .run(done ? 'refunded' : 'refund_partial', Date.now(), JSON.stringify({ action, legs, bank: { mocked: true, amount: r.tariff, to: r.payer } }), id);
+    } catch (e) {
+      // Never leave a report stuck in 'refunding'.
+      this.db.prepare("UPDATE disputes SET status = ? WHERE id = ? AND status = 'refunding'").run(d.status, id);
+      throw e;
     }
     const out = shapeDispute(this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row);
     this.emit('event', { type: 'dispute', id, status: out.status });
     return out;
+  }
+
+  /**
+   * The bank (hub) advances float to the supervisor over their channel, so the return route can carry cash-outs and
+   * refunds before enough parking payments have flowed forward. A real Fiber payment at fee 0, recorded as an advance.
+   */
+  async advanceFloat(amount: number) {
+    if (!Number.isInteger(amount) || amount <= 0 || amount > 500_000) throw new KarcisError('bad_amount', 'Advance between Rp1 and Rp500.000.');
+    const udt = await tidrScriptJson();
+    const inv = await nodes.supervisor.newInvoice({ amount, currency: 'Fibt', udt_type_script: udt, description: 'KARCIS float advance to the return route', expiry: 600 });
+    const hash = inv.invoice.data.payment_hash;
+    this.db.prepare("INSERT INTO transfers (hash, kind, from_role, amount, status, created_at) VALUES (?, 'advance', 'hub', ?, 'Pending', ?)").run(hash, amount, Date.now());
+    try {
+      await nodes.hub.sendPayment({ invoice: inv.invoice_address, udt_type_script: udt, max_fee_amount: 0, max_fee_rate: 0, timeout: 60 });
+      const p = await nodes.hub.waitPayment(hash, { timeoutMs: 90_000 });
+      this.db.prepare('UPDATE transfers SET status = ?, error = ?, done_at = ? WHERE hash = ?').run(p.status, p.failed_error ?? null, Date.now(), hash);
+      this.emit('event', { type: 'advance', amount, status: p.status });
+      // The supervisor's node settles the payment a moment after the hub sees it done; read the room after that.
+      await new Promise((r) => setTimeout(r, 1500));
+      return { hash, status: p.status, error: p.failed_error ?? undefined, cashOutRoom: await this.reverseRoom('attendant-a') };
+    } catch (e) {
+      this.db.prepare("UPDATE transfers SET status = 'Failed', error = ?, done_at = ? WHERE hash = ?").run((e as Error).message, Date.now(), hash);
+      throw new KarcisError('transfer_failed', explain((e as Error).message), 502);
+    }
   }
 
   /** Reports against this attendant's payments, newest first, so they can see them and answer before the city decides. */
@@ -776,6 +822,8 @@ async function roleOf(pubkey: string): Promise<NodeRole | null> {
   return r;
 }
 
+type Leg = { from: NodeRole; amount: number; status: string; hash?: string; error?: string };
+
 function shapeDispute(r: Row) {
   return {
     id: r.id as number,
@@ -816,7 +864,7 @@ function shapeReceipt(r: Row) {
     /** Status of a motorist's report on this payment, if any. */
     disputeStatus: (r.dispute_status as string) ?? null,
     /** The shares went back to the motorist's bank, so this payment no longer counts as anyone's income. */
-    refunded: r.dispute_status === 'refunded' || r.dispute_status === 'refund_partial',
+    refunded: r.dispute_status === 'refunded',
   };
 }
 
