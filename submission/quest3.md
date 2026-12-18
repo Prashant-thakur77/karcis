@@ -25,7 +25,7 @@ Every receipt so far: https://karcis.prashantthakur.dev/receipts
 
 ## 4. What works now and what comes next
 
-Working on CKB testnet: payments over 4 hops between 8 fnn v0.10.1 nodes with separate keys, exact splits (<!--k:m2.exact-->600<!--/k-->/<!--k:m2.checked-->600<!--/k--> measured), regulation changes through `update_channel`, quota mode, cash-out and redemption back to the hub at fee 0, and public receipts. A fee cap turns a stale fee into a refused payment instead of an overcharge. On top of that: a fleet agent that pays parking within a budget, a keeper that splits the cash-out room fairly, and a 30-day income statement that a lender can verify line by line against the receipts.
+Working on CKB testnet: payments over 4 hops between 8 fnn v0.10.1 nodes with separate keys, exact splits (<!--k:m2.exact-->600<!--/k-->/<!--k:m2.checked-->600<!--/k--> measured), regulation changes through `update_channel`, quota mode, cash-out and redemption back to the hub at fee 0, and public receipts. A fee cap turns a stale fee into a refused payment instead of an overcharge. On top of that: a fleet agent that pays parking within a budget, a keeper that splits the cash-out room fairly, and a 30-day income statement that a lender can verify line by line against the receipts. The /uses page applies the same route to other fees that three parties share, such as a motorbike taxi fare or a village entry ticket, and works out the exact Fiber settings for each. Only parking runs on testnet; the rest is the same maths as a calculator.
 
 Mocked: tIDR is a test token, not rupiah. Top-ups and the bank transfer after a cash-out are simulated. Judge wallets and all role nodes are hosted by me on one server.
 
