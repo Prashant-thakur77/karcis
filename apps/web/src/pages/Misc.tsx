@@ -1,10 +1,10 @@
 import { StoryHead } from './Story';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import QRCode from 'qrcode';
-import { rp, short, useEvents, useLive, type Config, type Receipt } from '../api';
-import { Phone, ReceiptCard, RouteDiagram, StatusBadge } from '../components';
+import { matchCode, rp, short, useEvents, useLive, wib, type Config, type Receipt } from '../api';
+import { Phone, ReceiptCard, RouteDiagram, StatusBadge, Waiting } from '../components';
 import Wallet from './Wallet';
+import { VestCard } from '../vest';
 import { AttendantPage, CityPage, SupervisorPage } from './Roles';
 
 export function ReceiptsPage() {
@@ -59,14 +59,53 @@ export function ReceiptsPage() {
 export function ReceiptPage() {
   const { hash } = useParams();
   const { data, error } = useLive<{ receipt: Receipt; nodes: { role: string; pubkey: string | null }[] }>(`/receipts/${hash}`, 10_000);
-  if (error && !data) return <div className="banner bad">{error}</div>;
-  if (!data) return <div className="muted">Loading…</div>;
+  if (!data) return <Waiting error={error} title="Receipt" notFound={/not.?found/i.test(error ?? '')} />;
+  const r = data.receipt;
+  const ok = r.status === 'Success';
+  const summary = `KARCIS · ${r.pointId} · ${r.vehicleClass === 'car' ? 'Mobil' : 'Motor'} ${rp(r.tariff)} · ${wib(r.paidAt ?? r.startedAt)} · kode ${matchCode(r.paymentHash)}${
+    ok ? ` · jukir ${rp(r.shares.attendant)}, Pemkot ${rp(r.shares.city)}, korlap ${rp(r.shares.supervisor)}` : ` · ${r.status}`
+  }`;
+  async function share() {
+    const url = location.href;
+    if (navigator.share) await navigator.share({ title: 'KARCIS receipt', text: summary, url }).catch(() => undefined);
+    else window.open(`https://wa.me/?text=${encodeURIComponent(`${summary}\n${url}`)}`, '_blank', 'noopener');
+  }
   return (
     <div className="stack" style={{ maxWidth: 820, margin: '0 auto' }}>
       <Link to="/receipts" className="small">
         ← all receipts
       </Link>
-      <ReceiptCard r={data.receipt} nodes={data.nodes} />
+      <h1 className="sr-only">Receipt {matchCode(r.paymentHash)}</h1>
+      <div className="card stack receipt-plain">
+        <div className="row between wrap">
+          <div>
+            <div className="kicker">{ok ? 'Lunas · Paid' : r.status}</div>
+            <div style={{ fontSize: 24, fontWeight: 800 }}>
+              {rp(r.tariff)} · {r.vehicleClass === 'car' ? 'Mobil' : 'Motor'} · {r.pointId}
+            </div>
+            <div className="small muted">{wib(r.paidAt ?? r.startedAt)}{r.startedAt ? `, ${new Date(r.startedAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Jakarta' })}` : ''}</div>
+          </div>
+          <div className="match-box" style={{ minWidth: 140 }}>
+            <div className="small">Kode · code</div>
+            <div className="match-code mono" style={{ fontSize: 34 }}>{matchCode(r.paymentHash)}</div>
+          </div>
+        </div>
+        {ok && (
+          <div className="small">
+            Of your {rp(r.tariff)}, the attendant got {rp(r.shares.attendant)}, the city {rp(r.shares.city)} and the supervisor {rp(r.shares.supervisor)}, each on their own node,
+            inside this one payment{r.scanToPaidMs ? ` (${(r.scanToPaidMs / 1000).toFixed(2)} s)` : ''}.
+          </div>
+        )}
+        <div className="row wrap">
+          <button className="btn primary" onClick={share}>
+            Bagikan · Share
+          </button>
+          <button className="btn ghost" onClick={() => void navigator.clipboard?.writeText(`${summary}\n${location.href}`)}>
+            Salin · Copy
+          </button>
+        </div>
+      </div>
+      <ReceiptCard r={r} nodes={data.nodes} />
       <div className="card">
         <h3>Inside the payment</h3>
         <RouteDiagram tariff={data.receipt.tariff} shares={data.receipt.shares} pulseKey={data.receipt.paymentHash} />
@@ -129,29 +168,23 @@ export function StagePage() {
 export function VestPage() {
   const { id } = useParams();
   const { data: config } = useLive<Config>('/config', 60_000);
-  const [svg, setSvg] = useState('');
-  const point = config?.points.find((p) => p.id === id) ?? config?.points[0];
-  useEffect(() => {
-    if (!point) return;
-    const url = `${location.origin}/pay?point=${point.id}`;
-    QRCode.toString(url, { type: 'svg', margin: 1, width: 260, color: { dark: '#16130f', light: '#ffffff' } }).then(setSvg);
-  }, [point]);
-  if (!point) return null;
+  if (!config) return <div className="muted">Loading…</div>;
+  // Accept a point ID (SBY-TJN-01) or an attendant ID (attendant-a). Never fall back to someone else's QR.
+  const point = id ? config.points.find((p) => p.id === id || p.attendant === id) : config.points[0];
   return (
     <div className="stack" style={{ textAlign: 'center' }}>
-      <div className="vest">
-        <div style={{ fontWeight: 800, letterSpacing: '0.2em' }}>JUKIR RESMI · KARCIS</div>
-        <div style={{ fontSize: 26, fontWeight: 800, margin: '6px 0 14px' }}>{point.attendantName}</div>
-        <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
-        <div className="mono" style={{ marginTop: 12, fontWeight: 700 }}>
-          {point.id} · {point.street}
+      <h1 className="sr-only">Vest QR</h1>
+      {point ? (
+        <VestCard point={point} tariffs={config.tariffs} />
+      ) : (
+        <div className="banner bad" role="alert">
+          No parking point or attendant is called “{id}”. Pick one below.
         </div>
-        <div className="small">Motor {rp(2000)} · Mobil {rp(5000)}</div>
-      </div>
+      )}
       <div className="row wrap" style={{ justifyContent: 'center' }}>
-        {config?.points.map((p) => (
-          <Link key={p.id} className="btn ghost" to={`/vest/${p.id}`}>
-            {p.id}
+        {config.points.map((p) => (
+          <Link key={p.id} className="btn ghost" to={`/vest/${p.id}`} aria-current={p.id === point?.id ? 'page' : undefined}>
+            {p.id} · {p.attendantName}
           </Link>
         ))}
       </div>

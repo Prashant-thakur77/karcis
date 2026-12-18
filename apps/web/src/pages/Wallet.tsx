@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, ApiError, rp, useLive, type Config, type Receipt } from '../api';
+import { api, ApiError, matchCode, rp, useLive, wib, type Config, type Receipt } from '../api';
 import { MockBadge, SplitBar, SplitLegend } from '../components';
 import { useT } from '../i18n';
 
@@ -53,6 +53,14 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
   const [phase, setPhase] = useState<Phase>({ k: 'pick' });
   const [details, setDetails] = useState(false);
   const [camera, setCamera] = useState(false);
+  const [topUpNote, setTopUpNote] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (phase.k !== 'ticket') return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [phase.k]);
+  const failMessage = (err: Error & { code?: string }) => (err instanceof TypeError || /failed to fetch|network/i.test(err.message) ? t('noSignalPay') : err.message);
 
   useEffect(() => {
     localStorage.setItem('karcis-persona', persona);
@@ -65,11 +73,13 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
       setPhase({ k: 'ticket', scan });
     } catch (e) {
       const err = e as ApiError;
-      setPhase({ k: 'failed', message: err.message, code: err.code });
+      setPhase({ k: 'failed', message: failMessage(err), code: err.code });
     }
   }
 
   async function pay(scan: ScanResp, attempt = 0): Promise<void> {
+    if (Date.now() > scan.expiresAt) return setPhase({ k: 'failed', scan, message: t('ticketExpired'), code: 'expired' });
+    if (attempt === 0 && typeof me?.balance === 'number' && me.balance < scan.tariff) return setPhase({ k: 'failed', scan, message: t('lowBalance'), code: 'low_balance' });
     const since = performance.now();
     setPhase({ k: 'paying', scan, since });
     try {
@@ -92,7 +102,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
           return;
         }
       }
-      setPhase({ k: 'failed', scan, message: err.message, code: err.code });
+      setPhase({ k: 'failed', scan, message: failMessage(err), code: err.code });
     }
   }
 
@@ -127,15 +137,16 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
           )}
         </div>
         <div className="row wrap small muted" style={{ marginTop: 6 }}>
-          <span>Prepaid tIDR balance in your one-way Fiber channel</span>
+          <span>{t('prepaid')}</span>
           <MockBadge>tIDR test token</MockBadge>
           <MockBadge>hosted demo wallet</MockBadge>
         </div>
         <div className="row small" style={{ marginTop: 8 }}>
-          <button className="btn ghost" style={{ padding: '4px 10px' }} onClick={() => alert('Top-up is mocked in this build: demo wallets are pre-funded with tIDR on testnet. In production the city bank would fund the prepaid channel from QRIS or the vehicle-tax subscription.')}>
-            Top up <MockBadge />
+          <button className="btn ghost" style={{ padding: '4px 10px' }} aria-expanded={topUpNote} onClick={() => setTopUpNote((v) => !v)}>
+            {t('topUp')} <MockBadge />
           </button>
         </div>
+        {topUpNote && <div className="banner info small" style={{ marginTop: 8 }}>{t('topUpNote')}</div>}
       </div>
 
       {(phase.k === 'pick' || phase.k === 'scanning') && (
@@ -148,6 +159,8 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
               </button>
             )}
           </div>
+          {!('BarcodeDetector' in window) && <div className="small muted">{t('cameraHint')}</div>}
+          {config && !point && <div className="banner warn small">{t('unknownPoint')} ({pointId})</div>}
           {camera && (
             <QrScanner
               onResult={(url) => {
@@ -180,7 +193,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
             </button>
           </div>
           <button className="btn primary big" disabled={phase.k === 'scanning' || !point} onClick={() => getTicket()}>
-            {phase.k === 'scanning' ? <span className="spinner" /> : null} Get ticket
+            {phase.k === 'scanning' ? <span className="spinner" /> : null} {t('getTicket')}
           </button>
         </div>
       )}
@@ -204,7 +217,14 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
           <SplitBar shares={phase.scan.shares} />
           <SplitLegend shares={phase.scan.shares} />
           {phase.scan.quotaMet && <div className="banner ok small">{t('quotaMet')}</div>}
-          <div className="small muted">The attendant holds his share seconds after you pay. Nobody holds it for him.</div>
+          <div className="small muted">{t('holdsShare')}</div>
+          {phase.k === 'ticket' && (
+            <div className="small muted" aria-live="off">
+              {phase.scan.expiresAt > now
+                ? `${t('expiresIn')} ${Math.floor((phase.scan.expiresAt - now) / 60_000)}:${String(Math.floor(((phase.scan.expiresAt - now) % 60_000) / 1000)).padStart(2, '0')}`
+                : t('ticketExpired')}
+            </div>
+          )}
           {phase.k === 'paying' && phase.updating && <div className="banner warn small">{t('splitUpdating')}</div>}
           <button className="btn att big" disabled={phase.k === 'paying'} onClick={() => phase.k === 'ticket' && pay(phase.scan)}>
             {phase.k === 'paying' ? (
@@ -241,6 +261,11 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
             </div>
             <div className="tiny muted">Measured on the server from the Pay call to the attendant&apos;s invoice reading Paid.</div>
           </div>
+          <div className="match-box">
+            <div className="small">{t('matchCode')}</div>
+            <div className="match-code mono">{matchCode(phase.scan.paymentHash)}</div>
+            <div className="small">{t('showAttendant')}</div>
+          </div>
           <hr className="perf" />
           <SplitBar shares={phase.scan.shares} />
           <SplitLegend shares={phase.scan.shares} />
@@ -265,7 +290,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
               {t('tryAgain')}
             </button>
             <button className="btn ghost" onClick={() => setPhase({ k: 'pick' })}>
-              Back
+              {t('back')}
             </button>
           </div>
           {phase.code && <div className="tiny muted mono">code: {phase.code}</div>}
@@ -274,11 +299,14 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
 
       {!embedded && me?.recent && me.recent.length > 0 && (
         <div className="card">
-          <h3>History</h3>
+          <h3>{t('history')}</h3>
           {me.recent.slice(0, 8).map((r) => (
             <Link key={r.paymentHash} to={`/receipts/${r.paymentHash}`} className="feed-item" style={{ textDecoration: 'none' }}>
               <span className="badge">{r.pointId}</span>
-              <span className="small muted">{r.startedAt ? new Date(r.startedAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''} · {r.status}</span>
+              <span className="small muted feed-when">
+                {wib(r.startedAt)}
+                {r.status !== 'Success' ? ` · ${r.status}` : ''} · <b className="mono">{matchCode(r.paymentHash)}</b>
+              </span>
               <span className="amount">−{rp(r.tariff)}</span>
             </Link>
           ))}

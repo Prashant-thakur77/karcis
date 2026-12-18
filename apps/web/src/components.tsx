@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { EXPLORER_TX, outpointTx, rp, short, type Receipt, type Shares } from './api';
+import { EXPLORER_TX, matchCode, outpointTx, rp, short, type Receipt, type Shares } from './api';
 import { useT } from './i18n';
 
 export function Logo({ size = 28 }: { size?: number }) {
@@ -244,10 +244,12 @@ export function Feed({ receipts, show = 'attendant' }: { receipts: Receipt[]; sh
       {receipts.map((r) => (
         <Link key={r.paymentHash} to={`/receipts/${r.paymentHash}`} className="feed-item" style={{ textDecoration: 'none' }}>
           <span className="badge">{r.vehicleClass === 'car' ? 'Car' : 'Bike'} · {r.pointId}</span>
-          <span className="small muted">
-            {r.startedAt ? new Date(r.startedAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''}
+          <span className="small muted feed-when">
+            {r.startedAt ? `${new Date(r.startedAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })} WIB` : ''}
             {r.scanToPaidMs !== null ? ` · ${(r.scanToPaidMs / 1000).toFixed(2)} s` : ''}
             {r.quotaMet ? ' · quota met' : ''}
+            {' · '}
+            <b className="mono">{matchCode(r.paymentHash)}</b>
           </span>
           <span className="amount">+{rp(show === 'tariff' ? r.tariff : r.shares[show])}</span>
         </Link>
@@ -269,8 +271,20 @@ export function Phone({ title, children }: { title: string; children: ReactNode 
 }
 
 /** What a screen shows before its first answer: loading, or a plain message with a retry when the server can't be reached. */
-export function Waiting({ error, title, onRetry }: { error: string | null; title: string; onRetry?: () => void }) {
+export function Waiting({ error, title, onRetry, notFound }: { error: string | null; title: string; onRetry?: () => void; notFound?: boolean }) {
   if (!error) return <div className="muted" role="status">Loading…</div>;
+  if (notFound)
+    return (
+      <div className="stack" role="alert">
+        <h1 className="page-title">{title} not found</h1>
+        <div className="banner bad">Tidak ditemukan · There is no {title.toLowerCase()} with this ID. Check the link or the QR.</div>
+        <div>
+          <Link className="btn" to="/">
+            Home
+          </Link>
+        </div>
+      </div>
+    );
   return (
     <div className="stack" role="alert">
       <h1 className="page-title">{title}</h1>

@@ -531,10 +531,24 @@ export class Karcis extends EventEmitter {
 
   async supervisorView() {
     const today = this.receipts(1000, { since: this.todayStart() }).filter((r) => r.status === 'Success');
-    const per = POINTS.map((p) => {
-      const rs = today.filter((r) => r.pointId === p.id);
-      return { point: p, count: rs.length, share: rs.reduce((s, r) => s + r.shares.supervisor, 0) };
-    });
+    const per = await Promise.all(
+      POINTS.map(async (p) => {
+        const rs = today.filter((r) => r.pointId === p.id);
+        const online = await channelBetween(p.attendant, 'city').then(
+          () => true,
+          () => false,
+        );
+        return {
+          point: p,
+          count: rs.length,
+          motorbikes: rs.filter((r) => r.vehicleClass === 'motorbike').length,
+          cars: rs.filter((r) => r.vehicleClass === 'car').length,
+          share: rs.reduce((s, r) => s + r.shares.supervisor, 0),
+          lastPaidAt: rs.reduce<number | null>((m, r) => Math.max(m ?? 0, r.paidAt ?? r.startedAt ?? 0) || m, null),
+          online,
+        };
+      }),
+    );
     const ch = await channelBetween('supervisor', 'hub').catch(() => undefined);
     return { perPoint: per, total: per.reduce((s, x) => s + x.share, 0), heldOnNode: ch ? Number(ch.local_balance) : null, recent: today.slice(0, 30) };
   }

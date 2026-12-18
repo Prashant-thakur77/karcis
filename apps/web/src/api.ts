@@ -212,3 +212,9 @@ export const EXPLORER_TX = 'https://testnet.explorer.nervos.org/transaction/';
 export function outpointTx(outpoint: string | null | undefined) {
   return outpoint ? outpoint.slice(0, 66) : null;
 }
+
+/** A 4-character code both phones show for the same payment, so attendant and motorist can match it at the kerb. */
+export const matchCode = (hash: string | null | undefined) => (hash ? hash.replace(/^0x/, '').slice(0, 4).toUpperCase() : '----');
+/** A time in Surabaya's zone (WIB), hours and minutes. */
+export const wib = (ms: number | null | undefined) =>
+  ms ? `${new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })} WIB` : '';

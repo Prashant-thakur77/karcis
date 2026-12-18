@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const base = process.argv[2] ?? 'http://127.0.0.1:8787';
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-const ROUTES = ['/', '/how', '/proof', '/about', '/stage', '/pay', '/receipts', '/agents', '/verify', '/uses', '/developers', '/check', '/network', '/impact', '/city', '/supervisor', '/operator', '/attendant/attendant-a', '/nope'];
+const ROUTES = ['/', '/how', '/proof', '/about', '/stage', '/pay', '/receipts', '/agents', '/verify', '/uses', '/developers', '/check', '/network', '/impact', '/vest/SBY-TJN-01', '/city', '/supervisor', '/operator', '/attendant/attendant-a', '/nope'];
 const SIZES = { phone: { width: 360, height: 780 }, desktop: { width: 1440, height: 900 } };
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const rows = [];
