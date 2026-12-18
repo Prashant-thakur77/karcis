@@ -74,6 +74,24 @@ On held-out testnet runs, the attendant's invoice read Paid a median <!--k:headl
 
 The city's console changes the regulation. Set 40/50/10 and the city node calls `update_channel`; once the new fee reaches the wallet's graph, the next Rp5,000 car pays the attendant Rp2,500, the city Rp2,000 and the supervisor Rp500. There is also a quota mode for cities that charge attendants a fixed daily deposit (Bogor charges Rp120,000 to Rp480,000 a day): the city's fee stays on until the deposit is covered, then drops to 0 and the attendant keeps the city's share for the rest of the day.
 
+## Using it, role by role
+
+Each role has its own screen. The demo has no logins, so any visitor can open any of them.
+
+| Who | Screen | What they do there |
+| --- | --- | --- |
+| Motorist (pengendara) | [/pay](https://karcis.prashantthakur.dev/pay) | Scan the vest QR (or pick the point), tap Pay. The paid screen shows a 4-character match code; the receipt can be shared to WhatsApp, and a problem can be reported from it. |
+| Attendant (jukir) | [/attendant/attendant-a](https://karcis.prashantthakur.dev/attendant/attendant-a) | Show my QR opens a full-screen code for the motorist. When a payment lands the screen flashes PAID with the same match code (vibration, optional sound). Your money card says what was earned today, what can be cashed out now and why the rest waits. |
+| Supervisor (korlap) | [/supervisor](https://karcis.prashantthakur.dev/supervisor) | Per point: motorbikes and cars today, the supervisor's share, whether the attendant's node is up, the last payment, and points quiet for two hours or more. |
+| City transport agency (Dishub) | [/city](https://karcis.prashantthakur.dev/city) | Change the split (starts from the split in force and asks for confirmation), switch quota mode, redeem, handle motorist reports with a refund over Fiber, and export the audit ledger and daily totals for any date range. |
+| Operator (the city's bank) | [/operator](https://karcis.prashantthakur.dev/operator) | Node keys and status, channel liquidity, every cash-out, redemption and refund. |
+
+The site installs as an app on a phone (Add to Home Screen), with shortcuts to the motorist, attendant, supervisor and city screens. With no signal, each screen keeps the last figures it read and says when they were read; payments and balances always come from the server.
+
+### Ringkas dalam Bahasa Indonesia
+
+KARCIS membayar bagian jukir di dalam pembayaran pengendara itu sendiri, lewat Fiber Network di CKB testnet. Satu pembayaran Rp2.000 untuk motor langsung terbagi: Rp800 ke node jukir, Rp1.000 ke node Pemkot, Rp200 ke node korlap, dalam waktu median 0,42 detik. Pemkot tidak lagi memegang uang jukir. Pemkot mengubah pembagian (misalnya 50/40/10) dari konsolnya, dan pembayaran berikutnya langsung memakai pembagian baru. Pengendara dan jukir melihat kode cocok 4 karakter yang sama untuk setiap pembayaran. Pengendara bisa melaporkan masalah dari struk; Pemkot bisa mengembalikan dana, dan setiap bagian dikirim balik lewat Fiber. Ini demo testnet: tIDR adalah token uji, bukan rupiah, dan transfer bank masih tiruan.
+
 ## How it uses Fiber
 
 | Step | Call | Why it matters |
@@ -87,7 +105,7 @@ The city's console changes the regulation. Set 40/50/10 and the city node calls 
 | Prepaid balance | `open_channel { one_way: true }` from the motorist to the hub | the motorist funds it; the unspent part returns on close |
 | Refill | attendant cash-out and city/supervisor redemption back to the hub at fee 0 | the same channels serve the next day |
 
-The arithmetic: Fiber charges `ceil(rate × amount / 1e6)` per hop, stacked from the recipient backwards. KARCIS rounds the rates down (`city% / attendant% × 1e6` and `supervisor% / (attendant% + city%) × 1e6`), so every party gets exactly its share. In the 30-minute soak, 35 of 36 checked payments were exact; that run did not record per-hop balances, so the cause of the one mismatch is not known. An exhaustive test over every whole-percent split and every tariff from Rp1,000 to Rp10,000 finds that a split is only inexact when the shares are not whole rupiah. Tables for every split Surabaya has used are in [docs/fee-math.md](docs/fee-math.md).
+The arithmetic: Fiber charges `ceil(rate × amount / 1e6)` per hop, stacked from the recipient backwards. KARCIS rounds the rates down (`city% / attendant% × 1e6` and `supervisor% / (attendant% + city%) × 1e6`), and Fiber rounds each fee up, so each party should get exactly its share. In the held-out run every one of the <!--k:m2.checked-->600<!--/k--> checked payments was exact (M2). In an earlier 30-minute soak, 35 of 36 checked payments were exact; that run did not record per-hop balances, so the cause of the one mismatch is not known, and I count it as an open question rather than explain it away. An exhaustive test over every whole-percent split and every tariff from Rp1,000 to Rp10,000 finds that a split is only inexact when the shares are not whole rupiah. Tables for every split Surabaya has used are in [docs/fee-math.md](docs/fee-math.md).
 
 KARCIS never pays with `send_payment_with_router`. It has no fee parameters, so it uses the default 0.5% budget, and on this route it fails with "max_fee_amount is too low for selected route". `scripts/phase2.ts` keeps that failure as a test. More in [docs/architecture.md](docs/architecture.md).
 
@@ -166,6 +184,7 @@ The same planner is a public endpoint, open to any origin: [`/api/v1/split?price
 | Split changes by `update_channel`, spread by gossip | The bank transfer after an attendant's cash-out |
 | Quota mode switches the city's fee to 0 by `update_channel` | Judge wallets are motorist nodes hosted by KARCIS |
 | Cash-out and redemption legs are real Fiber payments | Attendant, supervisor and city nodes have separate keys but run on one server |
+| A refund sends each share back to the hub as real Fiber payments at fee 0 | The bank's transfer of the refund to the motorist |
 
 ## Measured results
 
@@ -233,4 +252,4 @@ Step-by-step, including measurements and recovery, in [docs/runbook.md](docs/run
 
 ## Repository
 
-`packages/fee-math` (rates and rounding, tested exhaustively), `packages/fiber-rpc` (typed fnn client), `scripts/` (keys, node configs, funding, token, channels, payment flow), `apps/api` (Fastify + SQLite, agents), `apps/web` (React), `measure/` (harness and report), `e2e/` (browser tests), `docs/`. Release notes are in [CHANGELOG.md](CHANGELOG.md).
+`packages/fee-math` (rates and rounding, tested exhaustively), `packages/fiber-rpc` (typed fnn client), `scripts/` (keys, node configs, funding, token, channels, payment flow), `apps/api` (Fastify + SQLite, agents), `apps/web` (React), `measure/` (harness and report), `e2e/` (browser tests), `docs/`. Release notes are in [CHANGELOG.md](CHANGELOG.md). `PLAN.md` is the build plan written before the code, kept as it was; `submission/` holds the quest answers and the interview script for user research; `.design/` holds the design brief and system.

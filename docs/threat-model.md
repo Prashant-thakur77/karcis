@@ -27,6 +27,14 @@ The point of the design is that no party holds another party's share: each share
 | RPC exposed | full control of a node | RPC binds to 127.0.0.1; the browser only sees the API's responses; no RPC token or key reaches the front end |
 | Public demo abused (split spam) | gossip budget used up | the city console refuses more than 10 fee updates per channel in 10 minutes; endpoints are rate-limited |
 | Replay of a paid ticket | double charge | the API refuses a second payment for the same payment hash; Fiber will not pay a paid invoice twice |
+| Attendant says a motorist did not pay | dispute at the kerb | both phones show the same 4-character match code, taken from the payment hash, and the public receipt shows the point, time and shares |
+| Attendant asks for cash on top of a digital payment | motorist pays twice | the motorist reports it from the receipt ("the attendant still asked for cash"); the report and its outcome go into the city's audit ledger |
+| Motorist reports a wrong or double payment | money must go back | the city refunds from its console: each party's share goes back to the hub as a real Fiber payment at fee 0 over the reverse direction of the same channels, and the bank returns the fare (simulated in this build). One report per payment; the decision and every refund leg are in the ledger |
+| A refund is abused on the public demo | shares drained | rate-limited; in a deployment only the city role can resolve reports, and the attendant would see a refund on his statement |
+
+## Disputes and refunds
+
+A Fiber payment cannot be reversed by the payer, so KARCIS treats refunds as new payments in the other direction. The motorist's prepaid channel is one-way (motorist to hub), so the refund cannot travel back over it; it stops at the hub, and the hub (the bank) pays the motorist back off-chain. In a pilot the same flow would credit the motorist's prepaid balance by the bank's top-up path. Policy questions for the city remain open: who decides, how fast, and whether the attendant's share is clawed back when the fault is not his.
 
 ## Operator trust
 
