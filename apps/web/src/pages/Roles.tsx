@@ -23,6 +23,58 @@ interface AttendantView {
   split: Split;
 }
 
+interface Statement {
+  name: string;
+  from: string;
+  to: string;
+  days: { day: string; payments: number; earned: number; motorbikes: number; cars: number }[];
+  total: { payments: number; earned: number; activeDays: number };
+  digest: string;
+  digestRule: string;
+}
+
+/** Thirty days of takings, each one a Fiber payment with a public receipt: a record a lender can check. */
+function IncomeStatement({ id }: { id: string }) {
+  const { data } = useLive<Statement>(`/attendant/${id}/statement?days=30`, 15000);
+  if (!data) return null;
+  const max = Math.max(1, ...data.days.map((d) => d.earned));
+  return (
+    <div className="card stack">
+      <div className="row between">
+        <h3 style={{ margin: 0 }}>Income statement</h3>
+        <span className="small muted mono">
+          {data.from} → {data.to}
+        </span>
+      </div>
+      <div className="small muted">
+        Every line is a Fiber payment with a public receipt, so a lender or a cooperative can check the record instead of taking the attendant's word for it. The digest changes if any line is
+        added, removed or edited.
+      </div>
+      <div className="row" style={{ gap: 28, flexWrap: 'wrap' }}>
+        <Kpi label="Earned in 30 days" value={rp(data.total.earned)} color="var(--att)" />
+        <Kpi label="Payments" value={String(data.total.payments)} />
+        <Kpi label="Days worked" value={String(data.total.activeDays)} />
+      </div>
+      {data.days.length > 0 && (
+        <div className="stmt-bars" role="img" aria-label={`Takings per day, highest ${rp(max)}`}>
+          {data.days.map((d) => (
+            <div key={d.day} className="stmt-bar" title={`${d.day}: ${rp(d.earned)} from ${d.payments} payments`}>
+              <span style={{ height: `${Math.max(4, (d.earned / max) * 100)}%` }} />
+              <small>{d.day.slice(5)}</small>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="small mono stmt-digest">
+        digest {data.digest.slice(0, 16)}…{data.digest.slice(-8)}
+      </div>
+      <a className="btn ghost" href={`/api/attendant/${id}/statement.csv`} download>
+        Download the statement (CSV)
+      </a>
+    </div>
+  );
+}
+
 /** The most one cash-out can move: the attendant's balance, capped by what the city and supervisor can still forward. */
 function cashLimit(d: { heldOnNode: number; cashOutRoom: number | null }) {
   return Math.max(0, Math.min(d.heldOnNode, 50_000, d.cashOutRoom ?? Infinity));
@@ -115,6 +167,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
           {cash && <div className="banner info small">{cash}</div>}
         </div>
       )}
+      {!compact && <IncomeStatement id={id} />}
     </div>
   );
 }

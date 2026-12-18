@@ -113,6 +113,17 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     const b = z.object({ amount: z.number().int().positive().max(1_000_000) }).parse(req.body);
     return k.sendToHub(id, b.amount, 'cashout');
   });
+  app.get('/api/attendant/:id/statement', async (req) => {
+    const { id } = z.object({ id: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]) }).parse(req.params);
+    const { days } = z.object({ days: z.coerce.number().int().min(1).max(366).default(30) }).parse(req.query);
+    return k.statement(id, days);
+  });
+  app.get('/api/attendant/:id/statement.csv', async (req, reply) => {
+    const { id } = z.object({ id: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]) }).parse(req.params);
+    const { days } = z.object({ days: z.coerce.number().int().min(1).max(366).default(30) }).parse(req.query);
+    reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', `attachment; filename="karcis-statement-${id}.csv"`);
+    return k.statementCsv(id, days);
+  });
   app.get('/api/motorist/:id', async (req) => {
     const { id } = z.object({ id: z.enum(['motorist-1', 'motorist-2']) }).parse(req.params);
     return k.motoristView(id);

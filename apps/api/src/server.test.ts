@@ -123,3 +123,24 @@ describe('limits', () => {
     expect(r.json().error).toBe('rate_limited');
   });
 });
+
+describe('income statement', () => {
+  it('an attendant with no payments gets an empty statement with the digest of nothing', async () => {
+    const r = await app.inject('/api/attendant/attendant-a/statement?days=7');
+    expect(r.statusCode).toBe(200);
+    const b = r.json();
+    expect(b.name).toBe('Pak Darto');
+    expect(b.total).toEqual({ payments: 0, earned: 0, activeDays: 0 });
+    expect(b.digest).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+  });
+  it('the CSV downloads with its header lines', async () => {
+    const r = await app.inject('/api/attendant/attendant-b/statement.csv');
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['content-disposition']).toContain('karcis-statement-attendant-b.csv');
+    expect(r.body.split('\n')[2]).toBe('time_utc,payment_hash,vehicle,attendant_share');
+  });
+  it('the window is 1 to 366 days', async () => {
+    expect((await app.inject('/api/attendant/attendant-a/statement?days=0')).statusCode).toBe(400);
+    expect((await app.inject('/api/attendant/attendant-a/statement?days=367')).statusCode).toBe(400);
+  });
+});

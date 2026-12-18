@@ -4,6 +4,7 @@
  * the database keeps only what happened and when.
  */
 import { EventEmitter } from 'node:events';
+import { createHash } from 'node:crypto';
 import { computeSplit, cityRate, supervisorRate, type Split, type VehicleClass } from '@karcis/fee-math';
 import type { DB } from './db.js';
 import { POINTS, pointById, tariffOf } from './catalog.js';
@@ -347,6 +348,52 @@ export class Karcis extends EventEmitter {
       ...rows.map((r) =>
         [new Date(r.startedAt ?? 0).toISOString(), r.paymentHash, r.pointId, r.attendant, r.vehicleClass, r.tariff, r.shares.attendant, r.shares.city, r.shares.supervisor, r.splitVersion, r.quotaMet ? 1 : 0, r.scanToPaidMs ?? '', r.exact ? 1 : 0].join(','),
       ),
+    ].join('\n');
+  }
+
+  /**
+   * Income statement for one attendant: paid takings per Jakarta day, with a digest over the payment hashes so a
+   * lender can check the list has not been edited (sha256 of the hashes, oldest first, one per line).
+   */
+  statement(att: Attendant, days = 30) {
+    const since = this.todayStart() - (days - 1) * 86_400_000;
+    const rows = this.receipts(100_000, { attendant: att, since })
+      .filter((r) => r.status === 'Success')
+      .sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0));
+    const dayOf = (t: number) => new Date(t + 7 * 3_600_000).toISOString().slice(0, 10);
+    const byDay = new Map<string, { day: string; payments: number; earned: number; motorbikes: number; cars: number }>();
+    for (const r of rows) {
+      const d = dayOf(r.startedAt ?? 0);
+      const e = byDay.get(d) ?? { day: d, payments: 0, earned: 0, motorbikes: 0, cars: 0 };
+      e.payments++;
+      e.earned += Number(r.shares.attendant);
+      if (r.vehicleClass === 'car') e.cars++;
+      else e.motorbikes++;
+      byDay.set(d, e);
+    }
+    const hashes = rows.map((r) => r.paymentHash);
+    const point = POINTS.find((p) => p.attendant === att);
+    return {
+      attendant: att,
+      name: point?.attendantName ?? att,
+      point: point ? `${point.id} ${point.street}` : null,
+      from: dayOf(since),
+      to: dayOf(Date.now()),
+      days: [...byDay.values()],
+      total: { payments: rows.length, earned: rows.reduce((a, r) => a + Number(r.shares.attendant), 0), activeDays: byDay.size },
+      payments: rows.map((r) => ({ at: new Date(r.startedAt ?? 0).toISOString(), paymentHash: r.paymentHash, vehicle: r.vehicleClass, share: Number(r.shares.attendant) })),
+      digest: createHash('sha256').update(hashes.join('\n')).digest('hex'),
+      digestRule: 'sha256 of the payment hashes, oldest first, joined with a newline',
+    };
+  }
+
+  statementCsv(att: Attendant, days = 30): string {
+    const st = this.statement(att, days);
+    return [
+      `# KARCIS income statement, ${st.name} (${st.attendant}), ${st.point ?? ''}, ${st.from} to ${st.to}, tIDR test token`,
+      `# ${st.total.payments} payments, ${st.total.earned} earned, digest ${st.digest} (${st.digestRule})`,
+      'time_utc,payment_hash,vehicle,attendant_share',
+      ...st.payments.map((p) => [p.at, p.paymentHash, p.vehicle, p.share].join(',')),
     ].join('\n');
   }
 
