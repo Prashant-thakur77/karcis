@@ -2,6 +2,20 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.10.0 · ready for the kerb
+
+- Match codes: the motorist's paid screen, the attendant's screen, the receipt and every list show the same 4-character code for a payment, so both sides can agree at the kerb that it went through.
+- Attendant: a full-screen "Show my QR" for the motorist to scan, a large PAID flash with vibration (and an optional sound) the moment a payment lands, and a "Your money" card that says what was earned today, what can be cashed out now and why the rest waits.
+- Motorist: in-app QR scanning on every phone browser (a JavaScript decoder where the browser has no barcode reader, as on iPhone), a ticket countdown, plain messages for a low balance, an expired ticket or no signal, and a receipt that can be shared to WhatsApp or copied.
+- Disputes: a motorist can report a problem from the receipt; the city refunds from its console, sending each party's share back to the hub as real Fiber payments at fee 0 (the bank's transfer to the motorist is simulated), or rejects it. Every report and decision is in the audit ledger.
+- City: the split editor starts from the split in force and asks for confirmation with before and after amounts; the audit ledger now covers paid and failed payments, cash-outs, redemptions, refunds, regulation changes and disputes with WIB and UTC times for any date range, plus daily totals per point.
+- Supervisor: motorbikes and cars per point, whether each attendant's node is up, the last payment time, and points quiet for two hours.
+- The site installs as a phone app with shortcuts per role, opens offline, and keeps each screen's last figures with the time they were read; pages that can't load say so and offer a retry.
+- Indonesian: the motorist and attendant screens and the server's messages are translated, a phone set to Indonesian opens in Indonesian, and the page language follows the switch.
+- Fixed: the vest page for an attendant ID showed the first attendant's QR; it now finds the right one or says it doesn't exist.
+- Docs: a role-by-role guide and an Indonesian summary in the README, the dispute policy in the threat model, and the home page now says that all nodes run on one server.
+- Tests: 71 unit and contract tests; every route at phone and desktop size (40 of 40); a new role-by-role check against the live testnet (9 of 9).
+
 ## v0.9.0 · see the network, size the change
 
 - New page `/network`: a live map of the 8 nodes and their channels. Each link shows its fee rate and how its balance sits, read from the nodes; each payment is drawn hop by hop across the route with what every node gained. Select a node to see its public key and channels with their funding transactions. On phones the route runs top to bottom.
