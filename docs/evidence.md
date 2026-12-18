@@ -33,8 +33,8 @@ Every claim KARCIS makes about the real world comes from this table. Each row wa
 
 | # | Fact | Source |
 | --- | --- | --- |
-| E18 | Xendit split payments apply rules once funds settle. | [Xendit docs](https://docs.xendit.co/docs/split-payments.md) |
-| E19 | DOKU “collect and route” splits at settlement, after its fee; unrouted funds settle H+1. | [DOKU docs](https://docs.doku.com/wallet-as-a-service/sub-account/collect-and-route) |
+| E18 | A payment gateway's split payments apply the split rules once funds settle. | [gateway docs](https://docs.xendit.co/docs/split-payments.md) |
+| E19 | A second gateway's collect-and-route product splits at settlement, after its fee; unrouted funds settle H+1. | [gateway docs](https://docs.doku.com/wallet-as-a-service/sub-account/collect-and-route) |
 | E20 | A split of one QRIS payment between payees at the moment of payment: not found. | Red-team search, 18 Dec 2026 |
 
 

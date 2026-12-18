@@ -44,7 +44,7 @@ SOM: one pilot city within two years at full digital adoption. For Surabaya that
 
 ## 8. Competition and why now
 
-Today the attendant's share arrives by bank transfer after the city has collected it. Payment gateways do offer split payments, but they split after settlement: Xendit applies its split rules once funds settle, and DOKU splits at settlement after taking its fee, with unrouted funds settling H+1. I could not find a product that splits a single QRIS payment between payees at the moment of payment.
+Today the attendant's share arrives by bank transfer after the city has collected it. Payment gateways do offer split payments, but their own documentation says the split happens after settlement, and one of them settles funds that are not routed the next day. I could not find a product that splits a single QRIS payment between payees at the moment of payment.
 
 The timing is good because the city has just announced the end of vouchers and a move to QRIS or subscriptions. The part that is hard to copy is that the split is enforced by the payment route itself, and the regulation changes it directly through the channel fees. That needs a payment-channel network; a gateway would have to be trusted to do the split.
 
