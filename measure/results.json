@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:46:46.119Z",
+  "generatedAt": "2026-12-18T11:48:19.168Z",
   "generator": "measure/report.ts",
   "conditions": {
     "at": "2026-12-18T09:30:47.626Z",
@@ -437,6 +437,21 @@
       "room": 6002,
       "cashouts": 0,
       "moved": 0
+    },
+    "keeper_moving_run": {
+      "room": 43000,
+      "held": {
+        "attendant-a": 166900,
+        "attendant-b": 381800,
+        "attendant-c": 616200
+      },
+      "cashouts": 3,
+      "moved": 42998,
+      "shares": {
+        "attendant-c": 22745,
+        "attendant-b": 14093,
+        "attendant-a": 6160
+      }
     },
     "at": "2026-12-18T11:25:44.534Z"
   },

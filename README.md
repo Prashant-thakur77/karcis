@@ -95,7 +95,7 @@ The same route works for software that pays by itself. Both agents are plain rul
 
 The fleet bike pays every stop of a delivery shift from its own wallet. It pays at most Rp2.000 a stop, stops when the shift budget is spent, never lets the wallet fall under a floor, and checks every ticket before paying: the three shares must add up to the tariff and match the published split, and the fee cap must be the tariff minus the attendant's share. In the measured run it rode <!--k:m11.fleet.stops-->4<!--/k--> stops on a Rp6.000 budget: <!--k:m11.fleet.paid-->3<!--/k--> paid on testnet, <!--k:m11.fleet.refused_by_policy-->1<!--/k--> refused by its own budget rule before anything was sent.
 
-The liquidity keeper reads what each attendant holds and how much the city and supervisor can pass back, splits that room in proportion to holdings, skips cash-outs under Rp5.000, and warns when a channel has fewer than 25 motorbike payments left. It can run every 10 minutes.
+The liquidity keeper reads what each attendant holds and how much the city and supervisor can pass back, splits that room in proportion to holdings, skips cash-outs under Rp5.000, and warns when a channel has fewer than 25 motorbike payments left. It can run every 10 minutes. On testnet, with Rp<!--k:m11.keeper_moving_run.room-->43,000<!--/k--> of room, it cashed out <!--k:m11.keeper_moving_run.cashouts-->3<!--/k--> attendants for Rp<!--k:m11.keeper_moving_run.moved-->42,998<!--/k--> in total, in proportion to what each held.
 
 ![The agents page](docs/screens/agents.png)
 

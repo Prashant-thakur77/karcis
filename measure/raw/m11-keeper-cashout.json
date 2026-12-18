@@ -1,0 +1,36 @@
+{
+  "conditions": {
+    "at": "2026-12-18T11:48:05.699Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000,
+    "payers": [
+      "motorist-1",
+      "motorist-2"
+    ]
+  },
+  "runId": "keep-mxswj9u6",
+  "plan": "Attendants hold attendant-a Rp166.900, attendant-b Rp381.800, attendant-c Rp616.200. The city and supervisor can pass back Rp43.000 now; split in proportion to holdings.",
+  "cashouts": [
+    {
+      "attendant": "attendant-c",
+      "amount": 22745,
+      "paymentHash": "0x202301668c23915c2d44f3579dfd85cefff2d1fefe9a46eb978e4f96166a3501",
+      "at": 1797593128044
+    },
+    {
+      "attendant": "attendant-b",
+      "amount": 14093,
+      "paymentHash": "0x910d9c4f8e44ff287337b5a39efb783c147f52272438e1ac5275457af1bef876",
+      "at": 1797593127715
+    },
+    {
+      "attendant": "attendant-a",
+      "amount": 6160,
+      "paymentHash": "0xf4d8a2ad59aca87600777574b70201920fb42f18ed5d69f9eaca89620474044d",
+      "at": 1797593127390
+    }
+  ]
+}

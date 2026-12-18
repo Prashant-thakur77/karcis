@@ -86,7 +86,7 @@ if (r.m12) {
   );
 }
 if (r.m11) {
-  const a = r.m11 as { fleet: { stops: number; paid: number; refused_by_policy: number; failed: number; spent: number; shift_budget: number }; keeper: { room: number; cashouts: number; moved: number } };
+  const a = r.m11 as { fleet: { stops: number; paid: number; refused_by_policy: number; failed: number; spent: number; shift_budget: number }; keeper: { room: number; cashouts: number; moved: number }; keeper_moving_run: { room: number; held: Record<string, number>; cashouts: number; moved: number; shares: Record<string, number> } | null };
   p(
     '## M11: agents',
     '',
@@ -95,6 +95,14 @@ if (r.m11) {
     `The liquidity keeper then found Rp${a.keeper.room.toLocaleString('id-ID')} of reverse room and made ${a.keeper.cashouts} cash-out${a.keeper.cashouts === 1 ? '' : 's'} (Rp${a.keeper.moved.toLocaleString('id-ID')} moved). It splits the room between attendants in proportion to what each holds and skips shares under Rp5.000, so a run straight after another one moves nothing. Both agents are rule-based; no language model is involved.`,
     '',
   );
+  const km = a.keeper_moving_run;
+  if (km) {
+    const fmt = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
+    p(
+      `An earlier keeper run on testnet, after a day of fares, did move money. Attendants held ${Object.entries(km.held).map(([k, v]) => `${k} ${fmt(v)}`).join(', ')}, and the room was ${fmt(km.room)}. The keeper made ${km.cashouts} cash-outs, ${Object.entries(km.shares).map(([k, v]) => `${k} ${fmt(v)}`).join(', ')}: ${fmt(km.moved)} in total, each share in proportion to holdings and rounded down. Each one is a real Fiber payment back up the route at fee 0; the bank transfer after it is mocked. Read back from the agent log by measure/m11-keeper.ts.`,
+      '',
+    );
+  }
 }
 if (r.m10)
   p(

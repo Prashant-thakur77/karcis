@@ -243,6 +243,13 @@ function main() {
         shift_budget: 6000,
       },
       keeper: { room: m11.keeper.room, cashouts: Object.keys(m11.keeper.shares).length, moved: Object.values(m11.keeper.shares).reduce((a, b) => a + b, 0) },
+      keeper_moving_run: (() => {
+        const k = loadRaw<{ plan: string | null; cashouts: { attendant: string; amount: number; paymentHash: string }[] }>('m11-keeper-cashout');
+        if (!k) return null;
+        const held = Object.fromEntries([...(k.plan ?? '').matchAll(/(attendant-[a-z]) Rp([0-9.]+)/g)].map((m) => [m[1], Number(m[2]!.replace(/[.]/g, ''))]));
+        const room = Number(((k.plan ?? '').match(/pass back Rp([0-9.]+)/)?.[1] ?? '0').replace(/[.]/g, ''));
+        return { room, held, cashouts: k.cashouts.length, moved: k.cashouts.reduce((a, c) => a + c.amount, 0), shares: Object.fromEntries(k.cashouts.map((c) => [c.attendant, c.amount])) };
+      })(),
       at: m11.conditions.at,
     };
   }
