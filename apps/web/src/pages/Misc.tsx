@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { StoryHead } from './Story';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -10,42 +11,49 @@ import { AttendantPage, CityPage, SupervisorPage } from './Roles';
 
 export function ReceiptsPage() {
   const { data } = useLive<{ receipts: Receipt[] }>('/receipts?limit=200', 5000);
+  const { lang } = useT();
+  const L = (id: string, en: string) => (lang === 'id' ? id : en);
   return (
     <div className="stack">
       <div>
-        <div className="kicker">Public evidence trail</div>
-        <h1 className="page-title">Receipts</h1>
-        <p className="lede">Every payment KARCIS has made on CKB testnet, with what each hop carried and kept, read back from each node with list_channels.</p>
+        <div className="kicker">{L('Jejak bukti publik', 'Public evidence trail')}</div>
+        <h1 className="page-title">{L('Struk', 'Receipts')}</h1>
+        <p className="lede">
+          {L(
+            'Setiap pembayaran KARCIS di CKB testnet, dengan apa yang dibawa dan disimpan setiap langkah, dibaca ulang dari setiap node dengan list_channels.',
+            'Every payment KARCIS has made on CKB testnet, with what each hop carried and kept, read back from each node with list_channels.',
+          )}
+        </p>
       </div>
       <div className="card scroll-x">
         <table tabIndex={0} className="cards-sm">
           <thead>
             <tr>
-              <th>Time (WIB)</th>
-              <th>Point</th>
-              <th className="num">Tariff</th>
-              <th className="num">Attendant</th>
-              <th className="num">City</th>
-              <th className="num">Supervisor</th>
-              <th className="num">To Paid</th>
-              <th>Status</th>
-              <th>Hash</th>
+              <th>{L('Waktu (WIB)', 'Time (WIB)')}</th>
+              <th>{L('Titik', 'Point')}</th>
+              <th className="num">{L('Tarif', 'Tariff')}</th>
+              <th className="num">{L('Jukir', 'Attendant')}</th>
+              <th className="num">{L('Pemkot', 'City')}</th>
+              <th className="num">{L('Korlap', 'Supervisor')}</th>
+              <th className="num">{L('Sampai lunas', 'To Paid')}</th>
+              <th>{L('Status', 'Status')}</th>
+              <th>{L('Hash', 'Hash')}</th>
             </tr>
           </thead>
           <tbody>
             {data?.receipts.map((r) => (
               <tr key={r.paymentHash}>
-                <td className="small" data-label="Time (WIB)">{r.startedAt ? new Date(r.startedAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''}</td>
-                <td data-label="Point">{r.pointId}</td>
-                <td className="num" data-label="Tariff">{rp(r.tariff)}</td>
-                <td className="num" data-label="Attendant">{rp(r.shares.attendant)}</td>
-                <td className="num" data-label="City">{rp(r.shares.city)}</td>
-                <td className="num" data-label="Supervisor">{rp(r.shares.supervisor)}</td>
-                <td className="num" data-label="To Paid">{r.scanToPaidMs !== null ? `${(r.scanToPaidMs / 1000).toFixed(2)} s` : '–'}</td>
-                <td data-label="Status">
+                <td className="small" data-label={L('Waktu (WIB)', 'Time (WIB)')}>{r.startedAt ? new Date(r.startedAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) : ''}</td>
+                <td data-label={L('Titik', 'Point')}>{r.pointId}</td>
+                <td className="num" data-label={L('Tarif', 'Tariff')}>{rp(r.tariff)}</td>
+                <td className="num" data-label={L('Jukir', 'Attendant')}>{rp(r.shares.attendant)}</td>
+                <td className="num" data-label={L('Pemkot', 'City')}>{rp(r.shares.city)}</td>
+                <td className="num" data-label={L('Korlap', 'Supervisor')}>{rp(r.shares.supervisor)}</td>
+                <td className="num" data-label={L('Sampai lunas', 'To Paid')}>{r.scanToPaidMs !== null ? `${(r.scanToPaidMs / 1000).toFixed(2)} s` : '–'}</td>
+                <td data-label={L('Status', 'Status')}>
                   <StatusBadge status={r.refunded ? 'Refunded' : r.status} exact={r.exact} />
                 </td>
-                <td className="mono tiny" data-label="Hash">
+                <td className="mono tiny" data-label={L('Hash', 'Hash')}>
                   <Link to={`/receipts/${r.paymentHash}`}>{short(r.paymentHash)}</Link>
                 </td>
               </tr>
