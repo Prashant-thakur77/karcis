@@ -2,6 +2,15 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.5.1 · review fixes
+
+- A changed split on the shared public demo goes back to 50/40/10 after 15 minutes; the city console says when.
+- The README states plainly that every node runs on one server and that the headline compares a test token in a channel with rupiah in a bank.
+- The latency is labelled as timed from the wallet's `send_payment` call; the browser click-to-paid time is given beside it.
+- The quota table in the results is labelled simulated, with the live testnet check after it.
+- The keeper run that cashed out three attendants on testnet is now part of the measurements.
+- The API contract tests get more time to start the app on a cold run.
+
 ## v0.5.0 · income you can prove
 
 - Each attendant page has a 30-day income statement: takings per day, payments, days worked, and a CSV download with a SHA-256 digest of the payment hashes.
