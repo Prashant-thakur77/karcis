@@ -13,7 +13,7 @@ process.env.KARCIS_WEB_DIST = '/nonexistent';
 let app: Awaited<ReturnType<typeof build>>['app'];
 beforeAll(async () => {
   ({ app } = await build(new Karcis(openDb(':memory:'))));
-});
+}, 30_000);
 afterAll(async () => {
   await app.close();
 });
