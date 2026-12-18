@@ -4,11 +4,11 @@ Numbers in `<!--k:...-->` markers are checked against `measure/results.json` by 
 
 ## 1. Team update
 
-Solo entry. I did the research, the Fiber node setup, the API and web app, the measurements and the docs myself.
+N/A. Solo entry. I did the research, the Fiber node setup, the API and web app, the measurements and the docs myself.
 
 ## 2. Team name
 
-_Your choice._
+KARCIS
 
 ## 3. Project overview
 
@@ -34,7 +34,9 @@ It is not meant for malls or private car parks with salaried staff, or for citie
 
 ## 7. Market size
 
-These are estimates, with the working shown so they can be checked.
+Research so far is desk research: Surabaya's own statements, news reports on the attendants' 31 August protest, and other cities' parking revenue targets. Every source is linked in https://github.com/Prashant-thakur77/karcis/blob/main/docs/evidence.md and the market section of the README (https://github.com/Prashant-thakur77/karcis#how-big-it-is).
+
+The figures below are estimates, with the working shown so they can be checked.
 
 TAM: on-street parking revenue in Indonesian cities that use revenue-share attendants. Surabaya put its 2025 figure at about Rp25 billion (in an advertorial). Semarang's target is Rp25 billion and Batu's Rp7 billion. If 30 comparable cities average Rp10 billion, about Rp300 billion a year passes through attendants.
 
@@ -74,7 +76,9 @@ The route is motorist (one-way prepaid channel) → hub (operator or bank, fee 0
 
 Fiber puts no cap on a fee rate and rounds each fee up, so I round the rates down, and every share comes out exact. An exhaustive test over every whole-percent split confirms it (docs/fee-math.md). Payments go through `send_payment` with `max_fee_amount` set to the tariff minus the attendant's share, so a stale fee makes the payment fail instead of overcharging. `send_payment_with_router` fails on this route because it has no fee budget.
 
-The city changes the regulation with `update_channel`. My nodes gossip every second instead of every 20, wallets wait until their graph shows the new fee, and the city console refuses more than 10 fee updates per channel in 10 minutes. Each attendant accepts exactly one inbound channel, from the city. Cash-out and redemption run back to the hub at fee 0, so the same channels carry the next day's payments. Repo: https://github.com/Prashant-thakur77/karcis
+The city changes the regulation with `update_channel`. My nodes gossip every second instead of every 20, wallets wait until their graph shows the new fee, and the city console refuses more than 10 fee updates per channel in 10 minutes. Each attendant accepts exactly one inbound channel, from the city. Cash-out and redemption run back to the hub at fee 0, so the same channels carry the next day's payments.
+
+Proof: route and sequence diagrams in the README (https://github.com/Prashant-thakur77/karcis#how-it-uses-fiber), the fee maths and its exhaustive test (https://github.com/Prashant-thakur77/karcis/blob/main/docs/fee-math.md), measured results (https://github.com/Prashant-thakur77/karcis/blob/main/docs/results.md), and the live demo (https://karcis.prashantthakur.dev).
 
 ## 14. Technical implementation and roadmap
 
