@@ -986,6 +986,8 @@ interface OperatorView {
 
 export function OperatorPage() {
   const { data, error, reload } = useLive<OperatorView>('/operator', 5000);
+  const { lang } = useT();
+  const L = (id: string, en: string) => (lang === 'id' ? id : en);
   const [run, setRun] = useState<{ busy: boolean; entries: { verdict: string; reason: string; subject: string | null }[] | null; err: string | null }>({ busy: false, entries: null, err: null });
   async function keeper() {
     setRun({ busy: true, entries: null, err: null });
@@ -1025,15 +1027,15 @@ export function OperatorPage() {
     <div className="stack">
       <div>
         <div className="kicker">Operator · city&apos;s bank · hub</div>
-        <h1 className="page-title">Nodes, liquidity and redemptions</h1>
+        <h1 className="page-title">{L('Node, likuiditas dan penarikan', 'Nodes, liquidity and redemptions')}</h1>
       </div>
       <div className="card stack">
         <h3 style={{ margin: 0 }}>
-          Needs attention{' '}
+          {L('Perlu perhatian', 'Needs attention')}{' '}
           {attention.length + offline.length + (roomLow ? 1 : 0) > 0 ? (
             <span className="badge warn">{attention.length + offline.length + (roomLow ? 1 : 0)}</span>
           ) : (
-            <span className="badge ok">nothing</span>
+            <span className="badge ok">{L('tidak ada', 'nothing')}</span>
           )}
         </h3>
         {roomLow && (
@@ -1072,7 +1074,7 @@ export function OperatorPage() {
             aria-label="Float to advance"
           />
           <button className="btn" disabled={advBusy || adv <= 0} onClick={advance}>
-            {advBusy ? <span className="spinner" /> : null} Advance float to the return route
+            {advBusy ? <span className="spinner" /> : null} {L('Talangi rute balik', 'Advance float to the return route')}
           </button>
           <span className="small muted">
             The hub pays the supervisor directly over their channel (fee 0), so cash-outs and refunds can travel back now. It is the bank&apos;s money, recorded as an advance in the
@@ -1082,7 +1084,7 @@ export function OperatorPage() {
         {advMsg && <div className={`banner ${advMsg.ok ? 'ok' : 'bad'} small`}>{advMsg.text}</div>}
         <div className="row wrap">
           <button className="btn primary" disabled={run.busy} onClick={keeper}>
-            {run.busy ? <span className="spinner" /> : null} Run the liquidity keeper now
+            {run.busy ? <span className="spinner" /> : null} {L('Jalankan penjaga likuiditas', 'Run the liquidity keeper now')}
           </button>
           <span className="small muted">Cashes attendants out in proportion to what they hold, as far as the return route allows, and lists what still needs a top-up. Real Fiber payments; the bank leg is mocked.</span>
         </div>
@@ -1099,7 +1101,7 @@ export function OperatorPage() {
         {run.err && <div className="banner bad small">{run.err}</div>}
       </div>
       <div className="card">
-        <h3>Nodes (each party has its own key)</h3>
+        <h3>{L('Node (setiap pihak punya kuncinya sendiri)', 'Nodes (each party has its own key)')}</h3>
         <table tabIndex={0}>
           <thead>
             <tr>
@@ -1125,7 +1127,7 @@ export function OperatorPage() {
       </div>
       <LiquidityCard rows={data.liquidity} />
       <div className="card">
-        <h3>Cash-outs and redemptions</h3>
+        <h3>{L('Penarikan, pengembalian dan talangan', 'Cash-outs, redemptions, refunds and advances')}</h3>
         {data.transfers.length === 0 && <div className="muted small">None yet.</div>}
         <div className="scroll-x">
         <table tabIndex={0}>

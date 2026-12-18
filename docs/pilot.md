@@ -32,6 +32,21 @@ This is the hardest part to sell. Fiber needs money already sitting in the chann
 
 When parking payments have not yet flowed forward enough to carry the day's cash-outs back, the bank can advance float to the supervisor over their channel. The operator page does this as a real Fiber payment at fee 0, recorded as an advance in the ledger, and the next cash-outs carry it back to the hub. The city or the bank provides this float. It is a working-capital cost, and `/impact` estimates its size for Surabaya. In the demo a keeper agent tops up the route when it runs low (`/agents`). In a pilot that job belongs to the bank.
 
+### What one attendant costs to connect
+
+These are estimates from the sourced figures in [evidence.md](evidence.md) and one measured number; `/impact` shows the same working for any city.
+
+| Item | Estimate | Working |
+| --- | --- | --- |
+| An average attendant's share per day | about Rp15.700 | Rp25 billion a year (E7) × 40% (E2) ÷ 1,749 attendants (E2) ÷ 365 |
+| A busy point's share per day | about Rp77.000 | Tanjung Anom: about Rp2.3 million a month per attendant (E11) ÷ 30 |
+| Float in the city's channel to him | one busy day, so Rp16.000 to Rp77.000 | his channel must hold a day of takings before it is refilled |
+| Float on the return route | the same again, shared by all attendants on the corridor | cash-outs travel back through the city and the supervisor |
+| CKB locked in his channel | 362 CKB | measured median per channel on testnet (`measure/results.json`) |
+| Fiber routing fees | 0 beyond the shares | the hub charges fee 0; the city's and supervisor's fees are their shares |
+
+For all of Surabaya that is about Rp27 million of forward float for one average day and about 633,000 CKB locked in attendant channels, before the return route. The float is not spent: it moves back and forth every day. Its cost is what the money would earn elsewhere, which the city and the bank have to agree on.
+
 ## Getting money in
 
 Motorists pay by QRIS or e-wallet today, and Surabaya is moving parking to QRIS or a subscription tied to vehicle-registration renewal (E9). KARCIS does not replace that. The bank takes the QRIS or subscription money and credits the motorist's prepaid channel. Each parking payment then splits on the way to the attendant. In the demo the prepaid channels are funded with test tokens, and the top-up button says so.
