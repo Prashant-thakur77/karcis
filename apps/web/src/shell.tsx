@@ -105,7 +105,10 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
       }
       (el.querySelector('a') as HTMLElement | null)?.focus();
       const key = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose();
+        if (e.key === 'Escape') {
+          onClose();
+          (document.querySelector('.menu-btn') as HTMLElement | null)?.focus();
+        }
         if (e.key === 'Tab') {
           const f = [...el.querySelectorAll<HTMLElement>('a,button')];
           const i = f.indexOf(document.activeElement as HTMLElement);
@@ -148,9 +151,6 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
               {a.label}
             </Link>
           ))}
-          <button className="menu-close" onClick={onClose}>
-            Close · Esc
-          </button>
         </div>
       </div>
     </div>
@@ -295,7 +295,7 @@ function Footer() {
           </div>
         </div>
       </div>
-      <div className="foot-word" aria-label="KARCIS">
+      <div className="foot-word" role="img" aria-label="KARCIS">
         {'KARCIS'.split('').map((c, i) => (
           <span key={i} aria-hidden="true">
             {c}

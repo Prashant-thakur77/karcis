@@ -115,6 +115,11 @@ export function ProofPage() {
           </>
         }
       />
+      {!r ? (
+        <div className="proof proof-wait">
+          <p className="muted">Loading results.json…</p>
+        </div>
+      ) : (
       <div className="proof">
         {r?.conditions && (
           <p className="proof-cond">
@@ -140,8 +145,18 @@ export function ProofPage() {
               splits matched the regulation on every node · <b>{r.m2.overcharges}</b> overcharges
             </p>
           )}
-          {r?.m3 && <p className="small">{r.m3.definition}: {Math.round(r.m3.rate * 100)}% of {r.m3.n}.</p>}
         </Block>
+        {r?.m3 && (
+          <Block id="m3" no="M3" title="Nobody holds the attendant's money">
+            <p className="proof-big">
+              <b>{Math.round(r.m3.rate * 100)}%</b> of {r.m3.n} payments
+            </p>
+            <p className="small">
+              {r.m3.definition}. Baseline: {r.m3.baseline}
+            </p>
+          </Block>
+        )}
+        {g1 && (
         <Block id="m4" no="M4" title="A regulation change reaches the next payment">
           <Bars
             rows={[
@@ -156,6 +171,8 @@ export function ProofPage() {
             the new fee.
           </p>
         </Block>
+        )}
+        {s1 && (
         <Block id="m5" no="M5" title="A stale fee is refused, not overcharged">
           {s1 && (
             <p className="proof-big">
@@ -167,6 +184,7 @@ export function ProofPage() {
             by the negative result below.
           </p>
         </Block>
+        )}
         {r?.m6 && (
           <Block id="m6" no="M6" title="Quota mode: the city's deposit first">
             <Bars
@@ -197,7 +215,7 @@ export function ProofPage() {
               capacity (returned on close)
             </p>
             <p className="small muted">
-              At {r.m10.ckb_usd} USD per CKB ({r.m10.ckb_usd_source}), the funding fees came to about ${r.m10.funding_fees_usd_total}. Payments themselves cost nothing on chain.
+              At {r.m10.ckb_usd} USD per CKB ({r.m10.ckb_usd_source}), the funding fees came to {r.m10.funding_fees_usd_total > 0 ? `about $${r.m10.funding_fees_usd_total}` : 'less than a millionth of a US dollar'}. Payments themselves cost nothing on chain.
             </p>
           </Block>
         )}
@@ -217,9 +235,10 @@ export function ProofPage() {
               </p>
             </div>
           ))}
-          {!negs.length && <p className="muted">Loading…</p>}
+          {!negs.length && <p className="muted">{r ? 'Not in results.json yet.' : 'Loading…'}</p>}
         </section>
       </div>
+      )}
     </div>
   );
 }

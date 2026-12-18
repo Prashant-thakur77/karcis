@@ -1,6 +1,15 @@
-@import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource/dm-mono/400.css';
 @import '@fontsource/dm-mono/500.css';
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url(/fonts/archivo-wdth-latin.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   /* Karcis Lunas: ticket stock, asphalt ink, vest orange; see .design/DESIGN.md */
@@ -373,9 +382,22 @@ button {
   font-size: 10.5px;
 }
 .banner {
-  border-radius: 12px;
-  padding: 12px 14px;
+  border-radius: 0;
+  padding: 12px 14px 12px 22px;
   font-weight: 550;
+  border: 1.5px solid currentColor;
+  position: relative;
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  bottom: 4px;
+  width: 6px;
+  background-image: radial-gradient(circle at 3px 4px, currentColor 1.6px, transparent 2px);
+  background-size: 6px 8px;
+  opacity: 0.6;
 }
 .banner.ok {
   background: #d9f2e3;
@@ -390,8 +412,8 @@ button {
   color: #7c3a00;
 }
 .banner.info {
-  background: var(--city-soft);
-  color: #0a4446;
+  background: var(--card);
+  color: var(--ink-2);
 }
 
 /* ---------- tables ---------- */
@@ -782,3 +804,9 @@ label.field {
 .phone .feed-item b {
   white-space: nowrap;
 }
+
+.phone .feed-item { grid-template-columns: 1fr auto; row-gap: 2px; }
+.phone .feed-item .badge { grid-column: 1; justify-self: start; }
+.phone .feed-item .small { grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .feed-item .amount { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.kpi { line-height: 1.05; margin-bottom: 4px; }

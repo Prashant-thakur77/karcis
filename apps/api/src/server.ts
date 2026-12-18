@@ -154,6 +154,7 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
   if (existsSync(WEB_DIST)) {
     await app.register(fastifyStatic, {
       root: WEB_DIST,
+      preCompressed: true,
       setHeaders: (reply, path) => {
         // The wallet page may run a browser Fiber node, which needs cross-origin isolation.
         reply.header('cross-origin-opener-policy', 'same-origin');

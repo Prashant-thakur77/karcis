@@ -40,7 +40,7 @@ function Hero({ results, serial }: { results: Results | null; serial: number }) 
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
       gsap.from('.hero-title .ln > span', { yPercent: 112, duration: 0.9, ease: 'expo.out', stagger: 0.07, delay: 0.1 });
-      gsap.from('.hero-copy > *', { y: 24, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06, delay: 0.45 });
+      gsap.from('.hero-copy > *', { y: 24, duration: 0.7, ease: 'expo.out', stagger: 0.06, delay: 0.2 });
       gsap.from('.pad .kticket.top', { y: -260, rotation: 14, duration: 0.5, ease: 'power4.in', delay: 0.35 });
       gsap.from('.pad .kticket.top', { scaleY: 0.96, duration: 0.4, ease: 'back.out(3)', delay: 0.85, transformOrigin: '50% 100%' });
     }, el);
@@ -95,7 +95,7 @@ function Hero({ results, serial }: { results: Results | null; serial: number }) 
           <div className="hero-copy">
             <p className="hero-lead">
               A motorist taps the code on the attendant&apos;s vest. One Fiber payment splits on its way: Pak Darto holds his share on his own node{' '}
-              {median ? <b>{median.toFixed(2)} s</b> : 'seconds'} later, and the city and his supervisor keep theirs as routing fees. Today he waits up to a day.
+              <b className="lead-num">{median ? `${median.toFixed(2)} s` : '· · ·'}</b> later, and the city and his supervisor keep theirs as routing fees. Today he waits up to a day.
             </p>
             <div className="hero-ctas">
               <Link to="/stage" className="cta-ink" viewTransition>
@@ -243,7 +243,7 @@ function WhoKeeps({ config }: { config: Config | null }) {
           {lines.map((l, k) => (
             <li key={l.who} className={k === i ? 'on' : ''}>
               <button onClick={() => setI(k)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
-                {l.who} <b style={{ color: l.c }}>{l.amt}</b>
+                {l.who} <b style={{ '--role': l.c } as React.CSSProperties}>{l.amt}</b>
               </button>
             </li>
           ))}
@@ -288,15 +288,15 @@ function Measured({ results }: { results: Results | null }) {
         <Lines>{['Measured']}</Lines>
       </h2>
       <div className="stats">
-        <ul className="stat-list" role="tablist" aria-label="Measured results">
+        <div className="stat-list" role="tablist" aria-label="Measured results">
           {items.map((it, k) => (
-            <li key={it.label}>
+            <div key={it.label}>
               <button role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)} onMouseEnter={() => setI(k)}>
                 {it.label}
               </button>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
         <div className="stat-big" role="tabpanel">
           <div ref={big} className="stat-num">
             {cur?.big ?? '…'}

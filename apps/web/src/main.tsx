@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import './styles.css';
@@ -6,10 +6,20 @@ import './story.css';
 import { LangProvider } from './i18n';
 import { Shell } from './shell';
 import Home from './pages/Home';
-import Wallet from './pages/Wallet';
-import { AttendantPage, CityPage, OperatorPage, SupervisorPage } from './pages/Roles';
-import { HowPage, ReceiptPage, ReceiptsPage, StagePage, VestPage } from './pages/Misc';
 import { AboutPage, NotFound, ProofPage } from './pages/Story';
+
+const Wallet = lazy(() => import('./pages/Wallet'));
+const roles = () => import('./pages/Roles');
+const misc = () => import('./pages/Misc');
+const AttendantPage = lazy(() => roles().then((m) => ({ default: m.AttendantPage })));
+const CityPage = lazy(() => roles().then((m) => ({ default: m.CityPage })));
+const OperatorPage = lazy(() => roles().then((m) => ({ default: m.OperatorPage })));
+const SupervisorPage = lazy(() => roles().then((m) => ({ default: m.SupervisorPage })));
+const HowPage = lazy(() => misc().then((m) => ({ default: m.HowPage })));
+const ReceiptPage = lazy(() => misc().then((m) => ({ default: m.ReceiptPage })));
+const ReceiptsPage = lazy(() => misc().then((m) => ({ default: m.ReceiptsPage })));
+const StagePage = lazy(() => misc().then((m) => ({ default: m.StagePage })));
+const VestPage = lazy(() => misc().then((m) => ({ default: m.VestPage })));
 
 const STORY = ['/', '/how', '/proof', '/about'];
 
@@ -18,6 +28,7 @@ function App() {
   const story = STORY.includes(pathname);
   return (
     <Shell app={!story}>
+      <Suspense fallback={<div className="loading-page">Loading…</div>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/how" element={<HowPage />} />
@@ -35,6 +46,7 @@ function App() {
         <Route path="/vest" element={<VestPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </Shell>
   );
 }

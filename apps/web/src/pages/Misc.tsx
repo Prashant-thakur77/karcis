@@ -163,7 +163,7 @@ export function HowPage() {
   return (
     <div className="story">
       <StoryHead
-        ink="ink"
+        ink="kerb"
         eyebrow="How it works"
         title={['Every share', 'is a fee']}
         lead="Each share is a routing fee that its owner's node keeps as it forwards the payment. The rest is arithmetic, and the arithmetic is exact."

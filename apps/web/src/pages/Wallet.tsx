@@ -112,7 +112,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
       )}
 
       <div className="card">
-        <div className="row between">
+        <div className="row between wrap">
           <div>
             <div className="kpi-label">{t('balance')}</div>
             <div className="mono" style={{ fontSize: 30, fontWeight: 700 }}>
@@ -173,10 +173,10 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
           </div>
           <div className="seg" role="tablist">
             <button className={vc === 'motorbike' ? 'on' : ''} onClick={() => setVc('motorbike')}>
-              🛵 {t('motorbike')} · {rp(config?.tariffs.motorbike ?? 2000)}
+              {t('motorbike')} · {rp(config?.tariffs.motorbike ?? 2000)}
             </button>
             <button className={vc === 'car' ? 'on' : ''} onClick={() => setVc('car')}>
-              🚗 {t('car')} · {rp(config?.tariffs.car ?? 5000)}
+              {t('car')} · {rp(config?.tariffs.car ?? 5000)}
             </button>
           </div>
           <button className="btn primary big" disabled={phase.k === 'scanning' || !point} onClick={() => getTicket()}>
