@@ -2,6 +2,12 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.12.0 · the operator can act
+
+- Operator: a "Needs attention" list (offline nodes, low or empty channels with what refills each, and a return route too full for cash-outs) and a button that runs the liquidity keeper and shows what it did. The keeper now counts every prepaid channel of a wallet.
+- City screen in Indonesian: headings, figures, the split editor and the revenue table.
+- Supervisor: redeems their own share to the bank from their own page (the bank leg is mocked).
+
 ## v0.11.0 · refunds count, every role can read it
 
 - Refunds now count everywhere: a refunded payment is left out of the attendant's earnings, the income statement and its digest, the supervisor's and the city's totals and the daily CSV (which gains a `refunded` column). It is struck through in the attendant's feed and marked "paid, then refunded" on the receipt and the receipts list. `/verify` fails a statement line that was refunded.
@@ -12,8 +18,6 @@ All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throu
 - Plainer words on the city screen (no "gossip budget"), dates in the regulation history, WIB times on `/check`, and the city's page redeems only the city's own share.
 - New `docs/pilot.md`: onboarding an attendant, who may press which button, liquidity and who pays for it, QRIS top-up, cash leakage, refunds and data.
 - Softer claims where an outside review found them too strong: the browser time from Pay to Paid is about 1.1 to 1.4 s, not "under a second"; `/verify` says the receipts are KARCIS's record; the README says the city pre-funds the attendant's channel.
-- Operator: a "Needs attention" list (offline nodes, low or empty channels with what refills each, and a return route too full for cash-outs) and a button that runs the liquidity keeper and shows what it did. The keeper now counts every prepaid channel of a wallet.
-- City screen in Indonesian: headings, figures, the split editor and the revenue table.
 - Tests: 74 unit and contract tests (refund netting, the attendant's answer); every route at phone and desktop size (40 of 40); role checks against the live testnet (9 of 9).
 
 ## v0.10.0 · ready for the kerb

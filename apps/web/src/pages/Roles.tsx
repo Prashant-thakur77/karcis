@@ -355,8 +355,24 @@ interface SupervisorView {
 }
 
 export function SupervisorPage({ compact = false }: { compact?: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const st = useServerText();
   const { data, error, reload } = useLive<SupervisorView>('/supervisor', 4000);
+  const [redeemMsg, setRedeemMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [redeeming, setRedeeming] = useState(false);
+  async function redeem() {
+    setRedeeming(true);
+    setRedeemMsg(null);
+    try {
+      const r = await api<{ status: string; bank: { note: string } }>('/city/redeem', { from: 'supervisor', amount: 10_000 });
+      setRedeemMsg({ ok: r.status === 'Success', text: r.status === 'Success' ? `Rp10.000 → hub (Fiber ${r.status}). ${r.bank.note}` : `Fiber ${r.status}` });
+      reload();
+    } catch (e) {
+      setRedeemMsg({ ok: false, text: st((e as ApiError).message) });
+    } finally {
+      setRedeeming(false);
+    }
+  }
   if (!data) return <Waiting error={error} title="Supervisor" onRetry={reload} />;
   return (
     <div className="stack">
@@ -371,6 +387,15 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
         <div className="small muted">
           {rp(data.heldOnNode)}: {t('supHeld')}
         </div>
+        {!compact && (
+          <div className="row wrap" style={{ marginTop: 10 }}>
+            <button className="btn" disabled={redeeming || (data.heldOnNode ?? 0) < 10_000} onClick={redeem}>
+              {redeeming ? <span className="spinner" /> : null} {lang === 'id' ? 'Tarik Rp10.000 ke bank' : 'Redeem Rp10.000 to the bank'}
+            </button>
+            <MockBadge>{lang === 'id' ? 'transfer bank tiruan' : 'bank leg mocked'}</MockBadge>
+          </div>
+        )}
+        {redeemMsg && <div className={`banner ${redeemMsg.ok ? 'ok' : 'bad'} small`}>{redeemMsg.text}</div>}
       </div>
       {!compact && (
         <div className="card">
