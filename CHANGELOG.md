@@ -2,6 +2,13 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.9.0 · see the network, size the change
+
+- New page `/network`: a live map of the 8 nodes and their channels. Each link shows its fee rate and how its balance sits, read from the nodes; each payment is drawn hop by hop across the route with what every node gained. Select a node to see its public key and channels with their funding transactions. On phones the route runs top to bottom.
+- New page `/impact`: a calculator for a city. It starts on Surabaya's sourced figures (1,749 attendants, about Rp25 billion a year, the 40% share, up to 24 hours' wait) and shows the attendants' yearly share, what one attendant earns on an average day, how much of their money the city holds at once, the channel liquidity and CKB it would take, and the fee. Every output is an estimate with its working shown; the payment time and CKB per channel are measured.
+- The liquidity endpoint now returns each channel's fee rate and pending payments.
+- Tests: the every-route browser check covers 19 routes (38 of 38).
+
 ## v0.8.0 · check it yourself
 
 - New page `/check` and endpoint `GET /api/v1/selfcheck`: eight of the project's main claims re-tested live every time, against the running nodes (keys, channels, fee rates, RPC binding), a public CKB testnet RPC (funding transactions) and the stored receipts (exactness, overcharges, speed). Each line says how it was checked. A button pays Rp2.000 on testnet and runs the checks again with that payment included.

@@ -13,6 +13,8 @@ Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account
 | Try it | What you see |
 | --- | --- |
 | [/check](https://karcis.prashantthakur.dev/check) | every main claim re-tested right now against the nodes, the chain and the receipts |
+| [/network](https://karcis.prashantthakur.dev/network) | the 8 nodes and their channels with fee rates and balances read live; each payment is drawn across the route as it happens |
+| [/impact](https://karcis.prashantthakur.dev/impact) | what paying the share inside the payment changes for a city, starting from Surabaya's figures; every output is an estimate with its working shown |
 | [/stage](https://karcis.prashantthakur.dev/stage) | four phones on one screen: pay Rp2.000 and watch three shares land |
 | [/agents](https://karcis.prashantthakur.dev/agents) | a fleet bike paying its own parking within a budget, and a keeper refilling the route |
 | [/verify](https://karcis.prashantthakur.dev/verify) | an attendant's income statement checked line by line against the receipts |
@@ -189,7 +191,7 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 | --- | --- | --- |
 | Fee maths, RPC client, agents, API contract | `pnpm test` | 66 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
-| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 34 of 34 |
+| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 38 of 38 |
 | Every main claim, live against the running nodes and the chain | `curl /api/v1/selfcheck` or [/check](https://karcis.prashantthakur.dev/check) | 8 of 8 hold |
 | The judge path in a real browser | `node e2e/flow.mjs` | paid in under a second, no console errors |
 | Numbers in the docs vs `measure/results.json` | `pnpm check-numbers` | 0 problems |

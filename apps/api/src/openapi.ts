@@ -7,7 +7,7 @@ export const OPENAPI = {
   openapi: '3.1.0',
   info: {
     title: 'KARCIS API',
-    version: '0.8.0',
+    version: '0.9.0',
     summary: 'Street-parking payments split between attendant, supervisor and city inside one Fiber payment.',
     description:
       'Every balance is read from the Fiber nodes (fnn v0.10.1, CKB testnet). The tIDR token, top-ups and the bank transfer after a cash-out are mocked. Write routes drive the shared public demo and are rate-limited.',

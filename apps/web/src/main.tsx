@@ -15,6 +15,7 @@ const UsesPage = lazy(() => import('./pages/Uses'));
 const DevelopersPage = lazy(() => import('./pages/Developers'));
 const CheckPage = lazy(() => import('./pages/Check'));
 const NetworkPage = lazy(() => import('./pages/Network'));
+const ImpactPage = lazy(() => import('./pages/Impact'));
 const roles = () => import('./pages/Roles');
 const misc = () => import('./pages/Misc');
 const AttendantPage = lazy(() => roles().then((m) => ({ default: m.AttendantPage })));
@@ -52,6 +53,7 @@ function App() {
         <Route path="/developers" element={<DevelopersPage />} />
         <Route path="/check" element={<CheckPage />} />
         <Route path="/network" element={<NetworkPage />} />
+        <Route path="/impact" element={<ImpactPage />} />
         <Route path="/receipts" element={<ReceiptsPage />} />
         <Route path="/receipts/:hash" element={<ReceiptPage />} />
         <Route path="/vest/:id" element={<VestPage />} />

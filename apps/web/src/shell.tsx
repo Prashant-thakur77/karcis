@@ -24,6 +24,7 @@ const APPS = [
   { to: '/city', label: 'City console' },
   { to: '/operator', label: 'Operator' },
   { to: '/network', label: 'Network map' },
+  { to: '/impact', label: 'Impact calculator' },
   { to: '/agents', label: 'Agents' },
   { to: '/verify', label: 'Check a statement' },
   { to: '/uses', label: 'Split any fee' },

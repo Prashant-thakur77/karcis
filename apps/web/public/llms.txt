@@ -7,6 +7,8 @@ Measured on testnet (all from measure/results.json in the repo): 300 held-out pa
 ## Check it
 
 - [Live self-check](https://karcis.prashantthakur.dev/check): re-tests the main claims now against the nodes, the CKB chain and the receipts; JSON at /api/v1/selfcheck
+- [Network map](https://karcis.prashantthakur.dev/network): the 8 nodes and their channels, with fee rates and balances read live, and each payment drawn across the route
+- [Impact calculator](https://karcis.prashantthakur.dev/impact): what paying the attendant inside the payment changes for a city; starts on Surabaya figures, every output an estimate
 - [Live demo](https://karcis.prashantthakur.dev/stage): four phones, one real testnet payment
 - [Receipts](https://karcis.prashantthakur.dev/receipts): every payment, each share read back from its owner's node
 - [Measured results](https://karcis.prashantthakur.dev/proof): every number, the negative result included
