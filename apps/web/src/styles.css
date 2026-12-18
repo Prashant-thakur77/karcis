@@ -355,8 +355,11 @@ button {
   gap: 6px;
   font-size: 12px;
   font-weight: 650;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px dashed color-mix(in oklab, var(--ink) 35%, transparent);
+  font-family: var(--mono);
+  font-weight: 500;
   background: var(--paper-2);
   color: var(--ink-2);
   white-space: nowrap;
