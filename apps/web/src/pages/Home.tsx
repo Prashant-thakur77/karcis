@@ -320,6 +320,9 @@ function Measured({ results }: { results: Results | null }) {
           <p className="stat-note">{cur?.note}</p>
           <Link to="/proof" className="cta-line" viewTransition>
             Every number, the method and one negative result →
+          </Link>{' '}
+          <Link to="/check" className="cta-line" viewTransition>
+            Or re-test the main claims live, right now →
           </Link>
         </div>
       </div>
