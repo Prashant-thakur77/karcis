@@ -62,9 +62,10 @@ Ten checks at phone size against the live testnet: the motorist and the attendan
 
 ```bash
 CHROME_PATH=... node e2e/routes.mjs http://127.0.0.1:8787
+CHROME_PATH=... node e2e/routes.mjs http://127.0.0.1:8787 --lang id
 ```
 
-Opens all 20 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 40 of 40 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed.
+Opens all 20 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 40 of 40 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed. The same 40 checks also run with the site switched to Indonesian (`--lang id`); on 19 Dec 2026 that run found one page, /impact, 42 px too wide on a 360 px phone because the longer Indonesian figures did not wrap. That is fixed, and both languages pass 40 of 40.
 
 ## Measurements
 

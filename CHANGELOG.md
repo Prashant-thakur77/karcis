@@ -6,9 +6,9 @@ All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throu
 
 - A payment that cannot get through now says which side is short: the motorist's prepaid balance (top up first) or the city's channel to that attendant (the city tops it up, or the attendant cashes out). Both say nothing was charged.
 - Supervisor: a day picker to look back at any earlier day in WIB (`GET /api/supervisor?day=YYYY-MM-DD`), with a way back to today.
-- Indonesian: the impact calculator, the header, the menu and both footers, and the server's error messages for refunds, replies and failed payments.
+- The whole site in Indonesian, not only the role screens: the home page, How it works, Measured, About, the live demo, the network map, the agents page with its decision log, Check it live (claims, methods and results), Split any fee, the impact calculator, the header, menu and footers, the route diagram and status badges, and the server's error messages for refunds, replies and failed payments. The developer page stays in English. "Mocked" is "disimulasikan" everywhere.
 - The language switch stays readable while the menu is open.
-- Tests: 79 unit and contract tests (supervisor day added); 40 of 40 routes; 10 of 10 role checks.
+- Tests: 79 unit and contract tests (supervisor day added); 40 of 40 routes in English and 40 of 40 in Indonesian (`routes.mjs --lang id`, which caught /impact overflowing a 360 px phone); 10 of 10 role checks.
 
 ## v0.13.0 · top up, simulated
 

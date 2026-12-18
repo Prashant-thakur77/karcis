@@ -409,7 +409,7 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
             <button className="btn" disabled={redeeming || (data.heldOnNode ?? 0) < 10_000} onClick={redeem}>
               {redeeming ? <span className="spinner" /> : null} {lang === 'id' ? 'Tarik Rp10.000 ke bank' : 'Redeem Rp10.000 to the bank'}
             </button>
-            <MockBadge>{lang === 'id' ? 'transfer bank tiruan' : 'bank leg mocked'}</MockBadge>
+            <MockBadge>{lang === 'id' ? 'transfer bank disimulasikan' : 'bank leg mocked'}</MockBadge>
           </div>
         )}
         {redeemMsg && <div className={`banner ${redeemMsg.ok ? 'ok' : 'bad'} small`}>{redeemMsg.text}</div>}
@@ -769,7 +769,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           <div className="card stack">
             <div className="row between">
               <h3 style={{ margin: 0 }}>{L('Tarik ke bank', 'Redeem to the bank')}</h3>
-              <MockBadge>{L('transfer bank tiruan', 'bank leg mocked')}</MockBadge>
+              <MockBadge>{L('transfer bank disimulasikan', 'bank leg mocked')}</MockBadge>
             </div>
             <div className="small muted">
               {L(
@@ -858,11 +858,11 @@ function DisputeQueue() {
     <div className="card stack">
       <div className="row between wrap">
         <h3 style={{ margin: 0 }}>{lang === 'id' ? 'Laporan pengendara' : 'Motorist reports'} {open.length > 0 && <span className="badge warn">{open.length} {L('terbuka', 'open')}</span>}</h3>
-        <MockBadge>{L('pengembalian bank tiruan', 'bank refund mocked')}</MockBadge>
+        <MockBadge>{L('pengembalian bank disimulasikan', 'bank refund mocked')}</MockBadge>
       </div>
       <div className="small muted">
         {L(
-          'Pengendara melaporkan masalah dari struk, dan jukir bisa menjawab. Kembalikan mengirim bagian jukir, Pemkot dan korlap kembali ke hub sebagai pembayaran Fiber sungguhan tanpa biaya, hanya jika rute balik cukup untuk semuanya; lalu bank mengembalikan tarif ke pengendara (tiruan di sini). Setiap keputusan masuk buku audit.',
+          'Pengendara melaporkan masalah dari struk, dan jukir bisa menjawab. Kembalikan mengirim bagian jukir, Pemkot dan korlap kembali ke hub sebagai pembayaran Fiber sungguhan tanpa biaya, hanya jika rute balik cukup untuk semuanya; lalu bank mengembalikan tarif ke pengendara (disimulasikan di sini). Setiap keputusan masuk buku audit.',
           "A motorist reports a problem from the receipt, and the attendant can answer. Refund sends the attendant's, the city's and the supervisor's shares back to the hub as real Fiber payments at fee 0, only if the return route can carry all of them; the bank then returns the fare to the motorist (simulated here). Every decision goes into the audit ledger.",
         )}
       </div>

@@ -48,11 +48,11 @@ export function SplitLegend({ shares }: { shares: Pick<Shares, 'attendant' | 'ci
 }
 
 const NODES = [
-  { key: 'motorist', label: 'Motorist', color: '#16130f' },
-  { key: 'hub', label: 'Hub', color: 'var(--hub)' },
-  { key: 'supervisor', label: 'Supervisor', color: 'var(--sup)' },
-  { key: 'city', label: 'City', color: 'var(--city)' },
-  { key: 'attendant', label: 'Attendant', color: 'var(--att)' },
+  { key: 'motorist', label: 'Motorist', id: 'Pengendara', color: '#16130f' },
+  { key: 'hub', label: 'Hub', id: 'Hub', color: 'var(--hub)' },
+  { key: 'supervisor', label: 'Supervisor', id: 'Korlap', color: 'var(--sup)' },
+  { key: 'city', label: 'City', id: 'Pemkot', color: 'var(--city)' },
+  { key: 'attendant', label: 'Attendant', id: 'Jukir', color: 'var(--att)' },
 ] as const;
 
 /** The 5-node route; each forwarding node keeps its share as a routing fee. */
@@ -64,12 +64,14 @@ export function RouteDiagram({ tariff, shares, pulseKey }: { tariff: number; sha
     const r = requestAnimationFrame(() => setGo(true));
     return () => cancelAnimationFrame(r);
   }, [pulseKey]);
+  const id = useT().lang === 'id';
+  const keep = id ? 'simpan' : 'keeps';
   const keeps: Record<string, string> = {
     motorist: `−${rp(tariff)}`,
-    hub: `keeps ${rp(shares.hub)}`,
-    supervisor: `keeps ${rp(shares.supervisor)}`,
-    city: `keeps ${rp(shares.city)}`,
-    attendant: `gets ${rp(shares.attendant)}`,
+    hub: `${keep} ${rp(shares.hub)}`,
+    supervisor: `${keep} ${rp(shares.supervisor)}`,
+    city: `${keep} ${rp(shares.city)}`,
+    attendant: `${id ? 'terima' : 'gets'} ${rp(shares.attendant)}`,
   };
   const forwards = [tariff, tariff - shares.hub, tariff - shares.hub - shares.supervisor, shares.attendant];
   return (
@@ -81,15 +83,15 @@ export function RouteDiagram({ tariff, shares, pulseKey }: { tariff: number; sha
         {NODES.map((n, i) => (
           <div className="route-node" key={n.key}>
             <div className="route-dot" style={{ background: n.color }}>
-              {n.label.slice(0, 1)}
+              {(id ? n.id : n.label).slice(0, 1)}
             </div>
-            <div style={{ fontWeight: 700 }}>{n.label}</div>
+            <div style={{ fontWeight: 700 }}>{id ? n.id : n.label}</div>
             <div className="keep" style={{ color: n.color }}>
               {keeps[n.key]}
             </div>
             {i < 4 && (
               <div className="tiny muted mono" style={{ marginTop: 4 }}>
-                sends {rp(forwards[i])} →
+                {id ? 'kirim' : 'sends'} {rp(forwards[i])} →
               </div>
             )}
           </div>
@@ -100,15 +102,17 @@ export function RouteDiagram({ tariff, shares, pulseKey }: { tariff: number; sha
 }
 
 export function MockBadge({ children }: { children?: ReactNode }) {
-  return <span className="badge mock">{children ?? 'mocked'}</span>;
+  const id = useT().lang === 'id';
+  return <span className="badge mock">{children ?? (id ? 'simulasi' : 'mocked')}</span>;
 }
 
 export function StatusBadge({ status, exact }: { status: string; exact?: boolean | null }) {
-  if (status === 'Refunded') return <span className="badge warn">paid, then refunded</span>;
-  if (status === 'Success') return <span className="badge ok">✓ paid{exact ? ' · exact' : ''}</span>;
-  if (status === 'Pending') return <span className="badge warn">in flight</span>;
-  if (status === 'Scanned') return <span className="badge">scanned</span>;
-  return <span className="badge bad">{status.toLowerCase()} · nothing charged</span>;
+  const id = useT().lang === 'id';
+  if (status === 'Refunded') return <span className="badge warn">{id ? 'dibayar, lalu dikembalikan' : 'paid, then refunded'}</span>;
+  if (status === 'Success') return <span className="badge ok">✓ {id ? `dibayar${exact ? ' · pas' : ''}` : `paid${exact ? ' · exact' : ''}`}</span>;
+  if (status === 'Pending') return <span className="badge warn">{id ? 'sedang dikirim' : 'in flight'}</span>;
+  if (status === 'Scanned') return <span className="badge">{id ? 'dipindai' : 'scanned'}</span>;
+  return <span className="badge bad">{id ? `${status === 'Failed' ? 'gagal' : status.toLowerCase()} · tidak ada yang ditagih` : `${status.toLowerCase()} · nothing charged`}</span>;
 }
 
 export function ReceiptCard({ r, nodes }: { r: Receipt; nodes?: { role: string; pubkey: string | null }[] }) {

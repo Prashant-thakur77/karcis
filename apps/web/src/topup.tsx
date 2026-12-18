@@ -125,7 +125,7 @@ export function TopUpSheet({ persona, onClose }: { persona: 'motorist-1' | 'moto
             </ol>
             <div className="small muted">
               {L(
-                'Langkah 1 dan 2 masih tiruan, jadi saldo Anda di layar tidak berubah. Permintaan ini tercatat di daftar operator dan buku audit Pemkot.',
+                'Langkah 1 dan 2 masih disimulasikan, jadi saldo Anda di layar tidak berubah. Permintaan ini tercatat di daftar operator dan buku audit Pemkot.',
                 'Steps 1 and 2 are mocked, so your balance on screen does not change. This request is recorded on the operator page and in the city’s audit ledger.',
               )}
             </div>

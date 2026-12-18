@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, rp, short, useEvents, useLive, ROLE_LABEL, type Receipt } from '../api';
+import { useT, useServerText } from '../i18n';
 
 interface Node {
   role: string;
@@ -68,7 +69,19 @@ const COLOR: Record<string, string> = {
   'motorist-2': 'var(--ink)',
 };
 const INITIAL: Record<string, string> = { hub: 'H', supervisor: 'S', city: 'C', 'attendant-a': 'A', 'attendant-b': 'B', 'attendant-c': 'C', 'motorist-1': 'M1', 'motorist-2': 'M2' };
-const nodeLabel = (role: string) => (ROLE_LABEL[role] ?? role).replace(' (operator / bank)', '');
+const ROLE_ID: Record<string, string> = {
+  hub: 'Hub (operator / bank)',
+  supervisor: 'Korlap',
+  city: 'Pemkot',
+  'attendant-a': 'Jukir A',
+  'attendant-b': 'Jukir B',
+  'attendant-c': 'Jukir C',
+  'motorist-1': 'Pengendara demo 1',
+  'motorist-2': 'Pengendara demo 2',
+};
+const roleName = (role: string, id: boolean) => (id ? ROLE_ID : ROLE_LABEL)[role] ?? role;
+const nodeLabel = (role: string, id = false) => roleName(role, id).replace(' (operator / bank)', '');
+const LEVEL_ID: Record<string, string> = { ok: 'baik', low: 'rendah', empty: 'kosong', offline: 'mati' };
 const EXPLORER = 'https://testnet.explorer.nervos.org/transaction/';
 const reduce = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -104,6 +117,10 @@ interface Flow {
 export default function NetworkPage() {
   const { data, reload } = useLive<Operator>('/operator', 15_000);
   const [sel, setSel] = useState<string>('city');
+  const { lang } = useT();
+  const id = lang === 'id';
+  const L = (i: string, en: string) => (id ? i : en);
+  const srv = useServerText();
   const [flows, setFlows] = useState<Receipt[]>([]);
   const [anim, setAnim] = useState<Flow | null>(null);
   const [t, setT] = useState(0);
@@ -159,9 +176,14 @@ export default function NetworkPage() {
     try {
       const scan = await api<{ paymentHash: string }>('/scan', { pointId: 'SBY-TJN-01', vehicleClass: 'motorbike' });
       const r = await api<{ ok?: boolean; status?: string; payToSuccessMs?: number }>('/pay', { paymentHash: scan.paymentHash, persona: 'motorist-1' });
-      setMsg(r.status === 'Success' ? `Paid in ${((r.payToSuccessMs ?? 0) / 1000).toFixed(2)} s. Watch it cross the map.` : `Not paid: ${r.status}. Nothing was charged.`);
+      const secs = ((r.payToSuccessMs ?? 0) / 1000).toFixed(2);
+      setMsg(
+        r.status === 'Success'
+          ? L(`Dibayar dalam ${secs.replace('.', ',')} dtk. Lihat pembayaran melintasi peta.`, `Paid in ${secs} s. Watch it cross the map.`)
+          : L(`Tidak dibayar: ${r.status}. Tidak ada yang ditagih.`, `Not paid: ${r.status}. Nothing was charged.`),
+      );
     } catch (e) {
-      setMsg(`Not paid: ${(e as Error).message}. Nothing was charged.`);
+      setMsg(L(`Tidak dibayar: ${srv((e as Error).message)} Tidak ada yang ditagih.`, `Not paid: ${(e as Error).message}. Nothing was charged.`));
     } finally {
       setBusy(false);
     }
@@ -193,21 +215,23 @@ export default function NetworkPage() {
   return (
     <div className="stack net">
       <div>
-        <div className="kicker">The network</div>
-        <h1 className="page-title">Eight nodes, one route, live</h1>
+        <div className="kicker">{L('Jaringannya', 'The network')}</div>
+        <h1 className="page-title">{L('Delapan node, satu rute, langsung', 'Eight nodes, one route, live')}</h1>
         <p className="lead-app">
-          This is the Fiber network behind every KARCIS payment, read from the nodes every few seconds. Each line is a payment channel with its balance on the sending side and the fee rate its
-          owner set. When anyone pays, the payment crosses the map and each node shows what it kept.
+          {L(
+            'Inilah jaringan Fiber di balik setiap pembayaran KARCIS, dibaca dari node setiap beberapa detik. Setiap garis adalah kanal pembayaran dengan saldo di sisi pengirim dan tarif biaya yang ditetapkan pemiliknya. Saat ada yang membayar, pembayaran melintasi peta dan setiap node menunjukkan bagian yang ia simpan.',
+            'This is the Fiber network behind every KARCIS payment, read from the nodes every few seconds. Each line is a payment channel with its balance on the sending side and the fee rate its owner set. When anyone pays, the payment crosses the map and each node shows what it kept.',
+          )}
         </p>
       </div>
 
       <section className="card net-map-card" aria-labelledby="map-h">
         <div className="net-bar">
           <h2 className="h-card" id="map-h" style={{ margin: 0 }}>
-            Route map
+            {L('Peta rute', 'Route map')}
           </h2>
           <button className="btn primary" onClick={send} disabled={busy}>
-            {busy ? 'Paying on testnet…' : 'Send Rp2.000 across it'}
+            {busy ? L('Membayar di testnet…', 'Paying on testnet…') : L('Kirim Rp2.000 melintasinya', 'Send Rp2.000 across it')}
           </button>
         </div>
         {msg && (
@@ -216,7 +240,7 @@ export default function NetworkPage() {
           </p>
         )}
         <div className="net-map-wrap">
-          <svg className={`net-map ${v ? 'v' : ''}`} viewBox={v ? '0 0 440 880' : '0 50 1000 430'} role="group" aria-label="Map of the eight KARCIS nodes and the payment channels between them. The table below lists the same channels.">
+          <svg className={`net-map ${v ? 'v' : ''}`} viewBox={v ? '0 0 440 880' : '0 50 1000 430'} role="group" aria-label={L('Peta delapan node KARCIS dan kanal pembayaran di antaranya. Tabel di bawah memuat kanal yang sama.', 'Map of the eight KARCIS nodes and the payment channels between them. The table below lists the same channels.')}>
             {edges.map((e) => {
               const a = P[e.from];
               const b = e.to ? P[e.to] : undefined;
@@ -226,7 +250,7 @@ export default function NetworkPage() {
               const mx = a[0] + (b[0] - a[0]) * at;
               const my = a[1] + (b[1] - a[1]) * at;
               const payer = e.from.startsWith('motorist');
-              const rate = payer ? 'prepaid' : e.feeRate === null ? '–' : e.feeRate === 0 ? 'fee 0' : v ? e.feeRate.toLocaleString('en') : `${e.feeRate.toLocaleString('en')} ppm`;
+              const rate = payer ? L('prabayar', 'prepaid') : e.feeRate === null ? '–' : e.feeRate === 0 ? L('biaya 0', 'fee 0') : v ? e.feeRate.toLocaleString('en') : `${e.feeRate.toLocaleString('en')} ppm`;
               const hot = anim && passed.has(e.from) && passed.has(e.to!) && anim.hops.indexOf(e.to!) === anim.hops.indexOf(e.from) + 1;
               return (
                 <g key={`${e.from}>${e.to}`} className={`net-edge ${e.level} ${hot ? 'hot' : ''}`}>
@@ -261,7 +285,7 @@ export default function NetworkPage() {
                     {INITIAL[role]}
                   </text>
                   <text className="net-label" textAnchor={side ? 'start' : 'middle'} x={side ? 42 : 0} y={side ? 6 : 50}>
-                    {nodeLabel(role)}
+                    {nodeLabel(role, id)}
                   </text>
                   {gain !== undefined && gain > 0 && (
                     <text className="net-gain" textAnchor={side ? 'end' : 'middle'} x={side ? -42 : 0} y={side ? 6 : -40} aria-hidden="true">
@@ -276,22 +300,27 @@ export default function NetworkPage() {
         </div>
         <div className="net-legend small muted">
           <span>
-            <i className="net-sw ok" /> balance on the sending side
+            <i className="net-sw ok" /> {L('saldo di sisi pengirim', 'balance on the sending side')}
           </span>
           <span>
-            <i className="net-sw low" /> low, a refill is due
+            <i className="net-sw low" /> {L('rendah, perlu diisi ulang', 'low, a refill is due')}
           </span>
-          <span>Fee rates in parts per million of the amount forwarded; the payer pays no fee on its own prepaid channel</span>
+          <span>
+            {L(
+              'Tarif biaya dalam bagian per juta dari jumlah yang diteruskan; pembayar tidak membayar biaya di kanal prabayarnya sendiri',
+              'Fee rates in parts per million of the amount forwarded; the payer pays no fee on its own prepaid channel',
+            )}
+          </span>
         </div>
       </section>
 
       <div className="net-cols">
         <section className="card stack" aria-labelledby="node-h">
           <h2 className="h-card" id="node-h" style={{ margin: 0 }}>
-            {ROLE_LABEL[sel] ?? sel}
+            {roleName(sel, id)}
           </h2>
           <div className="small">
-            <span className={`badge ${selNode?.online ? 'ok' : 'bad'}`}>{selNode?.online ? 'Online' : 'Offline'}</span>
+            <span className={`badge ${selNode?.online ? 'ok' : 'bad'}`}>{selNode?.online ? L('Menyala', 'Online') : L('Mati', 'Offline')}</span>
           </div>
           <div className="small mono net-key">{selNode?.pubkey ?? '–'}</div>
           <ul className="net-chans">
@@ -300,26 +329,32 @@ export default function NetworkPage() {
                 <b>
                   {c.from} → {c.to}
                 </b>{' '}
-                <span className="mono">{rp(c.local)}</span> of {rp(c.capacity)} on the sending side · {c.feeRate === null ? '–' : `${c.feeRate.toLocaleString('en')} ppm`}
+                <span className="mono">{rp(c.local)}</span> {L(`dari ${rp(c.capacity)} di sisi pengirim`, `of ${rp(c.capacity)} on the sending side`)} ·{' '}
+                {c.feeRate === null ? '–' : `${c.feeRate.toLocaleString('en')} ppm`}
                 {c.outpoint && (
                   <>
                     {' '}
                     ·{' '}
                     <a href={EXPLORER + c.outpoint.slice(0, 66)} target="_blank" rel="noreferrer">
-                      funding tx
+                      {L('tx pendanaan', 'funding tx')}
                     </a>
                   </>
                 )}
               </li>
             ))}
-            {!selChans.length && <li className="muted">No forward channels from this node.</li>}
+            {!selChans.length && <li className="muted">{L('Tidak ada kanal maju dari node ini.', 'No forward channels from this node.')}</li>}
           </ul>
-          <p className="small muted">Pick any node on the map. Only the paying direction of each channel is shown; cash-outs run back along the same channels at fee 0.</p>
+          <p className="small muted">
+            {L(
+              'Pilih node mana pun di peta. Hanya arah pembayaran setiap kanal yang ditampilkan; pencairan berjalan kembali lewat kanal yang sama dengan biaya 0.',
+              'Pick any node on the map. Only the paying direction of each channel is shown; cash-outs run back along the same channels at fee 0.',
+            )}
+          </p>
         </section>
 
         <section className="card stack" aria-labelledby="flows-h">
           <h2 className="h-card" id="flows-h" style={{ margin: 0 }}>
-            Latest payments across the route
+            {L('Pembayaran terbaru di rute ini', 'Latest payments across the route')}
           </h2>
           <ol className="net-flows">
             {flows.map((r) => (
@@ -327,29 +362,31 @@ export default function NetworkPage() {
                 <Link to={`/receipts/${r.paymentHash}`} className="mono">
                   {short(r.paymentHash)}
                 </Link>{' '}
-                {rp(r.tariff)} · attendant {rp(r.shares.attendant)}, city {rp(r.shares.city)}, supervisor {rp(r.shares.supervisor)}
-                {r.scanToPaidMs !== null && <span className="muted"> · {(r.scanToPaidMs / 1000).toFixed(2)} s</span>}
+                {rp(r.tariff)} · {L('jukir', 'attendant')} {rp(r.shares.attendant)}, {L('Pemkot', 'city')} {rp(r.shares.city)}, {L('korlap', 'supervisor')} {rp(r.shares.supervisor)}
+                {r.scanToPaidMs !== null && (
+                  <span className="muted"> · {id ? `${(r.scanToPaidMs / 1000).toFixed(2).replace('.', ',')} dtk` : `${(r.scanToPaidMs / 1000).toFixed(2)} s`}</span>
+                )}
               </li>
             ))}
-            {!flows.length && <li className="muted">No payments yet.</li>}
+            {!flows.length && <li className="muted">{L('Belum ada pembayaran.', 'No payments yet.')}</li>}
           </ol>
         </section>
       </div>
 
       <section className="card stack" aria-labelledby="tbl-h">
         <h2 className="h-card" id="tbl-h" style={{ margin: 0 }}>
-          Every channel on the route
+          {L('Semua kanal di rute', 'Every channel on the route')}
         </h2>
         <div className="scroll-x" tabIndex={0}>
           <table>
             <thead>
               <tr>
-                <th scope="col">From → to</th>
-                <th scope="col">Sending side</th>
-                <th scope="col">Capacity</th>
-                <th scope="col">Fee rate</th>
-                <th scope="col">State</th>
-                <th scope="col">On chain</th>
+                <th scope="col">{L('Dari → ke', 'From → to')}</th>
+                <th scope="col">{L('Sisi pengirim', 'Sending side')}</th>
+                <th scope="col">{L('Kapasitas', 'Capacity')}</th>
+                <th scope="col">{L('Tarif biaya', 'Fee rate')}</th>
+                <th scope="col">{L('Status', 'State')}</th>
+                <th scope="col">{L('Di chain', 'On chain')}</th>
               </tr>
             </thead>
             <tbody>
@@ -364,7 +401,7 @@ export default function NetworkPage() {
                     <td className="mono">{rp(c.capacity)}</td>
                     <td className="mono">{c.feeRate === null ? '–' : c.feeRate.toLocaleString('en')}</td>
                     <td>
-                      <span className={`badge ${c.level === 'ok' ? 'ok' : c.level === 'low' ? 'warn' : 'bad'}`}>{c.level}</span>
+                      <span className={`badge ${c.level === 'ok' ? 'ok' : c.level === 'low' ? 'warn' : 'bad'}`}>{id ? (LEVEL_ID[c.level] ?? c.level) : c.level}</span>
                     </td>
                     <td>
                       {c.outpoint ? (
@@ -381,7 +418,11 @@ export default function NetworkPage() {
           </table>
         </div>
         <p className="small muted">
-          Balances are tIDR, a test token where 1 unit stands for Rp1. Every node runs on one server in this build; see <Link to="/check">Check it live</Link> for what is re-tested on each visit.
+          {L(
+            'Saldo dalam tIDR, token uji di mana 1 unit mewakili Rp1. Semua node berjalan di satu server pada versi ini; lihat',
+            'Balances are tIDR, a test token where 1 unit stands for Rp1. Every node runs on one server in this build; see',
+          )}{' '}
+          <Link to="/check">{L('Cek langsung', 'Check it live')}</Link> {L('untuk apa yang diuji ulang di setiap kunjungan.', 'for what is re-tested on each visit.')}
         </p>
       </section>
     </div>

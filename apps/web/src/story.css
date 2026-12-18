@@ -509,14 +509,14 @@ code { font-family: var(--mono); font-size: 0.92em; background: color-mix(in okl
 
 /* /impact */
 .imp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
-@media (max-width: 860px) { .imp-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .imp-grid { grid-template-columns: minmax(0, 1fr); } }
 .imp-field { display: grid; gap: 6px; }
 .imp-field label { font-weight: 700; font-size: 15px; }
 .imp-input { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .imp-input input[type='range'] { flex: 1 1 160px; min-height: 44px; accent-color: var(--ink); }
 .imp-input input[type='number'] { width: 96px; min-height: 44px; padding: 6px 8px; font: inherit; font-variant-numeric: tabular-nums; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--card); color: var(--ink); }
 .imp-unit { font-size: 14px; color: var(--ink-2); }
-.imp-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.imp-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .imp-compare > div { border: 2px solid var(--ink); border-radius: var(--radius); padding: 12px 14px; background: var(--card); }
 .imp-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .imp-big { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.05; margin: 4px 0; font-variant-numeric: tabular-nums; }
@@ -531,7 +531,7 @@ code { font-family: var(--mono); font-size: 0.92em; background: color-mix(in okl
 .h-card.imp-sub { margin: 18px 0 0; padding-top: 14px; border-top: 2px solid var(--ink); }
 @media (max-width: 520px) {
   .imp-input input[type='number'] { width: 78px; }
-  .imp-big { font-size: 24px; white-space: nowrap; }
+  .imp-big { font-size: 24px; }
 }
 .hero-note { font-size: 15px; line-height: 1.45; max-width: 52ch; margin: -14px 0 24px; color: var(--ink); }
 .stage-phones .stick-bottom { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -10px 14px var(--paper); }

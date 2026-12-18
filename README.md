@@ -87,7 +87,7 @@ Each role has its own screen. The demo has no logins, so any visitor can open an
 | City transport agency (Dishub) | [/city](https://karcis.prashantthakur.dev/city) | Change the split (starts from the split in force and asks for confirmation), switch quota mode, redeem the city's share, handle motorist reports (with the attendant's answer beside each) by a refund over Fiber, and export the audit ledger and daily totals for any date range. |
 | Operator (the city's bank) | [/operator](https://karcis.prashantthakur.dev/operator) | A list of what needs attention (offline nodes, low channels, a return route too full for cash-outs), a button that advances the bank's float to the return route and one that runs the liquidity keeper; node keys, channel liquidity, every cash-out, redemption and refund. |
 
-Every role screen has Indonesian and English, with the switch in the header on phones too, and wide tables turn into cards on a phone. [docs/pilot.md](docs/pilot.md) covers what a real pilot adds: onboarding, sign-in per role, liquidity, QRIS top-up, cash leakage and data.
+Every page has Indonesian and English (the developer page is English only), with the switch in the header on phones too, and wide tables turn into cards on a phone. [docs/pilot.md](docs/pilot.md) covers what a real pilot adds: onboarding, sign-in per role, liquidity, QRIS top-up, cash leakage and data.
 
 The site installs as an app on a phone (Add to Home Screen), with shortcuts to the motorist, attendant, supervisor and city screens. With no signal, each screen keeps the last figures it read and says when they were read; payments and balances always come from the server.
 
@@ -213,7 +213,7 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 | --- | --- | --- |
 | Fee maths, RPC client, agents, API contract | `pnpm test` | 79 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
-| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 40 of 40 |
+| Every route at 360 px and 1440 px, with axe-core, in English and Indonesian | `node e2e/routes.mjs [--lang id]` | 40 of 40 in each |
 | Each role on day one: match code, QR, not-found, split confirm, exports, simulated top-up, camera scan, offline | `node e2e/roles.mjs` | 10 of 10 |
 | Every main claim, live against the running nodes and the chain | `curl /api/v1/selfcheck` or [/check](https://karcis.prashantthakur.dev/check) | 8 of 8 hold |
 | The judge path in a real browser | `node e2e/flow.mjs` | paid, no console errors |

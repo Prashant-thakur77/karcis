@@ -1,9 +1,12 @@
 // Every route at phone and desktop size: loads, one h1, no console errors, no page-wide horizontal scroll,
 // keyboard focus visible, and no serious or critical axe-core accessibility violations.
-// Usage: node e2e/routes.mjs [baseUrl]
+// Usage: node e2e/routes.mjs [baseUrl] [--lang id]   (--lang id runs every page in Indonesian)
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const base = process.argv[2] ?? 'http://127.0.0.1:8787';
+const args = process.argv.slice(2);
+const li = args.indexOf('--lang');
+const lang = li >= 0 ? args.splice(li, 2)[1] : null;
+const base = args[0] ?? 'http://127.0.0.1:8787';
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const ROUTES = ['/', '/how', '/proof', '/about', '/stage', '/pay', '/receipts', '/agents', '/verify', '/uses', '/developers', '/check', '/network', '/impact', '/vest/SBY-TJN-01', '/city', '/supervisor', '/operator', '/attendant/attendant-a', '/nope'];
 const SIZES = { phone: { width: 360, height: 780 }, desktop: { width: 1440, height: 900 } };
@@ -12,6 +15,7 @@ const rows = [];
 let failed = 0;
 for (const [size, viewport] of Object.entries(SIZES)) {
   const ctx = await browser.newContext({ viewport });
+  if (lang) await ctx.addInitScript((l) => localStorage.setItem('karcis-lang', l), lang);
   for (const route of ROUTES) {
     const page = await ctx.newPage();
     const errors = [];

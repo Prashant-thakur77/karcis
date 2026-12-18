@@ -29,7 +29,7 @@ const STRINGS = {
   receipt: { id: 'Struk publik', en: 'Public receipt' },
   quotaMet: { id: 'Setoran harian terpenuhi: bagian Pemkot kini 0', en: "Daily deposit covered: the city's share is now 0" },
   newTicket: { id: 'Parkir lagi', en: 'Park again' },
-  mocked: { id: 'tiruan', en: 'mocked' },
+  mocked: { id: 'simulasi', en: 'mocked' },
   heldOnNode: { id: 'Di node Anda', en: 'Held on your node' },
   offlineBanner: {
     id: 'Anda sedang offline. Layar ini tetap bisa dibaca; pembayaran dan saldo menunggu sampai sinyal kembali.',
@@ -57,7 +57,7 @@ const STRINGS = {
   prepaid: { id: 'Saldo tIDR prabayar di kanal Fiber satu arah Anda', en: 'Prepaid tIDR balance in your one-way Fiber channel' },
   topUp: { id: 'Isi saldo', en: 'Top up' },
   topUpNote: {
-    id: 'Isi saldo masih tiruan di versi ini: dompet demo sudah diisi tIDR di testnet. Nanti bank kota mengisi kanal prabayar dari QRIS atau langganan pajak kendaraan.',
+    id: 'Isi saldo masih disimulasikan di versi ini: dompet demo sudah diisi tIDR di testnet. Nanti bank kota mengisi kanal prabayar dari QRIS atau langganan pajak kendaraan.',
     en: 'Top-up is mocked in this build: demo wallets are pre-funded with tIDR on testnet. In production the city bank would fund the prepaid channel from QRIS or the vehicle-tax subscription.',
   },
   holdsShare: { id: 'Jukir memegang bagiannya beberapa detik setelah Anda bayar. Tidak ada yang menahannya.', en: 'The attendant holds his share seconds after you pay. Nobody holds it for him.' },
@@ -71,7 +71,7 @@ const STRINGS = {
   today: { id: 'Hari ini', en: 'Today' },
   share: { id: 'bagian', en: 'share' },
   cashOutHow: {
-    id: 'Mengirim pembayaran Fiber sungguhan dari node Anda kembali ke hub (jukir → Pemkot → korlap → hub, tanpa biaya di setiap langkah balik), yang mengisi ulang kanal untuk besok. Transfer bank sesudahnya masih tiruan.',
+    id: 'Mengirim pembayaran Fiber sungguhan dari node Anda kembali ke hub (jukir → Pemkot → korlap → hub, tanpa biaya di setiap langkah balik), yang mengisi ulang kanal untuk besok. Transfer bank sesudahnya masih disimulasikan.',
     en: 'Runs a real Fiber payment from this node back to the hub (attendant → city → supervisor → hub, every reverse hop at fee 0), which refills the channels for tomorrow. The bank transfer that follows is simulated.',
   },
   incomeStatement: { id: 'Laporan pendapatan', en: 'Income statement' },
