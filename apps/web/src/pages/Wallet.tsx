@@ -154,13 +154,13 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
         <div className="card stack">
           <div className="row between">
             <h3 style={{ margin: 0 }}>{t('choosePoint')}</h3>
-            {'BarcodeDetector' in window && (
-              <button className="btn ghost" onClick={() => setCamera((c) => !c)}>
+            {typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia && (
+              <button className="btn ghost" aria-pressed={camera} onClick={() => setCamera((c) => !c)}>
                 📷 {t('scanVest')}
               </button>
             )}
           </div>
-          {!('BarcodeDetector' in window) && <div className="small muted">{t('cameraHint')}</div>}
+          {!navigator.mediaDevices?.getUserMedia && <div className="small muted">{t('cameraHint')}</div>}
           {config && !point && <div className="banner warn small">{t('unknownPoint')} ({pointId})</div>}
           {camera && (
             <QrScanner
@@ -337,35 +337,61 @@ function TechDetails({ scan }: { scan: ScanResp }) {
   );
 }
 
+/**
+ * Reads the vest QR with the camera. Uses the browser's own BarcodeDetector where there is one (Chrome on Android) and
+ * a small JavaScript decoder everywhere else (Safari on iPhone, Firefox), loaded only when needed.
+ */
 function QrScanner({ onResult }: { onResult: (text: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  // The parent re-renders on every balance poll; keep the camera running across those.
+  const done = useRef(onResult);
+  done.current = onResult;
   useEffect(() => {
     let stream: MediaStream | undefined;
     let stop = false;
     (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        if (!video.current) return;
-        video.current.srcObject = stream;
-        await video.current.play();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const det = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
-        while (!stop) {
-          const codes = await det.detect(video.current).catch(() => []);
-          if (codes[0]?.rawValue) {
-            onResult(codes[0].rawValue);
-            break;
-          }
-          await new Promise((r) => setTimeout(r, 250));
-        }
       } catch {
-        /* camera refused: the point list still works */
+        setProblem('Kamera tidak diizinkan. Pilih titik parkir dari daftar, atau izinkan kamera di pengaturan browser. · Camera not allowed: pick the point from the list, or allow the camera in the browser settings.');
+        return;
+      }
+      const v = video.current;
+      if (!v) return;
+      v.srcObject = stream;
+      await v.play().catch(() => undefined);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const Native = (window as any).BarcodeDetector;
+      const det = Native ? new Native({ formats: ['qr_code'] }) : null;
+      const jsQR = det ? null : (await import('jsqr')).default;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      while (!stop) {
+        let text: string | undefined;
+        if (det) {
+          const codes = await det.detect(v).catch(() => []);
+          text = codes[0]?.rawValue;
+        } else if (jsQR && ctx && v.videoWidth) {
+          const w = Math.min(640, v.videoWidth);
+          const h = Math.round((v.videoHeight / v.videoWidth) * w);
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(v, 0, 0, w, h);
+          text = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' })?.data;
+        }
+        if (text) {
+          done.current(text);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 200));
       }
     })();
     return () => {
       stop = true;
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [onResult]);
+  }, []);
+  if (problem) return <div className="banner warn small">{problem}</div>;
   return <video ref={video} playsInline muted style={{ width: '100%', borderRadius: 12, background: '#000' }} />;
 }

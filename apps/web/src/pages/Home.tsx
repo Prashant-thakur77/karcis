@@ -358,7 +358,7 @@ function Receipts() {
       <div className="rec-strip" ref={strip} tabIndex={0} aria-label="Latest receipts">
         {list.map((r) => (
           <Link key={r.paymentHash} to={`/receipts/${r.paymentHash}`} className="rec-item" viewTransition>
-            <div className="rec-time">{r.paidAt ? new Date(r.paidAt).toLocaleTimeString('en-GB') : ''}</div>
+            <div className="rec-time">{r.paidAt ? `${new Date(r.paidAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' })} WIB` : ''}</div>
             <div className="rec-tariff">{rp(r.tariff)}</div>
             <div className="rec-veh">{r.vehicleClass === 'car' ? 'Car' : 'Motorbike'} · {r.pointId}</div>
             <Perf color="var(--line)" />
