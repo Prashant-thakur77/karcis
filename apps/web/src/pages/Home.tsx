@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { computeSplit, SPLITS, TARIFFS } from '@karcis/fee-math';
 import { api, rp, useLive, type Config, type Receipt } from '../api';
-import { Motorbike, Perf, Semanggi, Stamp, Ticket } from '../art';
+import { Motorbike, Perf, Stamp, Ticket } from '../art';
 import { Lines, reduced, useReveal } from '../shell';
 import { secs, useResults, type Results } from '../results';
 
@@ -249,8 +249,24 @@ function WhoKeeps({ config }: { config: Config | null }) {
           ))}
         </ul>
         <div className="who-art" aria-hidden="true">
-          <Motorbike size={160} color="var(--ink)" />
-          <Semanggi size={70} color="var(--vest)" />
+          <Motorbike size={120} color="var(--ink)" />
+          <div className="who-strip">
+            <div className="who-strip-head">
+              <span>KARCIS</span>
+              <b>{rp(s.total)}</b>
+            </div>
+            {lines.slice(0, 3).map((l, k) => (
+              <div
+                key={l.who}
+                className={`who-seg${k === i ? ' on' : ''}`}
+                style={{ flexGrow: [s.attendant, s.fees.city, s.fees.supervisor][k], ['--role' as string]: l.c } as React.CSSProperties}
+              >
+                <span>{['Attendant', 'City', 'Supervisor'][k]}</span>
+                <b>{l.amt}</b>
+              </div>
+            ))}
+            <Perf className="who-strip-perf" color="var(--paper)" />
+          </div>
         </div>
       </div>
     </section>

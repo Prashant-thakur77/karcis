@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import Lenis from 'lenis';
 import { useEvents, useLive, type Receipt } from './api';
 import { useT } from './i18n';
+import { Perf, Stamp } from './art';
 
 export const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -222,6 +223,8 @@ function Header() {
 /** Footer: the wordmark's letters drop in like rubber stamps and settle; pointer nudges them. */
 function Footer() {
   const ref = useRef<HTMLDivElement>(null);
+  const { data: rc } = useLive<{ count?: number }>('/receipts?limit=1', 60_000);
+  const paid = rc?.count ?? 0;
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -244,6 +247,8 @@ function Footer() {
             .to(l, { scaleY: 0.92, scaleX: 1.04, duration: 0.07, transformOrigin: '50% 100%', ease: 'power1.out' })
             .to(l, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'back.out(3)' });
         });
+        const st = el.querySelector('.foot-lunas');
+        if (st) gsap.fromTo(st, { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.32, ease: 'power4.in', delay: letters.length * 0.11 + 0.5 });
       },
       { threshold: 0.35 },
     );
@@ -295,12 +300,26 @@ function Footer() {
           </div>
         </div>
       </div>
-      <div className="foot-word" role="img" aria-label="KARCIS">
-        {'KARCIS'.split('').map((c, i) => (
-          <span key={i} aria-hidden="true">
-            {c}
-          </span>
-        ))}
+      <div className="foot-stub">
+        <Perf className="foot-perf" color="var(--paper)" />
+        <div className="foot-stub-row">
+          <span>KARCIS PARKIR · KOTA SURABAYA</span>
+          <span className="foot-serial">No. {String(paid).padStart(7, '0')}</span>
+        </div>
+        <div className="foot-word" role="img" aria-label="KARCIS">
+          {'KARCIS'.split('').map((c, i) => (
+            <span key={i} aria-hidden="true">
+              {c}
+            </span>
+          ))}
+        </div>
+        <div className="foot-stub-row">
+          <span>{paid.toLocaleString('id-ID')} payments split on CKB testnet so far</span>
+          <span>SOBEK DI SINI · TEAR HERE</span>
+        </div>
+        <Stamp className="foot-lunas" color="var(--red)" rotate={-9} sub="paid · dibayar">
+          Lunas
+        </Stamp>
       </div>
       <div className="foot-base">
         <span>Surabaya street parking · one payment, three hands</span>
