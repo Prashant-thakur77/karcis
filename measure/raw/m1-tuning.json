@@ -1,0 +1,1695 @@
+{
+  "label": "tuning",
+  "conditions": {
+    "at": "2026-12-18T09:28:51.132Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000
+  },
+  "n": 60,
+  "rows": [
+    {
+      "i": 0,
+      "at": 1797586131143,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 415,
+      "payToSuccessMs": 485,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x59bfaf929aea99551ef213b97491abc7f9e030b61b155e62fef61b147e42f9d1"
+    },
+    {
+      "i": 1,
+      "at": 1797586131898,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 474,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x22fe195f5546e85454c27e99c5110e4937798e37ccd2c9abf19f065ce3087816"
+    },
+    {
+      "i": 2,
+      "at": 1797586132642,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 418,
+      "payToSuccessMs": 465,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x228a7526a7218709724e05f461a9aa6a66720a68dd28f4845a15a733a3c18d2c"
+    },
+    {
+      "i": 3,
+      "at": 1797586133185,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 479,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x50182b815b895f33a62c1f46a47d3daec13851817a7ce6c97b1687c9f2a18a36"
+    },
+    {
+      "i": 4,
+      "at": 1797586133932,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 460,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x2b29bcf25745ef30ce6d8c0a9c11b05a5d7c8e629a8c5e7a1d0dcd5d3f045f92"
+    },
+    {
+      "i": 5,
+      "at": 1797586134473,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 464,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x1c27b1344ee96f539c8a175f8250e56e466ad5e0eeb41ce849affc486d6a45f6"
+    },
+    {
+      "i": 6,
+      "at": 1797586135210,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 462,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x584b3da53ad71cbb1097f263f8733b31c83b4930e82e53e9ed5cbecb294c1175"
+    },
+    {
+      "i": 7,
+      "at": 1797586135748,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 466,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xbad16f531dd5402cd2dee23649e5d0264304e644b7111abf1d8df92822c41931"
+    },
+    {
+      "i": 8,
+      "at": 1797586136491,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 418,
+      "payToSuccessMs": 447,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x2dc6d775a8286371ca126c57fece70b694cb180dbb5364caff295d49b3831ff8"
+    },
+    {
+      "i": 9,
+      "at": 1797586137023,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 413,
+      "payToSuccessMs": 464,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xddc6900efb323544493d0ab7a27e8dedf7d4859ee88b5ee6d5dd80c0caa0114e"
+    },
+    {
+      "i": 10,
+      "at": 1797586137756,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 412,
+      "payToSuccessMs": 477,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x6dbe42abb49c9c706b834cfc8c8019fdb05fec766f0f780f1f0edb43e373b07c"
+    },
+    {
+      "i": 11,
+      "at": 1797586138486,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 423,
+      "payToSuccessMs": 456,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x6d643b27b4f201966e9deb014bed353948d663df49134ff48ba58f6f9d280ff0"
+    },
+    {
+      "i": 12,
+      "at": 1797586139026,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 453,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x260b32e38225b2d95cc0f45fafa72d678fdd9c75125e5d6713376cb86a45c36a"
+    },
+    {
+      "i": 13,
+      "at": 1797586139560,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 416,
+      "payToSuccessMs": 467,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xddf3c36b0d2a2a80b52edd444e0fde9a5a4695329075d5a78ac10dd6b0181554"
+    },
+    {
+      "i": 14,
+      "at": 1797586140303,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 418,
+      "payToSuccessMs": 467,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xce687373d6616da19f0ceffceb33f978572559c86fba726086ae6db081782789"
+    },
+    {
+      "i": 15,
+      "at": 1797586141046,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 420,
+      "payToSuccessMs": 462,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x32c7bf233c41e8026c59819f827057406038dcb01da4c123e5980cfc0102996e"
+    },
+    {
+      "i": 16,
+      "at": 1797586141581,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 418,
+      "payToSuccessMs": 480,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x0e0bcb2c5083c87e6b1ca6f4f61b8da33a98b7636822c59841b81b7a891463a0"
+    },
+    {
+      "i": 17,
+      "at": 1797586142318,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 413,
+      "payToSuccessMs": 471,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xbad061130b7f122f67a8d9783d9612ae3c12bf131ae8d867f860fb576a5141df"
+    },
+    {
+      "i": 18,
+      "at": 1797586143051,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 414,
+      "payToSuccessMs": 474,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x1815fad9506bd94ba329af55817307ee1cd8ec5886f62a770565f1efd9e74485"
+    },
+    {
+      "i": 19,
+      "at": 1797586143787,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 464,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x947198343807c8f8bc899fc6fe3ff8a13213846d8a8be1b7c106b1df8b4a809f"
+    },
+    {
+      "i": 20,
+      "at": 1797586144321,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 460,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xc24b1dd7298dd29e5f52944c8999f66b3763cf1e0f6231b397fc2a06a4013b40"
+    },
+    {
+      "i": 21,
+      "at": 1797586144850,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 415,
+      "payToSuccessMs": 474,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xee4cc99030ae4d837ef473d34320cb2960efbcf59a98b9f173127cf6c0311b5b"
+    },
+    {
+      "i": 22,
+      "at": 1797586145585,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 422,
+      "payToSuccessMs": 473,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xdd7fe34c8a0829f72217222a0123279d2ee8bcea88a163e79fc14040c73f58ab"
+    },
+    {
+      "i": 23,
+      "at": 1797586146329,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 424,
+      "payToSuccessMs": 473,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x90f7d55676536b21da9b6bfa80a8487b0c6dda1d84e7f8f483b9f473f8381dfc"
+    },
+    {
+      "i": 24,
+      "at": 1797586146872,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 478,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xb523025517196204434b3c6aa1dfc151411fa4a1edd6f13c1b3bd61ff63b5378"
+    },
+    {
+      "i": 25,
+      "at": 1797586147614,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 463,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xde74c55172529999b1099398698fa484a7dc5023aebf487298ab1717e27914d8"
+    },
+    {
+      "i": 26,
+      "at": 1797586148352,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 420,
+      "payToSuccessMs": 448,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x1ff3cd2f95f98df6ae006367efac3813ee5a0f5c751f130d53383226d5cf8c16"
+    },
+    {
+      "i": 27,
+      "at": 1797586148886,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 418,
+      "payToSuccessMs": 454,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xd6ecbe50a944b5e7b164437057a2855e1186b96ff1a2d25453991f8120ef0660"
+    },
+    {
+      "i": 28,
+      "at": 1797586149422,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 423,
+      "payToSuccessMs": 471,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xd0e4fa3821fb38462d172bb4904dc3a130e449c5371088bc832184f227a6c67d"
+    },
+    {
+      "i": 29,
+      "at": 1797586149961,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 503,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xecf8e957ad0feededffb2b2ecab6f709b58238fae43c439b730cb8bac487c4ee"
+    },
+    {
+      "i": 30,
+      "at": 1797586150701,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 454,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xee4b7d3cb39f5b96f53ae6ad2c9452dc65a4a1ac7654c9de86662b90e0e45295"
+    },
+    {
+      "i": 31,
+      "at": 1797586151235,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 455,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x485d1a6241899b01df88789b43cfffe7228d1ac2d5eab45ca99effd4d374fbc7"
+    },
+    {
+      "i": 32,
+      "at": 1797586151772,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 420,
+      "payToSuccessMs": 456,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xe8c3b0fd0a52da56755ac8b3d3d0a0da97ebe4df56b59bf9ba2f33dea75b6616"
+    },
+    {
+      "i": 33,
+      "at": 1797586152311,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 462,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x04d8149c88bf90cec8e577cb72efba863eeae5389c1067f67b36b87cae89d855"
+    },
+    {
+      "i": 34,
+      "at": 1797586152846,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 420,
+      "payToSuccessMs": 457,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x7e4b1caf552e2bc3a6096bf2be23473357e805f008a87ab64a52ec894eb75150"
+    },
+    {
+      "i": 35,
+      "at": 1797586153384,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 423,
+      "payToSuccessMs": 465,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x2d4e34efdd78d848a9d6a6c6587c05e607e6710d3bf8ab0ae9882a17e6ff0837"
+    },
+    {
+      "i": 36,
+      "at": 1797586153922,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 420,
+      "payToSuccessMs": 466,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x08a080cf7b734595639066e7c0c09271314bd8a1c3bb160c32a3d4af8d888619"
+    },
+    {
+      "i": 37,
+      "at": 1797586154454,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 422,
+      "payToSuccessMs": 460,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x9ab0e4477fa6d7a17ad4fdc27eb2854da28fcc9cba5f6403ce3075455d88bccc"
+    },
+    {
+      "i": 38,
+      "at": 1797586154988,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 489,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x6d0ea20e22f62caf11e95a60b07f2bbb475207c5216d171db1134fe06af34bd2"
+    },
+    {
+      "i": 39,
+      "at": 1797586155726,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 449,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x05df02b4be9cf2a05a3bb3a018eace1de062ba6f5cf52ac30c6b48d96b4c964f"
+    },
+    {
+      "i": 40,
+      "at": 1797586156270,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 415,
+      "payToSuccessMs": 468,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xc787ec53205581ab51a6ffe262f4dbbb3bb7b9b13f7f817ea42d06c7f18b3dac"
+    },
+    {
+      "i": 41,
+      "at": 1797586156802,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 418,
+      "payToSuccessMs": 468,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x7d62476acd2d1b0d89b2e9f5c70d4ef73503468265812d4c23b0c0a0942c9df4"
+    },
+    {
+      "i": 42,
+      "at": 1797586157544,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 425,
+      "payToSuccessMs": 479,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x895caa00f615e37d833e344852015ebbe0911f241cecbcba7c025d66fa1e2e8d"
+    },
+    {
+      "i": 43,
+      "at": 1797586158292,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 4840,
+      "payToSuccessMs": 8993,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xc1a8b4d35c58b7bdd4efb224e48d0ccd3059513d1c95b8f048402f9bc32f007e"
+    },
+    {
+      "i": 44,
+      "at": 1797586167354,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 848,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xc151cba6478879c99be4e0b05e4e3abaa9384e3673e674ee42abca447b63a506"
+    },
+    {
+      "i": 45,
+      "at": 1797586168305,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 864,
+      "payToSuccessMs": 980,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xadb668a451648b8f33922ccfe325f75cd1fdae7baaf31e32a734662a8a7f85c4"
+    },
+    {
+      "i": 46,
+      "at": 1797586169388,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 411,
+      "payToSuccessMs": 419,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x001877bc0821ad63f8716f965b3636f531870700fd7c998388d578194aae9afc"
+    },
+    {
+      "i": 47,
+      "at": 1797586169918,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 467,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x206b7ac1137a2db84ccdec70bcd5d7b4992827cdd0e46abaa29e6b31273819e2"
+    },
+    {
+      "i": 48,
+      "at": 1797586170453,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 463,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x1e128ee32cea4d8652cde0a2bb5fe312c9b0c4d4173965fbe7c462a5698c6352"
+    },
+    {
+      "i": 49,
+      "at": 1797586170993,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 467,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xd438b90a09da2c625064212ec3afa9e36d3f6c8109cdee106f8d342f1dcf2377"
+    },
+    {
+      "i": 50,
+      "at": 1797586171731,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 416,
+      "payToSuccessMs": 473,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xd2f816e76442e27eddef49f46e8cc4284a4f448335a1236fbce8aa95514d85d4"
+    },
+    {
+      "i": 51,
+      "at": 1797586172468,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 421,
+      "payToSuccessMs": 449,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x0b2f4777fcd8f86ff7fc827550ea6a22c551284d1b600b145e41405d0b3ccb9e"
+    },
+    {
+      "i": 52,
+      "at": 1797586173012,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 315,
+      "payToSuccessMs": 415,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x711a754dfd8b537dc7304b510df2cb0a08e86557c944384f849ce1639f952465"
+    },
+    {
+      "i": 53,
+      "at": 1797586173647,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 309,
+      "payToSuccessMs": 402,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x438987e8bbe7f21dddfb47e0f0de04e786af75a0cdb799fe48e3829074b04339"
+    },
+    {
+      "i": 54,
+      "at": 1797586174269,
+      "payer": "motorist-1",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 308,
+      "payToSuccessMs": 403,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x23ff85b6e79d4fcb213c572825af08502367985c5a282e790ac78d27b9f6ea6f"
+    },
+    {
+      "i": 55,
+      "at": 1797586174894,
+      "payer": "motorist-2",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 416,
+      "payToSuccessMs": 450,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x217d8d6abf87769e5fa8b396d5efaf50330190e6abd60a29b59fe536a9bd9818"
+    },
+    {
+      "i": 56,
+      "at": 1797586175427,
+      "payer": "motorist-1",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 415,
+      "payToSuccessMs": 459,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-1": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x7e3a3b6c284331df5682078c22a264be047b40ab43e325f5d254534ef8b9705b"
+    },
+    {
+      "i": 57,
+      "at": 1797586175962,
+      "payer": "motorist-2",
+      "attendant": "attendant-a",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 417,
+      "payToSuccessMs": 468,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-2": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-a": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0x36e48c673ce875ff9404c97af8176a154c258d007ed6074e70276c4cd4c2b42e"
+    },
+    {
+      "i": 58,
+      "at": 1797586176701,
+      "payer": "motorist-1",
+      "attendant": "attendant-b",
+      "tariff": 2000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 422,
+      "payToSuccessMs": 459,
+      "expected": {
+        "attendant": 800,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000
+      },
+      "deltas": {
+        "motorist-1": -2000,
+        "hub": 0,
+        "supervisor": 200,
+        "city": 1000,
+        "attendant-b": 800
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xd8318811d28f5788b79dc6dc07455b9eff8baba243198575f47d1b16835c0b54"
+    },
+    {
+      "i": 59,
+      "at": 1797586177243,
+      "payer": "motorist-2",
+      "attendant": "attendant-c",
+      "tariff": 5000,
+      "ok": true,
+      "status": "Success",
+      "error": null,
+      "scanToPaidMs": 419,
+      "payToSuccessMs": 447,
+      "expected": {
+        "attendant": 2000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500
+      },
+      "deltas": {
+        "motorist-2": -5000,
+        "hub": 0,
+        "supervisor": 500,
+        "city": 2500,
+        "attendant-c": 2000
+      },
+      "exact": true,
+      "overcharge": 0,
+      "hash": "0xb71e5e790fc90b6142bab1ab7e68918d2fac21fecd288707cdb73f92c2ce238e"
+    }
+  ],
+  "rebalances": []
+}
