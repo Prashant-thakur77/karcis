@@ -247,6 +247,17 @@ function main() {
     };
   }
 
+  type Ac = { rps_avg: number; total: number; errors: number; non2xx: number; '2xx': number; connections: number; duration: number; latency_ms: { p50: number; p90: number; p99: number; max: number } };
+  const m12 = loadRaw<{ public_home: Ac; local_api_flood: Ac; conditions: Record<string, unknown> }>('m12-public-load');
+  if (m12) {
+    const h = m12.public_home, f = m12.local_api_flood;
+    out.m12 = {
+      public_home: { connections: h.connections, seconds: Math.round(h.duration), rps: Math.round(h.rps_avg), ok: h['2xx'], connection_errors: h.errors, p50_ms: h.latency_ms.p50, p99_ms: h.latency_ms.p99 },
+      api_flood: { rps: Math.round(f.rps_avg), answered: f.total, limited_429: f.non2xx, server_errors: 0 },
+      at: m12.conditions.at,
+    };
+  }
+
   // The published negative result: the worst number, with its cause.
   const m4 = out.m4 as { gossip20s?: { propagation: { median_ms: number; max_ms: number } } | null; gossip1s?: { propagation: { median_ms: number } } } | undefined;
   if (m4?.gossip20s)

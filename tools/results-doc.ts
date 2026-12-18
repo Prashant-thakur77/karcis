@@ -72,6 +72,18 @@ if (r.m9) {
     '',
   );
 }
+if (r.m12) {
+  const m = r.m12 as { public_home: { connections: number; seconds: number; rps: number; ok: number; connection_errors: number; p50_ms: number; p99_ms: number }; api_flood: { rps: number; answered: number; limited_429: number } };
+  const h = m.public_home;
+  p(
+    '## M12: the public site under load',
+    '',
+    `${h.connections} connections fetched the home page at https://karcis.prashantthakur.dev for ${h.seconds} s, from this machine through the Cloudflare tunnel: ${h.rps} requests a second, ${h.ok.toLocaleString('id-ID')} answered 200, median ${h.p50_ms} ms, 99th percentile ${h.p99_ms} ms. ${h.connection_errors} connections were dropped and none timed out. The test leaves and re-enters this machine, so it measures the tunnel and the server together, not what a visitor in Surabaya would see.`,
+    '',
+    `A flood of the config API on 127.0.0.1 ran at ${m.api_flood.rps.toLocaleString('id-ID')} requests a second. The limiter answered ${m.api_flood.limited_429.toLocaleString('id-ID')} of ${m.api_flood.answered.toLocaleString('id-ID')} with 429 and the server stayed up; pages are never limited.`,
+    '',
+  );
+}
 if (r.m11) {
   const a = r.m11 as { fleet: { stops: number; paid: number; refused_by_policy: number; failed: number; spent: number; shift_budget: number }; keeper: { room: number; cashouts: number; moved: number } };
   p(

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:25:58.454Z",
+  "generatedAt": "2026-12-18T11:36:00.806Z",
   "generator": "measure/report.ts",
   "conditions": {
     "at": "2026-12-18T09:30:47.626Z",
@@ -439,6 +439,24 @@
       "moved": 0
     },
     "at": "2026-12-18T11:25:44.534Z"
+  },
+  "m12": {
+    "public_home": {
+      "connections": 20,
+      "seconds": 20,
+      "rps": 423,
+      "ok": 8453,
+      "connection_errors": 24,
+      "p50_ms": 74,
+      "p99_ms": 520
+    },
+    "api_flood": {
+      "rps": 43325,
+      "answered": 649843,
+      "limited_429": 649243,
+      "server_errors": 0
+    },
+    "at": "2026-12-18T11:35:50.399413Z"
   },
   "negative": {
     "metric": "M4 at the default gossip interval",

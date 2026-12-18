@@ -1,0 +1,41 @@
+{
+ "conditions": {
+  "at": "2026-12-18T11:35:50.399413Z",
+  "tool": "autocannon 8",
+  "from": "the host machine itself, through the Cloudflare tunnel for the public URL"
+ },
+ "public_home": {
+  "url": "https://karcis.prashantthakur.dev/",
+  "connections": 20,
+  "duration": 20.02,
+  "errors": 24,
+  "timeouts": 0,
+  "non2xx": 0,
+  "rps_avg": 422.65,
+  "total": 8453,
+  "latency_ms": {
+   "p50": 74,
+   "p90": 160,
+   "p99": 520,
+   "max": 1904
+  },
+  "2xx": 8453
+ },
+ "local_api_flood": {
+  "url": "http://127.0.0.1:8787/api/config",
+  "connections": 20,
+  "duration": 15.01,
+  "errors": 0,
+  "timeouts": 0,
+  "non2xx": 649243,
+  "rps_avg": 43324.8,
+  "total": 649843,
+  "latency_ms": {
+   "p50": 0,
+   "p90": 0,
+   "p99": 1,
+   "max": 12
+  },
+  "2xx": 600
+ }
+}
