@@ -91,3 +91,7 @@ Fiber charges each hop `ceil(rate × amount_to_forward / 1,000,000)`. A forwarde
 Between 2 and 8 parties, whole percents that add up to 100, recipient share above 0. Amounts are integers in the token's smallest unit.
 
 A hosted version of `planSplit` is at `https://karcis.prashantthakur.dev/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40`.
+
+## Licence
+
+MIT
