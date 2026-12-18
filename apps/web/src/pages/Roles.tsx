@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, ApiError, EXPLORER_TX, matchCode, outpointTx, rp, short, useEvents, useLive, wib, ROLE_LABEL, type Point, type Receipt, type Split } from '../api';
 import { QrSheet } from '../vest';
+import { DISPUTE_STATUS, REASON_LABEL, type Dispute } from '../disputes';
 import { Feed, Kpi, MockBadge, SplitBar, SplitLegend, Waiting } from '../components';
 import { useT } from '../i18n';
 
@@ -599,14 +600,12 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           </table>
         </div>
         {!compact && (
-          <div className="row" style={{ marginTop: 10 }}>
-            <a className="btn ghost" href="/api/city/audit.csv">
-              Download audit CSV
-            </a>
-          </div>
+          <AuditExport />
         )}
       </div>
       )}
+
+      {!compact && <DisputeQueue />}
 
       {!compact && (
         <>
@@ -661,6 +660,105 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/** The city's queue of motorist reports. A refund sends each share back to the hub over Fiber at fee 0. */
+function DisputeQueue() {
+  const { data, reload } = useLive<{ disputes: (Dispute & { receipt: Receipt | null })[] }>('/disputes', 10_000);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  async function act(id: number, action: 'refund' | 'reject') {
+    setBusy(id);
+    setMsg(null);
+    try {
+      const d = await api<Dispute>(`/disputes/${id}/resolve`, { action });
+      setMsg(`Dispute ${id}: ${DISPUTE_STATUS[d.status] ?? d.status}.`);
+      reload();
+    } catch (e) {
+      setMsg((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  const list = data?.disputes ?? [];
+  const open = list.filter((d) => d.status === 'open');
+  return (
+    <div className="card stack">
+      <div className="row between wrap">
+        <h3 style={{ margin: 0 }}>Motorist reports {open.length > 0 && <span className="badge warn">{open.length} open</span>}</h3>
+        <MockBadge>bank refund mocked</MockBadge>
+      </div>
+      <div className="small muted">
+        A motorist reports a problem from the receipt. Refund sends the attendant&apos;s, the city&apos;s and the supervisor&apos;s shares back to the hub as real Fiber payments at fee
+        0; the bank then returns the fare to the motorist (simulated here). Every decision goes into the audit ledger.
+      </div>
+      {list.length === 0 && <div className="small muted">No reports yet.</div>}
+      {list.slice(0, 12).map((d) => (
+        <div key={d.id} className="dispute-row">
+          <div>
+            <a href={`/receipts/${d.paymentHash}`} className="mono">
+              {matchCode(d.paymentHash)}
+            </a>{' '}
+            · {d.receipt ? `${d.receipt.pointId} · ${rp(d.receipt.tariff)} · ${wib(d.receipt.startedAt)}` : ''}
+            <div className="small">{REASON_LABEL[d.reason] ?? d.reason}</div>
+            {d.note && <div className="small muted">“{d.note}”</div>}
+            {d.resolution?.legs && (
+              <div className="small muted">
+                {d.resolution.legs.map((l) => `${ROLE_LABEL[l.from] ?? l.from} ${rp(l.amount)} ${l.status}`).join(' · ')}
+              </div>
+            )}
+          </div>
+          {d.status === 'open' ? (
+            <div className="row wrap">
+              <button className="btn" disabled={busy !== null} onClick={() => act(d.id, 'refund')}>
+                {busy === d.id ? <span className="spinner" /> : null} Refund
+              </button>
+              <button className="btn ghost" disabled={busy !== null} onClick={() => act(d.id, 'reject')}>
+                Reject
+              </button>
+            </div>
+          ) : (
+            <span className={`badge ${d.status === 'refunded' ? 'ok' : d.status === 'rejected' ? 'bad' : 'warn'}`}>{DISPUTE_STATUS[d.status]?.split(' · ')[1] ?? d.status}</span>
+          )}
+        </div>
+      ))}
+      {msg && <div className="banner info small">{msg}</div>}
+    </div>
+  );
+}
+
+/** Exports for the city's books and the audit board: a full ledger and a per-day, per-point summary, for any WIB date range. */
+function AuditExport() {
+  const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  const [from, setFrom] = useState(new Date(Date.now() + 7 * 3_600_000 - 6 * 86_400_000).toISOString().slice(0, 10));
+  const [to, setTo] = useState(today);
+  const q = `?from=${from}&to=${to}`;
+  return (
+    <div className="stack" style={{ marginTop: 12 }}>
+      <div className="row wrap" style={{ gap: 12, alignItems: 'flex-end' }}>
+        <label className="field">
+          From (WIB)
+          <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="field">
+          To (WIB)
+          <input type="date" value={to} min={from} max={today} onChange={(e) => setTo(e.target.value)} />
+        </label>
+      </div>
+      <div className="row wrap">
+        <a className="btn ghost" href={`/api/city/audit.csv${q}`} download>
+          Audit ledger (CSV)
+        </a>
+        <a className="btn ghost" href={`/api/city/daily.csv${q}`} download>
+          Daily totals per point (CSV)
+        </a>
+      </div>
+      <div className="small muted">
+        The ledger lists every paid and failed payment, every cash-out and redemption, and every regulation change, with WIB and UTC times. Each payment line carries its hash, so
+        an auditor can open the public receipt and the funding transactions on the CKB explorer.
+      </div>
     </div>
   );
 }

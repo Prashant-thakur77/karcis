@@ -1,10 +1,11 @@
 import { StoryHead } from './Story';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { matchCode, rp, short, useEvents, useLive, wib, type Config, type Receipt } from '../api';
+import { api, matchCode, rp, short, useEvents, useLive, wib, type Config, type Receipt } from '../api';
 import { Phone, ReceiptCard, RouteDiagram, StatusBadge, Waiting } from '../components';
 import Wallet from './Wallet';
 import { VestCard } from '../vest';
+import { DISPUTE_STATUS, REASON_LABEL, type Dispute } from '../disputes';
 import { AttendantPage, CityPage, SupervisorPage } from './Roles';
 
 export function ReceiptsPage() {
@@ -58,7 +59,7 @@ export function ReceiptsPage() {
 
 export function ReceiptPage() {
   const { hash } = useParams();
-  const { data, error } = useLive<{ receipt: Receipt; nodes: { role: string; pubkey: string | null }[] }>(`/receipts/${hash}`, 10_000);
+  const { data, error, reload } = useLive<{ receipt: Receipt; nodes: { role: string; pubkey: string | null }[]; dispute?: Dispute | null }>(`/receipts/${hash}`, 10_000);
   if (!data) return <Waiting error={error} title="Receipt" notFound={/not.?found/i.test(error ?? '')} />;
   const r = data.receipt;
   const ok = r.status === 'Success';
@@ -105,10 +106,80 @@ export function ReceiptPage() {
           </button>
         </div>
       </div>
+      {ok && <DisputeBox hash={r.paymentHash} dispute={data.dispute ?? null} onChange={reload} />}
       <ReceiptCard r={r} nodes={data.nodes} />
       <div className="card">
         <h3>Inside the payment</h3>
         <RouteDiagram tariff={data.receipt.tariff} shares={data.receipt.shares} pulseKey={data.receipt.paymentHash} />
+      </div>
+    </div>
+  );
+}
+
+/** A motorist reports a problem with a paid payment; the city decides on its console. */
+function DisputeBox({ hash, dispute, onChange }: { hash: string; dispute: Dispute | null; onChange: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('not_recognised');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (dispute)
+    return (
+      <div className={`banner ${dispute.status === 'refunded' ? 'ok' : dispute.status === 'rejected' ? 'bad' : 'warn'}`} role="status">
+        <b>{DISPUTE_STATUS[dispute.status] ?? dispute.status}</b> · {REASON_LABEL[dispute.reason] ?? dispute.reason}
+        {dispute.status === 'refunded' && dispute.resolution?.bank && (
+          <div className="small">
+            Each share went back to the bank&apos;s node over Fiber; the bank transfer of {rp(dispute.resolution.bank.amount)} to you is simulated in this demo.
+          </div>
+        )}
+      </div>
+    );
+  if (!open)
+    return (
+      <div>
+        <button className="btn ghost" onClick={() => setOpen(true)}>
+          Laporkan masalah · Report a problem
+        </button>
+      </div>
+    );
+  async function send() {
+    setBusy(true);
+    setErr(null);
+    try {
+      await api('/disputes', { paymentHash: hash, reason, note: note || undefined });
+      onChange();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="card stack">
+      <h3 style={{ margin: 0 }}>Laporkan masalah · Report a problem</h3>
+      <label className="field">
+        Apa yang salah? · What went wrong?
+        <select value={reason} onChange={(e) => setReason(e.target.value)}>
+          {Object.entries(REASON_LABEL).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        Catatan (opsional) · Note (optional)
+        <textarea maxLength={300} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      <div className="small muted">The city sees this with the receipt and the match code. If it refunds, each share is sent back over Fiber and you get a public record of it here.</div>
+      {err && <div className="banner bad small">{err}</div>}
+      <div className="row wrap">
+        <button className="btn primary" disabled={busy} onClick={send}>
+          {busy ? <span className="spinner" /> : null} Kirim · Send
+        </button>
+        <button className="btn ghost" onClick={() => setOpen(false)}>
+          Batal · Cancel
+        </button>
       </div>
     </div>
   );

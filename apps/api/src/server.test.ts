@@ -190,6 +190,38 @@ describe('income statement', () => {
   });
 });
 
+describe('city audit', () => {
+  it('the ledger has WIB and UTC times and takes a WIB date range', async () => {
+    const r = await app.inject('/api/city/audit.csv?from=2026-12-01&to=2026-12-18');
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['content-disposition']).toContain('karcis-audit-2026-12-01-to-2026-12-18.csv');
+    expect(r.body.split('\n')[0]).toBe('time_wib,time_utc,record,ref,point,attendant,vehicle,amount,attendant_share,city_share,supervisor_share,split,status,quota_met,scan_to_paid_ms,exact,note');
+  });
+  it('a regulation change appears in the ledger', async () => {
+    const body = (await app.inject('/api/city/audit.csv')).body;
+    expect(body).toMatch(/,split_change,v\d+,/);
+  });
+  it('the daily summary has one header line and refuses a malformed date', async () => {
+    const r = await app.inject('/api/city/daily.csv');
+    expect(r.statusCode).toBe(200);
+    expect(r.body.split('\n')[0]).toBe('day_wib,point,payments,motorbikes,cars,takings,attendant_share,city_share,supervisor_share,failed_attempts');
+    expect((await app.inject('/api/city/daily.csv?from=18-12-2026')).statusCode).toBe(400);
+  });
+});
+
+describe('disputes', () => {
+  it('a report on an unknown payment is a 404, a made-up reason a 400', async () => {
+    expect((await post('/api/disputes', { paymentHash: '0x' + '0'.repeat(64), reason: 'other' })).statusCode).toBe(404);
+    expect((await post('/api/disputes', { paymentHash: '0x' + '0'.repeat(64), reason: 'because' })).statusCode).toBe(400);
+  });
+  it('the queue lists disputes and resolving an unknown one is a 404', async () => {
+    const r = await app.inject('/api/disputes');
+    expect(r.statusCode).toBe(200);
+    expect(Array.isArray(r.json().disputes)).toBe(true);
+    expect((await post('/api/disputes/999999/resolve', { action: 'reject' })).statusCode).toBe(404);
+  });
+});
+
 describe('shared demo', () => {
   it('a valid split change is scheduled with a reset time 15 minutes after it takes effect', async () => {
     const r = await post('/api/city/split', { city: 40, attendant: 50, supervisor: 10, effectiveInSec: 0 });

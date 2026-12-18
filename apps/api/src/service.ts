@@ -340,15 +340,73 @@ export class Karcis extends EventEmitter {
     return (this.db.prepare(`SELECT COUNT(*) AS n FROM payments WHERE status = 'Success'`).get() as { n: number }).n;
   }
 
-  auditCsv(): string {
-    const rows = this.receipts(100_000).filter((r) => r.status === 'Success');
-    const head = 'time_utc,payment_hash,point,attendant,vehicle,tariff,attendant_share,city_share,supervisor_share,split_version,quota_met,scan_to_paid_ms,exact';
-    return [
-      head,
-      ...rows.map((r) =>
-        [new Date(r.startedAt ?? 0).toISOString(), r.paymentHash, r.pointId, r.attendant, r.vehicleClass, r.tariff, r.shares.attendant, r.shares.city, r.shares.supervisor, r.splitVersion, r.quotaMet ? 1 : 0, r.scanToPaidMs ?? '', r.exact ? 1 : 0].join(','),
-      ),
-    ].join('\n');
+  /**
+   * The city's audit ledger: every payment (paid or failed), every cash-out and redemption, and every regulation change,
+   * in time order, with Surabaya (WIB) and UTC times. `from` and `to` are WIB days (YYYY-MM-DD), both inclusive.
+   */
+  auditCsv(from?: string, to?: string): string {
+    const lo = from ? Date.parse(`${from}T00:00:00+07:00`) : 0;
+    const hi = to ? Date.parse(`${to}T00:00:00+07:00`) + 86_400_000 : Infinity;
+    const inRange = (t: number | null | undefined) => (t ?? 0) >= lo && (t ?? 0) < hi;
+    const wibTime = (t: number) => new Date(t + 7 * 3_600_000).toISOString().replace('T', ' ').slice(0, 19);
+    const cell = (v: unknown) => {
+      const x = v === null || v === undefined ? '' : String(v);
+      return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x;
+    };
+    type Line = { t: number; cols: unknown[] };
+    const lines: Line[] = [];
+    for (const r of this.receipts(100_000)) {
+      if (r.status === 'Scanned' || !inRange(r.startedAt)) continue;
+      const ok = r.status === 'Success';
+      lines.push({
+        t: r.startedAt ?? 0,
+        cols: [ok ? 'payment' : 'payment_failed', r.paymentHash, r.pointId, r.attendant, r.vehicleClass, r.tariff, ok ? r.shares.attendant : 0, ok ? r.shares.city : 0, ok ? r.shares.supervisor : 0, `v${r.splitVersion}`, r.status, r.quotaMet ? 1 : 0, r.scanToPaidMs ?? '', ok ? (r.exact ? 1 : 0) : '', r.error ?? ''],
+      });
+    }
+    for (const x of this.db.prepare('SELECT * FROM transfers ORDER BY created_at').all() as Row[]) {
+      const t = x.created_at as number;
+      if (!inRange(t)) continue;
+      lines.push({ t, cols: [x.kind, x.hash, '', x.from_role, '', x.amount, '', '', '', '', x.status, '', '', '', 'to hub over Fiber at fee 0; bank leg mocked'] });
+    }
+    for (const x of this.db.prepare('SELECT * FROM splits ORDER BY version').all() as Row[]) {
+      const t = (x.applied_at as number | null) ?? (x.effective_at as number);
+      if (!inRange(t)) continue;
+      lines.push({ t, cols: ['split_change', `v${x.version}`, '', '', '', '', x.attendant, x.city, x.supervisor, `v${x.version}`, x.applied_at ? 'applied' : 'scheduled', '', '', '', 'share columns are percentages; set from the city console'] });
+    }
+    for (const x of this.db.prepare('SELECT * FROM disputes ORDER BY created_at').all() as Row[]) {
+      const t = (x.resolved_at as number | null) ?? (x.created_at as number);
+      if (!inRange(t)) continue;
+      lines.push({ t, cols: ['dispute', x.payment_hash, '', '', '', '', '', '', '', '', x.status, '', '', '', `reason ${x.reason}${x.note ? ': ' + String(x.note) : ''}` ] });
+    }
+    lines.sort((a, b) => a.t - b.t);
+    const head = 'time_wib,time_utc,record,ref,point,attendant,vehicle,amount,attendant_share,city_share,supervisor_share,split,status,quota_met,scan_to_paid_ms,exact,note';
+    return [head, ...lines.map((l) => [wibTime(l.t), new Date(l.t).toISOString(), ...l.cols].map(cell).join(','))].join('\n');
+  }
+
+  /** Paid takings per WIB day and point, for the city's reports. */
+  dailySummaryCsv(from?: string, to?: string): string {
+    const lo = from ? Date.parse(`${from}T00:00:00+07:00`) : 0;
+    const hi = to ? Date.parse(`${to}T00:00:00+07:00`) + 86_400_000 : Infinity;
+    const by = new Map<string, { day: string; point: string; payments: number; motorbikes: number; cars: number; takings: number; attendant: number; city: number; supervisor: number; failed: number }>();
+    for (const r of this.receipts(100_000)) {
+      const t = r.startedAt ?? 0;
+      if (r.status === 'Scanned' || t < lo || t >= hi) continue;
+      const day = new Date(t + 7 * 3_600_000).toISOString().slice(0, 10);
+      const k = `${day} ${r.pointId}`;
+      const e = by.get(k) ?? { day, point: r.pointId, payments: 0, motorbikes: 0, cars: 0, takings: 0, attendant: 0, city: 0, supervisor: 0, failed: 0 };
+      if (r.status === 'Success') {
+        e.payments++;
+        if (r.vehicleClass === 'car') e.cars++;
+        else e.motorbikes++;
+        e.takings += r.tariff;
+        e.attendant += Number(r.shares.attendant);
+        e.city += Number(r.shares.city);
+        e.supervisor += Number(r.shares.supervisor);
+      } else e.failed++;
+      by.set(k, e);
+    }
+    const rows = [...by.values()].sort((a, b) => a.day.localeCompare(b.day) || a.point.localeCompare(b.point));
+    return ['day_wib,point,payments,motorbikes,cars,takings,attendant_share,city_share,supervisor_share,failed_attempts', ...rows.map((e) => Object.values(e).join(','))].join('\n');
   }
 
   /**
@@ -457,7 +515,7 @@ export class Karcis extends EventEmitter {
    * supervisor -> hub) or city/supervisor redemption. Every reverse hop charges 0.
    * The bank transfer that would follow is mocked.
    */
-  async sendToHub(from: NodeRole, amount: number, kind: 'cashout' | 'redeem') {
+  async sendToHub(from: NodeRole, amount: number, kind: 'cashout' | 'redeem' | 'refund') {
     if (!Number.isInteger(amount) || amount <= 0) throw new KarcisError('bad_amount', 'amount must be a positive whole number');
     const room = await this.reverseRoom(from);
     if (room !== null && amount > room) {
@@ -481,6 +539,71 @@ export class Karcis extends EventEmitter {
       this.db.prepare("UPDATE transfers SET status = 'Failed', error = ?, done_at = ? WHERE hash = ?").run((e as Error).message, Date.now(), hash);
       throw new KarcisError('transfer_failed', explain((e as Error).message), 502);
     }
+  }
+
+  // ---------- disputes ----------
+
+  /** A motorist reports a problem with one paid payment. One report per payment. */
+  openDispute(paymentHash: string, reason: string, note?: string) {
+    const r = this.receipt(paymentHash);
+    if (!r) throw new KarcisError('not_found', 'receipt not found', 404);
+    if (r.status !== 'Success') throw new KarcisError('not_paid', 'Only a paid payment can be disputed. Nothing was charged for this one.', 409);
+    const existing = this.dispute(paymentHash);
+    if (existing) return existing;
+    this.db.prepare("INSERT INTO disputes (payment_hash, reason, note, status, created_at) VALUES (?, ?, ?, 'open', ?)").run(paymentHash, reason, note ?? null, Date.now());
+    const d = this.dispute(paymentHash)!;
+    this.emit('event', { type: 'dispute', id: d.id, status: 'open' });
+    return d;
+  }
+
+  dispute(paymentHash: string) {
+    const row = this.db.prepare('SELECT * FROM disputes WHERE payment_hash = ?').get(paymentHash) as Row | undefined;
+    return row ? shapeDispute(row) : null;
+  }
+
+  disputes(limit = 50) {
+    return (this.db.prepare('SELECT * FROM disputes ORDER BY created_at DESC LIMIT ?').all(limit) as Row[]).map((row) => {
+      const d = shapeDispute(row);
+      return { ...d, receipt: this.receipt(d.paymentHash) };
+    });
+  }
+
+  /**
+   * The city decides. A refund sends each party's share back to the hub as real Fiber payments at fee 0 (the reverse
+   * direction of the same channels); the bank's transfer to the motorist after that is simulated.
+   */
+  async resolveDispute(id: number, action: 'refund' | 'reject') {
+    const row = this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row | undefined;
+    if (!row) throw new KarcisError('not_found', 'dispute not found', 404);
+    const d = shapeDispute(row);
+    if (d.status !== 'open') return d;
+    if (action === 'reject') {
+      this.db.prepare("UPDATE disputes SET status = 'rejected', resolved_at = ?, resolution_json = ? WHERE id = ?").run(Date.now(), JSON.stringify({ action }), id);
+    } else {
+      const r = this.receipt(d.paymentHash)!;
+      const legs: { from: NodeRole; amount: number; status: string; hash?: string; error?: string }[] = [];
+      const parts: [NodeRole, number][] = [
+        [r.attendant as NodeRole, Number(r.shares.attendant)],
+        ['city', Number(r.shares.city)],
+        ['supervisor', Number(r.shares.supervisor)],
+      ];
+      for (const [from, amount] of parts) {
+        if (amount <= 0) continue;
+        try {
+          const x = await this.sendToHub(from, amount, 'refund');
+          legs.push({ from, amount, status: x.status, hash: x.hash, error: x.error });
+        } catch (e) {
+          legs.push({ from, amount, status: 'Failed', error: (e as Error).message });
+        }
+      }
+      const done = legs.every((l) => l.status === 'Success');
+      this.db
+        .prepare('UPDATE disputes SET status = ?, resolved_at = ?, resolution_json = ? WHERE id = ?')
+        .run(done ? 'refunded' : 'refund_partial', Date.now(), JSON.stringify({ action, legs, bank: { mocked: true, amount: r.tariff, to: r.payer } }), id);
+    }
+    const out = shapeDispute(this.db.prepare('SELECT * FROM disputes WHERE id = ?').get(id) as Row);
+    this.emit('event', { type: 'dispute', id, status: out.status });
+    return out;
   }
 
   /** What the reverse hops (city -> supervisor -> hub) can still forward for a transfer from `from`. */
@@ -609,6 +732,19 @@ async function roleOf(pubkey: string): Promise<NodeRole | null> {
   const r = (await roleOfPubkey(pubkey)) ?? null;
   roleCache.set(pubkey, r);
   return r;
+}
+
+function shapeDispute(r: Row) {
+  return {
+    id: r.id as number,
+    paymentHash: r.payment_hash as string,
+    reason: r.reason as string,
+    note: (r.note as string) ?? null,
+    status: r.status as string,
+    createdAt: r.created_at as number,
+    resolvedAt: (r.resolved_at as number) ?? null,
+    resolution: r.resolution_json ? (JSON.parse(r.resolution_json as string) as unknown) : null,
+  };
 }
 
 function shapeReceipt(r: Row) {

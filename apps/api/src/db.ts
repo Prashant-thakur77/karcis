@@ -76,6 +76,16 @@ export function openDb(path: string): DB {
       created_at INTEGER NOT NULL,
       done_at INTEGER
     );
+    CREATE TABLE IF NOT EXISTS disputes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      payment_hash TEXT NOT NULL UNIQUE,
+      reason TEXT NOT NULL,
+      note TEXT,
+      status TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      resolved_at INTEGER,
+      resolution_json TEXT
+    );
   `);
   return db;
 }

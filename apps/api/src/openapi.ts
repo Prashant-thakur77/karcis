@@ -58,6 +58,48 @@ export const OPENAPI = {
     '/api/attendant/{id}/statement.csv': { get: { summary: 'The statement as CSV, checkable on /verify', parameters: [att], responses: { '200': { description: 'CSV', content: { 'text/csv': {} } } } } },
     '/api/supervisor': { get: { summary: 'Supervisor view', responses: ok('Supervisor') } },
     '/api/city': { get: { summary: 'City view: split, history, per-point takings, liquidity', responses: ok('City') } },
+    '/api/city/audit.csv': {
+      get: {
+        summary: 'Audit ledger: paid and failed payments, cash-outs, redemptions, refunds, regulation changes and disputes, with WIB and UTC times',
+        parameters: [
+          { name: 'from', in: 'query', schema: { type: 'string', format: 'date' }, description: 'First WIB day, inclusive' },
+          { name: 'to', in: 'query', schema: { type: 'string', format: 'date' }, description: 'Last WIB day, inclusive' },
+        ],
+        responses: { '200': { description: 'CSV', content: { 'text/csv': {} } } },
+      },
+    },
+    '/api/city/daily.csv': { get: { summary: 'Paid takings per WIB day and point, same from/to range', responses: { '200': { description: 'CSV', content: { 'text/csv': {} } } } } },
+    '/api/disputes': {
+      get: { summary: "The city's queue of motorist reports", responses: ok('Disputes with their receipts') },
+      post: {
+        summary: 'Report a problem with a paid payment (one report per payment)',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['paymentHash', 'reason'],
+                properties: {
+                  paymentHash: { type: 'string' },
+                  reason: { type: 'string', enum: ['not_recognised', 'charged_twice', 'wrong_point', 'attendant_asked_cash', 'other'] },
+                  note: { type: 'string', maxLength: 300 },
+                },
+              },
+            },
+          },
+        },
+        responses: ok('The dispute'),
+      },
+    },
+    '/api/disputes/{id}/resolve': {
+      post: {
+        summary: 'Refund (each share back to the hub over Fiber at fee 0; the bank leg is mocked) or reject',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['action'], properties: { action: { type: 'string', enum: ['refund', 'reject'] } } } } } },
+        responses: ok('The dispute after the decision'),
+      },
+    },
     '/api/operator': { get: { summary: 'Nodes and route liquidity', responses: ok('Operator') } },
     '/api/liquidity': { get: { summary: 'Forward channels on the route with balances', responses: ok('Liquidity') } },
     '/api/agents': { get: { summary: 'Fleet and keeper agents', responses: ok('Agents') } },

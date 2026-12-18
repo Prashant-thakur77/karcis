@@ -834,3 +834,4 @@ label.field {
 @media (max-width: 520px) { .money-grid { grid-template-columns: 1fr 1fr; } .money-grid > :first-child { grid-column: 1 / -1; } }
 .match-box { border: 2px dashed var(--ink); border-radius: var(--radius); padding: 10px 14px; text-align: center; background: var(--card); }
 .match-code { font-size: 44px; font-weight: 800; letter-spacing: 0.18em; line-height: 1.1; }
+.dispute-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }

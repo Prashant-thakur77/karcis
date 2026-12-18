@@ -134,7 +134,20 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     const { hash } = z.object({ hash: z.string() }).parse(req.params);
     const r = k.receipt(hash);
     if (!r) throw new KarcisError('not_found', 'receipt not found', 404);
-    return { receipt: r, nodes: await k.nodeDirectory() };
+    return { receipt: r, nodes: await k.nodeDirectory(), dispute: k.dispute(hash) };
+  });
+
+  // ---- disputes: the motorist reports, the city decides ----
+  const REASONS = ['not_recognised', 'charged_twice', 'wrong_point', 'attendant_asked_cash', 'other'] as const;
+  app.post('/api/disputes', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
+    const b = z.object({ paymentHash: z.string().min(10).max(80), reason: z.enum(REASONS), note: z.string().max(300).optional() }).parse(req.body);
+    return k.openDispute(b.paymentHash, b.reason, b.note?.trim() || undefined);
+  });
+  app.get('/api/disputes', async () => ({ disputes: k.disputes(50) }));
+  app.post('/api/disputes/:id/resolve', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
+    const { id } = z.object({ id: z.coerce.number().int().positive() }).parse(req.params);
+    const b = z.object({ action: z.enum(['refund', 'reject']) }).parse(req.body);
+    return k.resolveDispute(id, b.action);
   });
 
   // ---- roles ----
@@ -155,7 +168,7 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
   app.get('/api/attendant/:id/statement.csv', async (req, reply) => {
     const { id } = z.object({ id: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]) }).parse(req.params);
     const { days } = z.object({ days: z.coerce.number().int().min(1).max(366).default(30) }).parse(req.query);
-    reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', `attachment; filename="karcis-statement-${id}.csv"`);
+    reply.header('cache-control', 'no-store').header('content-type', 'text/csv; charset=utf-8').header('content-disposition', `attachment; filename="karcis-statement-${id}.csv"`);
     return k.statementCsv(id, days);
   });
   app.get('/api/motorist/:id', async (req) => {
@@ -196,9 +209,16 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     const b = z.object({ from: z.enum(['city', 'supervisor']), amount: z.number().int().positive().max(2_000_000) }).parse(req.body);
     return k.sendToHub(b.from, b.amount, 'redeem');
   });
-  app.get('/api/city/audit.csv', async (_req, reply) => {
-    reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', 'attachment; filename="karcis-audit.csv"');
-    return k.auditCsv();
+  const dayRange = z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() });
+  app.get('/api/city/audit.csv', async (req, reply) => {
+    const q = dayRange.parse(req.query);
+    reply.header('cache-control', 'no-store').header('content-type', 'text/csv; charset=utf-8').header('content-disposition', `attachment; filename="karcis-audit${q.from ? '-' + q.from : ''}${q.to ? '-to-' + q.to : ''}.csv"`);
+    return k.auditCsv(q.from, q.to);
+  });
+  app.get('/api/city/daily.csv', async (req, reply) => {
+    const q = dayRange.parse(req.query);
+    reply.header('cache-control', 'no-store').header('content-type', 'text/csv; charset=utf-8').header('content-disposition', `attachment; filename="karcis-daily${q.from ? '-' + q.from : ''}${q.to ? '-to-' + q.to : ''}.csv"`);
+    return k.dailySummaryCsv(q.from, q.to);
   });
   app.get('/api/operator', async () => k.operatorView());
   app.get('/api/liquidity', async () => k.liquidity());
