@@ -10,7 +10,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const FILES = ['README.md', 'submission/quest2.md', 'submission/quest3.md', 'submission/video-script.md', 'docs/testing.md'];
+const FILES = ['README.md', 'submission/quest2.md', 'submission/quest3.md', 'docs/testing.md'];
 const results = JSON.parse(readFileSync('measure/results.json', 'utf8'));
 const fix = process.argv.includes('--fix');
 

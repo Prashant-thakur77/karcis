@@ -144,3 +144,13 @@ describe('income statement', () => {
     expect((await app.inject('/api/attendant/attendant-a/statement?days=367')).statusCode).toBe(400);
   });
 });
+
+describe('shared demo', () => {
+  it('a valid split change is scheduled with a reset time 15 minutes after it takes effect', async () => {
+    const r = await post('/api/city/split', { city: 40, attendant: 50, supervisor: 10, effectiveInSec: 0 });
+    // with no Fiber node running the change is only recorded; the city node applies it in the tick loop
+    expect(r.statusCode).toBe(200);
+    const b = r.json();
+    expect(b.resetsAt - b.effectiveAt).toBe(15 * 60_000);
+  });
+});

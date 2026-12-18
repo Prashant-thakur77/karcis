@@ -1,6 +1,6 @@
 # KARCIS
 
-KARCIS pays a street-parking attendant his share inside the motorist's own payment, so the city never holds his money and never has to pay him later. It runs on Fiber Network (fnn v0.10.1) on CKB testnet.
+KARCIS pays a street-parking attendant his share inside the motorist's own payment, so the city never holds his money and never has to pay him later. It runs on Fiber Network (fnn v0.10.1) on CKB testnet. In this build every node, the attendant's included, runs on one KARCIS server, and the token is a test stand-in for rupiah; [Live and mocked](#live-and-mocked) lists exactly what is real.
 
 Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account) · Receipts: https://karcis.prashantthakur.dev/receipts · Video: _link added at submission_
 
@@ -30,7 +30,7 @@ The same model runs elsewhere, so there is more than one buyer. Sidoarjo pays at
 
 The motorist scans the QR on the attendant's vest, sees how the Rp2,000 motorbike fee splits, and taps Pay. One Fiber payment travels motorist → hub → supervisor → city → attendant. The attendant's invoice is for his Rp800. The city's node charges a routing fee of 1,250,000 ppm on the hop it forwards (Rp1,000) and the supervisor's node charges 111,111 ppm on its hop (Rp200). Each share settles on its owner's node in the same payment, or the whole payment fails and nobody is charged.
 
-On held-out testnet runs, the attendant's invoice read Paid a median <!--k:headline.median_s-->0.42<!--/k--> s after the motorist pressed Pay (p95 <!--k:headline.p95_s-->0.42<!--/k--> s, <!--k:m1.runs.0.n-->300<!--/k--> payments, <!--k:m1.runs.0.success_rate-->100%<!--/k--> succeeded). Today that share arrives within 24 hours, after the agency has held it.
+On held-out testnet runs, the attendant's invoice read Paid a median <!--k:headline.median_s-->0.42<!--/k--> s after the wallet sent the payment (p95 <!--k:headline.p95_s-->0.42<!--/k--> s, <!--k:m1.runs.0.n-->300<!--/k--> payments, <!--k:m1.runs.0.success_rate-->100%<!--/k--> succeeded; timed from the wallet's `send_payment` call, all nodes on one machine). In the browser, the click on Pay to the Paid screen took under a second. Today that share arrives within 24 hours, after the agency has held it. The two are not the same kind of money yet: ours is a test token in a Fiber channel, theirs is rupiah in a bank account.
 
 The city's console changes the regulation. Set 40/50/10 and the city node calls `update_channel`; once the new fee reaches the wallet's graph, the next Rp5,000 car pays the attendant Rp2,500, the city Rp2,000 and the supervisor Rp500. There is also a quota mode for cities that charge attendants a fixed daily deposit (Bogor charges Rp120,000 to Rp480,000 a day): the city's fee stays on until the deposit is covered, then drops to 0 and the attendant keeps the city's share for the rest of the day.
 
@@ -47,7 +47,7 @@ The city's console changes the regulation. Set 40/50/10 and the city node calls 
 | Prepaid balance | `open_channel { one_way: true }` from the motorist to the hub | the motorist funds it; the unspent part returns on close |
 | Refill | attendant cash-out and city/supervisor redemption back to the hub at fee 0 | the same channels serve the next day |
 
-The arithmetic: Fiber charges `ceil(rate × amount / 1e6)` per hop, stacked from the recipient backwards. KARCIS rounds the rates down (`city% / attendant% × 1e6` and `supervisor% / (attendant% + city%) × 1e6`), so every party gets exactly its share. An exhaustive test over every whole-percent split and every tariff from Rp1,000 to Rp10,000 finds that a split is only inexact when the shares are not whole rupiah. Tables for every split Surabaya has used are in [docs/fee-math.md](docs/fee-math.md).
+The arithmetic: Fiber charges `ceil(rate × amount / 1e6)` per hop, stacked from the recipient backwards. KARCIS rounds the rates down (`city% / attendant% × 1e6` and `supervisor% / (attendant% + city%) × 1e6`), so every party gets exactly its share. In the 30-minute soak, 35 of 36 checked payments were exact; that run did not record per-hop balances, so the cause of the one mismatch is not known. An exhaustive test over every whole-percent split and every tariff from Rp1,000 to Rp10,000 finds that a split is only inexact when the shares are not whole rupiah. Tables for every split Surabaya has used are in [docs/fee-math.md](docs/fee-math.md).
 
 KARCIS never pays with `send_payment_with_router`. It has no fee parameters, so it uses the default 0.5% budget, and on this route it fails with "max_fee_amount is too low for selected route". `scripts/phase2.ts` keeps that failure as a test. More in [docs/architecture.md](docs/architecture.md).
 
@@ -168,6 +168,8 @@ Step-by-step, including measurements and recovery, in [docs/runbook.md](docs/run
 
 ## Known limitations
 
+- The public demo is one shared state with no logins: any visitor can change the split, run a cash-out or start an agent, and every judge sees the result. Write routes are rate-limited, and a changed split goes back to 50/40/10 after 15 minutes. A real deployment gives each role its own key and login.
+- Receipts list off-chain payment hashes. Fiber payments do not appear on the CKB explorer; only the channel funding transactions do, and those are linked.
 - All nodes run on one server in this build. Separate keys show separate parties, but whoever runs the server could use them. Attendants holding their own keys on their phones is the next step ([docs/threat-model.md](docs/threat-model.md)).
 - A fee change has to reach the payer's graph by gossip. At fnn's default 20 s interval that is slow; KARCIS runs at 1 s and wallets wait for it.
 - The city must pre-fund each attendant's channel with a day's takings, and every token channel locks CKB as cell capacity. The cash-out loop moves the money back, but this is a real operating cost.

@@ -159,7 +159,7 @@ async function m10() {
   saveRaw('m10', {
     conditions: await conditions(),
     ckbUsd: price,
-    ckbUsdSource: 'CKB price on 17 Dec 2026 used in the plan; re-check on submission day',
+    ckbUsdSource: 'CKB price on 17 Dec 2026 used in the plan',
     channels: rows,
     openChannels: open.length,
     lockedCkbOpen: open.reduce((s, r) => s + r.lockedCkb, 0),

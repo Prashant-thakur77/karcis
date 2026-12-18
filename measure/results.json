@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:36:00.806Z",
+  "generatedAt": "2026-12-18T11:46:46.119Z",
   "generator": "measure/report.ts",
   "conditions": {
     "at": "2026-12-18T09:30:47.626Z",
@@ -422,7 +422,7 @@
     "funding_fees_ckb_total": 0.0000957,
     "funding_fees_usd_total": 0,
     "ckb_usd": 0.00131,
-    "ckb_usd_source": "CKB price on 17 Dec 2026 used in the plan; re-check on submission day"
+    "ckb_usd_source": "CKB price on 17 Dec 2026 used in the plan"
   },
   "m11": {
     "fleet": {

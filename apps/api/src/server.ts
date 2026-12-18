@@ -19,6 +19,9 @@ const PORT = Number(process.env.PORT ?? 8787);
 const DB_PATH = process.env.KARCIS_DB ?? resolve(process.cwd(), '.data/karcis.sqlite');
 const WEB_DIST = process.env.KARCIS_WEB_DIST ?? resolve(process.cwd(), 'apps/web/dist');
 
+const SPLIT_RESET_MS = 15 * 60_000;
+let splitReset: ReturnType<typeof setTimeout> | undefined;
+
 export async function build(k = new Karcis(openDb(DB_PATH))) {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'info' }, trustProxy: true });
   // Only the API is limited: pages, scripts, fonts and images must never be refused to a visitor clicking around.
@@ -134,7 +137,25 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
     const b = z
       .object({ city: z.number().int().min(0).max(99), attendant: z.number().int().min(1).max(100), supervisor: z.number().int().min(0).max(99), effectiveInSec: z.number().int().min(0).max(3600).default(0) })
       .parse(req.body);
-    return k.scheduleSplit({ city: b.city, attendant: b.attendant, supervisor: b.supervisor }, b.effectiveInSec);
+    const res = k.scheduleSplit({ city: b.city, attendant: b.attendant, supervisor: b.supervisor }, b.effectiveInSec);
+    // The public demo is shared by every visitor: a changed split goes back to the 2026 regulation after a while.
+    const plan = SPLITS.plan2026;
+    const isPlan = b.city === plan.city && b.attendant === plan.attendant && b.supervisor === plan.supervisor;
+    clearTimeout(splitReset);
+    if (isPlan || process.env.KARCIS_SPLIT_RESET === 'off') return res;
+    const resetsAt = res.effectiveAt + SPLIT_RESET_MS;
+    const reset = () => {
+      const c = k.currentSplit();
+      if (c.city === plan.city && c.attendant === plan.attendant && c.supervisor === plan.supervisor) return;
+      try {
+        k.scheduleSplit({ city: plan.city, attendant: plan.attendant, supervisor: plan.supervisor }, 0);
+      } catch {
+        splitReset = setTimeout(reset, 60_000); // a change is pending or the gossip budget is spent: try again shortly
+      }
+    };
+    splitReset = setTimeout(reset, resetsAt - Date.now());
+    splitReset.unref?.();
+    return { ...res, resetsAt };
   });
   app.post('/api/city/quota', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
     const b = z.object({ attendant: z.enum(ATTENDANTS as unknown as [Attendant, ...Attendant[]]), deposit: z.number().int().min(0), enabled: z.boolean() }).parse(req.body);

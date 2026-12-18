@@ -277,8 +277,9 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
     setBusy(true);
     setMsg(null);
     try {
-      const r = await api<{ version: number; effectiveAt: number }>('/city/split', { ...draft, effectiveInSec: delay });
-      setMsg({ kind: 'ok', text: `Split v${r.version} scheduled for ${new Date(r.effectiveAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' })} WIB. At that time the city node calls update_channel on each attendant channel; wallets wait until their graph shows the new fee.` });
+      const r = await api<{ version: number; effectiveAt: number; resetsAt?: number }>('/city/split', { ...draft, effectiveInSec: delay });
+      const wib = (t: number) => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' });
+      setMsg({ kind: 'ok', text: `Split v${r.version} scheduled for ${wib(r.effectiveAt)} WIB. At that time the city node calls update_channel on each attendant channel; wallets wait until their graph shows the new fee.${r.resetsAt ? ` This demo is shared, so it goes back to 50/40/10 at ${wib(r.resetsAt)} WIB.` : ''}` });
       reload();
     } catch (e) {
       setMsg({ kind: 'bad', text: (e as ApiError).message });

@@ -11,7 +11,7 @@
     ]
   },
   "ckbUsd": 0.00131,
-  "ckbUsdSource": "CKB price on 17 Dec 2026 used in the plan; re-check on submission day",
+  "ckbUsdSource": "CKB price on 17 Dec 2026 used in the plan",
   "channels": [
     {
       "role": "hub",

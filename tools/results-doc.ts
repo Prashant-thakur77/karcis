@@ -17,7 +17,7 @@ p('## M1: tap to the attendant\'s balance', '');
 p('| Campaign | Payments | Succeeded | Median | p95 | p99 | Max | Exact | Overcharged |', '|---|---|---|---|---|---|---|---|---|');
 for (const x of [r.m1?.tuning, ...(r.m1?.runs ?? [])].filter(Boolean))
   p(`| ${x.label} | ${x.n} | ${x.succeeded} | ${s(x.median_ms)} | ${s(x.p95_ms)} | ${s(x.p99_ms)} | ${s(x.max_ms)} | ${x.exact}/${x.checked} | ${x.overcharges} |`);
-p('', `Timed from the scan response to the attendant's node reporting the invoice paid, polled every 100 ms. "tuning" was used to set timeouts; the published headline is the held-out campaign. Baseline today: ${r.m1?.baseline ?? '–'}.`, '');
+p('', `Timed from the wallet node's \`send_payment\` call to the attendant's node reporting the invoice paid, polled every 100 ms. (The field is named scanToPaidMs in the raw rows; the clock starts at send_payment, not at the scan. In the browser test, the click on Pay to the Paid screen took under a second.) "tuning" was used to set timeouts; the published headline is the held-out campaign. Baseline today: ${r.m1?.baseline ?? '–'}.`, '');
 
 if (r.m2) p('## M2: exactness', '', `${r.m2.exact} of ${r.m2.checked} payments matched the regulation's shares on every node's balance; ${r.m2.overcharges} took more than the tariff.`, '');
 if (r.m3) p('## M3: no holder in between', '', `${r.m3.definition}: ${Math.round(r.m3.rate * 100)}% of ${r.m3.n}. Baseline: ${r.m3.baseline}`, '');
@@ -33,8 +33,9 @@ if (r.m5?.gossip1s) {
   p('## M5: stale fee guard', '', `Fee drops paid at once with the old fee: ${d.refused_nothing_charged} of ${d.trials} refused by the payer's own node with nothing charged; ${d.overcharges} overcharges. Fee rises were not paid stale in the measurement; see the first negative result.`, '');
 }
 if (r.m6?.simulated) {
-  p('## M6: quota mode', '', '| City deposit | Vehicles | Deposit met at vehicle | Every payment exact |', '|---|---|---|---|');
+  p('## M6: quota mode', '', 'The table is simulated: the fee schedule applied in code to 600 vehicles, with no payments sent. The live check is the sentence after it.', '', '| City deposit | Vehicles | Deposit met at vehicle | Every payment exact |', '|---|---|---|---|');
   for (const q of r.m6.simulated) p(`| Rp${q.deposit.toLocaleString('id-ID')} | ${q.vehicles} | ${q.depositCoveredAtVehicle} | ${q.everyPaymentExact ? 'yes' : 'no'} |`);
+  if (r.m6.live) { const l = r.m6.live as { attendant: string; deposit: number; switchedAfterPayment: number; afterDeposit: number; afterDepositCityZero: number }; p('', `Live on testnet: ${l.attendant} with a Rp${l.deposit.toLocaleString('id-ID')} deposit. The city's fee switched to 0 after payment ${l.switchedAfterPayment}; of the ${l.afterDeposit} payments after that, ${l.afterDepositCityZero} paid the city anything.`); }
   p('');
 }
 if (r.m7?.by_load) {
@@ -78,9 +79,9 @@ if (r.m12) {
   p(
     '## M12: the public site under load',
     '',
-    `${h.connections} connections fetched the home page at https://karcis.prashantthakur.dev for ${h.seconds} s, from this machine through the Cloudflare tunnel: ${h.rps} requests a second, ${h.ok.toLocaleString('id-ID')} answered 200, median ${h.p50_ms} ms, 99th percentile ${h.p99_ms} ms. ${h.connection_errors} connections were dropped and none timed out. The test leaves and re-enters this machine, so it measures the tunnel and the server together, not what a visitor in Surabaya would see.`,
+    `${h.connections} connections fetched the home page at https://karcis.prashantthakur.dev for ${h.seconds} s, from this machine through the Cloudflare tunnel: ${h.rps} requests a second, ${h.ok.toLocaleString('en-US')} answered 200, median ${h.p50_ms} ms, 99th percentile ${h.p99_ms} ms. ${h.connection_errors} connections were dropped and none timed out. The test leaves and re-enters this machine, so it measures the tunnel and the server together, not what a visitor in Surabaya would see.`,
     '',
-    `A flood of the config API on 127.0.0.1 ran at ${m.api_flood.rps.toLocaleString('id-ID')} requests a second. The limiter answered ${m.api_flood.limited_429.toLocaleString('id-ID')} of ${m.api_flood.answered.toLocaleString('id-ID')} with 429 and the server stayed up; pages are never limited.`,
+    `A flood of the config API on 127.0.0.1 ran at ${m.api_flood.rps.toLocaleString('en-US')} requests a second. The limiter answered ${m.api_flood.limited_429.toLocaleString('en-US')} of ${m.api_flood.answered.toLocaleString('en-US')} with 429 and the server stayed up; pages are never limited.`,
     '',
   );
 }
