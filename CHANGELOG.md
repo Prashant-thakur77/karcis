@@ -2,6 +2,18 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.11.0 · refunds count, every role can read it
+
+- Refunds now count everywhere: a refunded payment is left out of the attendant's earnings, the income statement and its digest, the supervisor's and the city's totals and the daily CSV (which gains a `refunded` column). It is struck through in the attendant's feed and marked "paid, then refunded" on the receipt and the receipts list. `/verify` fails a statement line that was refunded.
+- Attendants see every report against their payments and can answer once before the city decides; the city sees the answer in its queue, and the supervisor sees open reports per point.
+- Fixed: the motorist's balance read only one of their prepaid channels, so it did not drop after a payment. It now adds up all of them, and the low-balance check uses the largest one, since one payment travels over one channel.
+- Indonesian on the supervisor screen and the receipt, and the language switch now shows on phones. The wallet remembers the last vehicle class.
+- Phones: wide tables on the city, supervisor and receipt screens turn into one card per row.
+- Plainer words on the city screen (no "gossip budget"), dates in the regulation history, WIB times on `/check`, and the city's page redeems only the city's own share.
+- New `docs/pilot.md`: onboarding an attendant, who may press which button, liquidity and who pays for it, QRIS top-up, cash leakage, refunds and data.
+- Softer claims where an outside review found them too strong: the browser time from Pay to Paid is about 1.1 to 1.4 s, not "under a second"; `/verify` says the receipts are KARCIS's record; the README says the city pre-funds the attendant's channel.
+- Tests: 74 unit and contract tests (refund netting, the attendant's answer); every route at phone and desktop size (40 of 40); role checks against the live testnet (9 of 9).
+
 ## v0.10.0 · ready for the kerb
 
 - Match codes: the motorist's paid screen, the attendant's screen, the receipt and every list show the same 4-character code for a payment, so both sides can agree at the kerb that it went through.

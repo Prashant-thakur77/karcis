@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml/badge.svg)](https://github.com/Prashant-thakur77/karcis/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Prashant-thakur77/karcis)](https://github.com/Prashant-thakur77/karcis/releases) [![live demo](https://img.shields.io/badge/live%20demo-karcis.prashantthakur.dev-c2410c)](https://karcis.prashantthakur.dev) [![npm fiber-split](https://img.shields.io/npm/v/fiber-split)](https://www.npmjs.com/package/fiber-split) ![Fiber fnn v0.10.1](https://img.shields.io/badge/Fiber-fnn%20v0.10.1-1f2937) ![CKB testnet](https://img.shields.io/badge/CKB-testnet-1f2937)
 
-KARCIS pays a street-parking attendant his share inside the motorist's own payment, so the city never holds his money and never has to pay him later. It runs on Fiber Network (fnn v0.10.1) on CKB testnet. In this build every node, the attendant's included, runs on one KARCIS server, and the token is a test stand-in for rupiah; [Live and mocked](#live-and-mocked) lists exactly what is real.
+KARCIS pays a street-parking attendant his share inside the motorist's own payment, so nobody holds his share for him and nobody has to pay him later. (The city does pre-fund the channel his payments arrive on, and his cash-out runs back through the city's and the supervisor's channels; [Live and mocked](#live-and-mocked) says what that means.) It runs on Fiber Network (fnn v0.10.1) on CKB testnet. In this build every node, the attendant's included, runs on one KARCIS server, and the token is a test stand-in for rupiah; [Live and mocked](#live-and-mocked) lists exactly what is real.
 
 Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account) · Receipts: https://karcis.prashantthakur.dev/receipts · Video: https://youtu.be/tCHCenGZP5Y
 
@@ -51,6 +51,7 @@ The same live report is JSON for scripts: `curl https://karcis.prashantthakur.de
 | What was measured, including what went wrong | [Measured results](#measured-results), [docs/results.md](docs/results.md) |
 | What is real and what is mocked | [Live and mocked](#live-and-mocked) |
 | Security, regulation and risks | [docs/threat-model.md](docs/threat-model.md), [docs/regulation.md](docs/regulation.md), [Known limitations](#known-limitations) |
+| How a city would pilot it: onboarding, sign-in, liquidity, QRIS top-up, cash leakage, data | [docs/pilot.md](docs/pilot.md) |
 | Users, go-to-market and revenue | [submission/quest2.md](submission/quest2.md) answers 6, 9, 11 and 12 |
 | How it was tested | [Tests](#tests), [docs/testing.md](docs/testing.md) |
 
@@ -70,7 +71,7 @@ The same model runs elsewhere, so there is more than one buyer. Sidoarjo pays at
 
 The motorist scans the QR on the attendant's vest, sees how the Rp2,000 motorbike fee splits, and taps Pay. One Fiber payment travels motorist → hub → supervisor → city → attendant. The attendant's invoice is for his Rp800. The city's node charges a routing fee of 1,250,000 ppm on the hop it forwards (Rp1,000) and the supervisor's node charges 111,111 ppm on its hop (Rp200). Each share settles on its owner's node in the same payment, or the whole payment fails and nobody is charged.
 
-On held-out testnet runs, the attendant's invoice read Paid a median <!--k:headline.median_s-->0.42<!--/k--> s after the wallet sent the payment (p95 <!--k:headline.p95_s-->0.42<!--/k--> s, <!--k:m1.runs.0.n-->300<!--/k--> payments, <!--k:m1.runs.0.success_rate-->100%<!--/k--> succeeded; timed from the wallet's `send_payment` call, all nodes on one machine). In the browser, the click on Pay to the Paid screen took under a second. Today that share arrives within 24 hours, after the agency has held it. The two are not the same kind of money yet: ours is a test token in a Fiber channel, theirs is rupiah in a bank account.
+On held-out testnet runs, the attendant's invoice read Paid a median <!--k:headline.median_s-->0.42<!--/k--> s after the wallet sent the payment (p95 <!--k:headline.p95_s-->0.42<!--/k--> s, <!--k:m1.runs.0.n-->300<!--/k--> payments, <!--k:m1.runs.0.success_rate-->100%<!--/k--> succeeded; timed from the wallet's `send_payment` call, all nodes on one machine). In the browser, the click on Pay to the Paid screen took about one to one and a half seconds over the public internet (an outside reviewer measured 1.07 s on /stage and about 1.4 s on a phone). Today that share arrives within 24 hours, after the agency has held it. The two are not the same kind of money yet: ours is a test token in a Fiber channel, theirs is rupiah in a bank account.
 
 The city's console changes the regulation. Set 40/50/10 and the city node calls `update_channel`; once the new fee reaches the wallet's graph, the next Rp5,000 car pays the attendant Rp2,500, the city Rp2,000 and the supervisor Rp500. There is also a quota mode for cities that charge attendants a fixed daily deposit (Bogor charges Rp120,000 to Rp480,000 a day): the city's fee stays on until the deposit is covered, then drops to 0 and the attendant keeps the city's share for the rest of the day.
 
@@ -208,12 +209,12 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 
 | Layer | Command | Last run |
 | --- | --- | --- |
-| Fee maths, RPC client, agents, API contract | `pnpm test` | 71 passed, 9 live tests skipped without nodes |
+| Fee maths, RPC client, agents, API contract | `pnpm test` | 74 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
 | Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 40 of 40 |
 | Each role on day one: match code, QR, not-found, split confirm, exports, camera scan, offline | `node e2e/roles.mjs` | 9 of 9 |
 | Every main claim, live against the running nodes and the chain | `curl /api/v1/selfcheck` or [/check](https://karcis.prashantthakur.dev/check) | 8 of 8 hold |
-| The judge path in a real browser | `node e2e/flow.mjs` | paid in under a second, no console errors |
+| The judge path in a real browser | `node e2e/flow.mjs` | paid, no console errors |
 | Numbers in the docs vs `measure/results.json` | `pnpm check-numbers` | 0 problems |
 
 CI runs the first and last rows, the type check and the web build on every push. What each test covers, and the bugs they found, is in [docs/testing.md](docs/testing.md).
