@@ -6,7 +6,9 @@ Surabaya's parking attendants get their 40% a day after the city collects it, an
 
 ## 2. Demo video
 
-_YouTube link._ The film follows one complete journey: scan the vest, pay Rp2,000, and watch the attendant, supervisor and city screens change together. Then the city changes the split and the next car pays the new way, and the receipt shows every hop. The mocked steps (top-up, the bank cash-out and the tIDR token) are labelled on screen.
+https://youtu.be/tCHCenGZP5Y
+
+The film follows one complete journey: scan the vest, pay Rp2,000, and watch the attendant, supervisor and city screens change together. Then the city changes the split and the next car pays the new way, and the receipt shows every hop. The mocked steps (top-up, the bank cash-out and the tIDR token) are labelled on screen.
 
 ## 3. Hosted demo and testing instructions
 

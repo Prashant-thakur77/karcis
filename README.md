@@ -4,7 +4,9 @@
 
 KARCIS pays a street-parking attendant his share inside the motorist's own payment, so the city never holds his money and never has to pay him later. It runs on Fiber Network (fnn v0.10.1) on CKB testnet. In this build every node, the attendant's included, runs on one KARCIS server, and the token is a test stand-in for rupiah; [Live and mocked](#live-and-mocked) lists exactly what is real.
 
-Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account) · Receipts: https://karcis.prashantthakur.dev/receipts · Video: _link added at submission_
+Live demo: https://karcis.prashantthakur.dev (judge page, no install, no account) · Receipts: https://karcis.prashantthakur.dev/receipts · Video: https://youtu.be/tCHCenGZP5Y
+
+[![Watch the 4-minute demo](https://img.youtube.com/vi/tCHCenGZP5Y/maxresdefault.jpg)](https://youtu.be/tCHCenGZP5Y)
 
 ![One payment, three phones](docs/screens/stage-paid.png)
 
