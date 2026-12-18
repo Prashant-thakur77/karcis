@@ -322,8 +322,23 @@ export function Shell({ children, app }: { children: ReactNode; app: boolean }) 
       <main id="main" className={app ? 'app-main' : 'story-main'}>
         {children}
       </main>
-      <Footer />
+      {app ? <AppFooter /> : <Footer />}
     </>
+  );
+}
+
+/** App screens are for work: one quiet line instead of the story footer. */
+function AppFooter() {
+  return (
+    <footer className="app-foot">
+      <Link to="/" viewTransition>
+        KARCIS
+      </Link>
+      <span>Fiber Network fnn v0.10.1 on CKB testnet · tIDR is a test token · top-up and bank transfer are mocked</span>
+      <Link to="/proof" viewTransition>
+        Measured
+      </Link>
+    </footer>
   );
 }
 

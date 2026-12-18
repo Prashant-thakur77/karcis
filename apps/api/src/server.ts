@@ -20,7 +20,13 @@ const WEB_DIST = process.env.KARCIS_WEB_DIST ?? resolve(process.cwd(), 'apps/web
 
 export async function build(k = new Karcis(openDb(DB_PATH))) {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'info' }, trustProxy: true });
-  await app.register(rateLimit, { max: 120, timeWindow: '1 minute' });
+  // Only the API is limited: pages, scripts, fonts and images must never be refused to a visitor clicking around.
+  // Reads are generous (pages poll); writes carry their own tighter limits per route.
+  await app.register(rateLimit, {
+    timeWindow: '1 minute',
+    max: (req) => (req.method === 'GET' ? 600 : 120),
+    allowList: (req) => !req.url.startsWith('/api/'),
+  });
 
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof KarcisError) return reply.code(err.http).send({ error: err.code, message: err.message });

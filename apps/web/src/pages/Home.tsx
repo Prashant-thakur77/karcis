@@ -452,13 +452,37 @@ function Regulation() {
   );
 }
 
-function TryIt() {
+function TryIt({ config }: { config: Config | null }) {
+  const split = config?.split ?? SPLITS.plan2026;
+  const s = useMemo(() => computeSplit(TARIFFS.motorbike, { city: split.city, attendant: split.attendant, supervisor: split.supervisor }), [split.city, split.attendant, split.supervisor]);
+  const phones = [
+    { who: 'Motorist', line: 'scans the vest, taps Pay', amt: '−' + rp(s.total), c: 'var(--paper)' },
+    { who: 'Pak Darto', line: 'his node is paid', amt: '+' + rp(s.attendant), c: 'var(--vest)' },
+    { who: 'Supervisor', line: 'keeps the routing fee', amt: '+' + rp(s.fees.supervisor), c: 'var(--sup-soft)' },
+    { who: 'City', line: 'keeps the routing fee', amt: '+' + rp(s.fees.city), c: '#7fd4ad' },
+  ];
   return (
     <section className="ch ch-green try">
-      <Link to="/stage" className="try-link" viewTransition>
-        <span className="giant">Try it</span>
-        <span className="try-sub">Four phones, one real payment, 60 seconds. No install, no account. →</span>
-      </Link>
+      <div className="try-grid">
+        <div>
+          <Link to="/stage" className="try-link" viewTransition tabIndex={-1} aria-hidden="true">
+            <span className="giant">Try it</span>
+          </Link>
+          <p className="try-sub">Four phones on one screen, one real payment on testnet, about 60 seconds. No install, no account.</p>
+          <Link to="/stage" className="cta-paper" viewTransition>
+            Open the live demo <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <ol className="try-phones" aria-label="What the four phones show after one payment">
+          {phones.map((p, i) => (
+            <li key={p.who} style={{ ['--i' as string]: i, ['--c' as string]: p.c }}>
+              <span className="tp-who">{p.who}</span>
+              <span className="tp-line">{p.line}</span>
+              <b className="tp-amt">{p.amt}</b>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
@@ -475,7 +499,7 @@ export default function Home() {
       <Measured results={results} />
       <Receipts />
       <Regulation />
-      <TryIt />
+      <TryIt config={config} />
     </div>
   );
 }

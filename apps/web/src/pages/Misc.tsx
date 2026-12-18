@@ -85,7 +85,7 @@ export function StagePage() {
     <div className="stack">
       <div className="row between wrap">
         <div>
-          <div className="kicker">One payment, three phones</div>
+          <div className="kicker">One payment, four phones</div>
           <h1 className="page-title">Pay once. Watch it split.</h1>
         </div>
         <div className="banner info small" style={{ maxWidth: 420 }}>
@@ -107,7 +107,7 @@ export function StagePage() {
           </div>
         </div>
       )}
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'start' }}>
+      <div className="grid stage-phones" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
         <Phone title="Motorist">
           <Wallet embedded persona="motorist-1" />
         </Phone>
