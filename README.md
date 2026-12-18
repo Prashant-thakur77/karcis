@@ -208,9 +208,10 @@ The remaining metrics (fee changes, the stale-fee guard, quota mode, load, soak,
 
 | Layer | Command | Last run |
 | --- | --- | --- |
-| Fee maths, RPC client, agents, API contract | `pnpm test` | 66 passed, 9 live tests skipped without nodes |
+| Fee maths, RPC client, agents, API contract | `pnpm test` | 71 passed, 9 live tests skipped without nodes |
 | Live failure cases on testnet | `KARCIS_LIVE=1 pnpm vitest run apps/api/src/live.test.ts` | 9 of 9 |
-| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 38 of 38 |
+| Every route at 360 px and 1440 px, with axe-core | `node e2e/routes.mjs` | 40 of 40 |
+| Each role on day one: match code, QR, not-found, split confirm, exports, camera scan, offline | `node e2e/roles.mjs` | 9 of 9 |
 | Every main claim, live against the running nodes and the chain | `curl /api/v1/selfcheck` or [/check](https://karcis.prashantthakur.dev/check) | 8 of 8 hold |
 | The judge path in a real browser | `node e2e/flow.mjs` | paid in under a second, no console errors |
 | Numbers in the docs vs `measure/results.json` | `pnpm check-numbers` | 0 problems |

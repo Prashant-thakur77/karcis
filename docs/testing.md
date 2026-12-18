@@ -14,7 +14,7 @@ pnpm test
 
 ## API contract tests
 
-`apps/api/src/server.test.ts` starts the real Fastify app on an in-memory database with no Fiber node running. Every write route must refuse bad input with a 400 and a readable message before any node is called: a malformed payment hash, an unknown wallet, attendant or parking point, a cash-out of zero, a negative or fractional amount, a split that does not add up to 100%, a fleet ride with no stops or too big a budget. Unknown API paths return a JSON 404 instead of the web page, and the per-route limits answer 429 in JSON, with refused requests counted.
+`apps/api/src/server.test.ts` starts the real Fastify app on an in-memory database with no Fiber node running. The city's ledger and daily totals must carry their header lines, take a WIB date range and refuse a malformed date; a dispute on an unknown payment is a 404 and an unknown reason a 400. Every write route must refuse bad input with a 400 and a readable message before any node is called: a malformed payment hash, an unknown wallet, attendant or parking point, a cash-out of zero, a negative or fractional amount, a split that does not add up to 100%, a fleet ride with no stops or too big a budget. Unknown API paths return a JSON 404 instead of the web page, and the per-route limits answer 429 in JSON, with refused requests counted.
 
 ## Agent tests
 
@@ -50,13 +50,21 @@ CHROME_PATH=... node e2e/flow.mjs http://127.0.0.1:8787
 
 Opens `/stage`, gets a ticket, pays it from the demo wallet, waits for "Paid", opens the public receipt and saves screenshots to `docs/screens/`. It prints the time from the click to the paid screen and any console errors. `e2e/shots.mjs` takes the page screenshots used in the README.
 
+## Each role, day one
+
+```bash
+CHROME_PATH=... node e2e/roles.mjs https://karcis.prashantthakur.dev [--dispute]
+```
+
+Nine checks at phone size against the live testnet: the motorist and the attendant see the same match code for one real payment, and the attendant's screen flashes PAID with it; the attendant opens his own QR full screen; the vest page never falls back to someone else's QR; an unknown attendant says not found; the city editor starts from the split in force and asks before changing it; the city exports the ledger and daily totals for a date range; the supervisor table shows motorbikes, cars and the last payment; a camera feed of a vest QR opens a ticket for that point (a fake camera, decoded by the JavaScript decoder that iPhone browsers use); and with the connection cut, the attendant screen stays readable and says when its figures were read. `--dispute` adds a tenth: a report filed from the receipt and refunded from the city console, three real Fiber payments back to the hub. Last run on 18 Dec 2026: 9 of 9 passed, and the refund run passed separately.
+
 ## Every route, phone and desktop
 
 ```bash
 CHROME_PATH=... node e2e/routes.mjs http://127.0.0.1:8787
 ```
 
-Opens all 19 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 38 of 38 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed.
+Opens all 20 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 40 of 40 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed.
 
 ## Measurements
 
