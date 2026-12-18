@@ -61,8 +61,15 @@ export class Karcis extends EventEmitter {
 
   /** Schedule a new regulation split. Refused when it cannot be paid exactly. */
   scheduleSplit(split: Split, effectiveInSec = 0) {
+    if (split.city + split.attendant + split.supervisor !== 100)
+      throw new KarcisError('split_bad', `The shares add up to ${split.city + split.attendant + split.supervisor}%, not 100%.`);
     for (const t of [2000, 5000]) {
-      const r = computeSplit(t, split);
+      let r: ReturnType<typeof computeSplit>;
+      try {
+        r = computeSplit(t, split);
+      } catch (e) {
+        throw new KarcisError('split_bad', (e as Error).message);
+      }
       if (!r.exact) throw new KarcisError('split_not_exact', `${split.city}/${split.attendant}/${split.supervisor} cannot be paid exactly at Rp${t}: ${r.reason}`);
     }
     if (this.pendingSplit()) throw new KarcisError('split_pending', 'a split change is already scheduled');

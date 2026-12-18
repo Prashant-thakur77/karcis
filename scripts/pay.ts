@@ -121,7 +121,9 @@ export async function payInvoice(
 ): Promise<PayOutcome> {
   const udt = await tidrScriptJson();
   const roles: NodeRole[] = [payer, ...PARTIES, s.attendant];
-  const before = opts.skipDeltas ? undefined : await snapshot(roles);
+  // A node that does not answer (say the attendant's phone is off) must not crash the payment: it then
+  // fails at the route, and nothing is charged. Deltas are skipped when the snapshot cannot be taken.
+  const before = opts.skipDeltas ? undefined : await snapshot(roles).catch(() => undefined);
   const startedAt = Date.now();
   const base = { ok: false, paymentHash: s.paymentHash, startedAt };
   try {
@@ -145,7 +147,8 @@ export async function payInvoice(
   const invoiceP = (async () => {
     const end = Date.now() + 90_000;
     for (;;) {
-      const r = await nodes[s.attendant].getInvoice(s.paymentHash);
+      // The attendant's node may be unreachable; keep polling until the payment settles either way.
+      const r = await nodes[s.attendant].getInvoice(s.paymentHash).catch(() => ({ status: 'Unreachable' as const }));
       if (r.status === 'Paid' || failed || Date.now() > end) return { ...r, at: Date.now() };
       await sleep(100);
     }
