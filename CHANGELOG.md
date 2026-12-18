@@ -1,0 +1,36 @@
+# Changelog
+
+All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
+
+## v0.4.0 · agents, tests and load
+
+- Fleet agent: a delivery bike pays parking from its own wallet within a shift budget, a per-stop limit and a wallet floor, and checks every ticket against the published split before paying. Refusals are logged with their reason.
+- Liquidity keeper: splits the cash-out room between attendants in proportion to what each holds, skips dust, warns when a channel is running low, and can run every 10 minutes.
+- New page `/agents` with a live decision log and links to each receipt.
+- API contract tests: every write route refuses bad input with 400 before a node is called; unknown API paths return JSON 404; limits answer 429 in JSON.
+- Browser check of all 13 routes at 360 px and 1440 px with axe-core. It found keyboard-unreachable scrolling tables, a link whose spoken name did not match its text, and low-contrast share labels; all fixed.
+- CI on every push: type check, unit and contract tests, web build, number check.
+- Measurements M11 (agents) and M12 (public site and API limiter under load).
+- Fixed: the motorist balance on `/stage` no longer gets cut off on wide screens.
+
+## v0.3.0 · the public site
+
+- The site was redesigned as a printed parking ticket: a tear-to-pay hero, story pages (`/how`, `/proof`, `/about`) and a full-screen menu.
+- Live at https://karcis.prashantthakur.dev through a Cloudflare tunnel. Node RPC stays on 127.0.0.1.
+- Live failure tests on testnet (9 cases): double pay, expired and unknown tickets, a disabled hop, a stopped attendant node, the gossip budget, an inexact split and a payment left pending.
+- Cash-outs are capped at the room the reverse hops can forward, and the refill loop measurement was re-run.
+- Fixed: a stopped attendant node now gives a clean refusal instead of a server error; an invalid split returns 400 instead of 500.
+- Assets are served pre-compressed (brotli and gzip). Mobile Lighthouse scores are 90 to 98 for performance and 100 for accessibility and best practices.
+
+## v0.2.0 · every role and the measurements
+
+- API and web app for every role: motorist wallet, attendant, supervisor, city console (split editor, quota mode, redemption) and operator.
+- Public receipts, each share read back from its owner's node with `list_channels`.
+- Measurement harness M1 to M10: latency, exactness, fee changes at two gossip intervals, the stale-fee guard, quota mode, load, soak, liquidity and on-chain cost. Also the negative result: the payer lockout after a refused stale payment.
+- Docs: architecture, fee maths, runbook, threat model, regulation, evidence, and a script that checks every number in the docs against `measure/results.json`.
+
+## v0.1.0 · one payment, three shares
+
+- Fee maths with an exhaustive test over every whole-percent split and every tariff from Rp1.000 to Rp10.000.
+- Typed client for the fnn JSON-RPC.
+- Eight testnet nodes with their own keys, the tIDR xUDT token, the channels, and the first Rp2.000 payment that splits 800 / 1.000 / 200 inside one Fiber payment.
