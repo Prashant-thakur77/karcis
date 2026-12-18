@@ -1,0 +1,21 @@
+{
+  "name": "fiber-split",
+  "version": "0.1.0",
+  "description": "Split one Fiber Network payment between several parties at the moment of payment, exact to the smallest unit.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "bin": { "fiber-split": "./dist/cli.js" },
+  "files": ["dist", "README.md"],
+  "keywords": ["fiber", "fiber-network", "ckb", "nervos", "payment-channel", "split-payment", "revenue-share", "micropayments"],
+  "repository": { "type": "git", "url": "git+https://github.com/Prashant-thakur77/karcis.git", "directory": "packages/fiber-split" },
+  "homepage": "https://karcis.prashantthakur.dev/developers",
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "tsc -p tsconfig.build.json && node scripts/shebang.mjs" },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }
+  }
+}

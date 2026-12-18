@@ -13,6 +13,7 @@
     "@fastify/static": "^11.0.0",
     "@karcis/fee-math": "workspace:*",
     "@karcis/fiber-rpc": "workspace:*",
+    "fiber-split": "workspace:*",
     "fastify": "^5.12.10",
     "zod": "^4.6.7"
   }

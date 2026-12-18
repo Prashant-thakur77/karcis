@@ -227,6 +227,9 @@ importers:
       fastify:
         specifier: ^5.12.10
         version: 5.12.10
+      fiber-split:
+        specifier: workspace:*
+        version: link:../../packages/fiber-split
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -280,6 +283,8 @@ importers:
   packages/fee-math: {}
 
   packages/fiber-rpc: {}
+
+  packages/fiber-split: {}
 
 packages:
 

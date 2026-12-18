@@ -36,6 +36,27 @@ describe('reads', () => {
     expect(b.car.attendant).toBe(2000);
     expect(b.motorbike.maxFeeAmount).toBe(1200);
   });
+  it('public split planner returns exact Fiber settings with CORS open', async () => {
+    const r = await app.inject('/api/v1/split?price=2000&parties=supervisor:10,city:50,attendant:40');
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['access-control-allow-origin']).toBe('*');
+    const b = r.json();
+    expect(b.exact).toBe(true);
+    expect(b.recipient.amount).toBe(800);
+    expect(b.forwarders.map((f: { rate: number }) => f.rate)).toEqual([111_111, 1_250_000]);
+    expect(b.rpc.sendPayment.max_fee_amount).toBe('0x4b0');
+  });
+
+  it('public split planner suggests exact prices and refuses bad splits', async () => {
+    const near = (await app.inject('/api/v1/split?price=2005&parties=supervisor:10,city:50,attendant:40')).json();
+    expect(near.exact).toBe(false);
+    expect(near.nearestExactPrices).toHaveLength(4);
+    const bad = await app.inject('/api/v1/split?price=2000&parties=a:60,b:60');
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().message).toMatch(/add up to 100/);
+    expect((await app.inject('/api/v1/split?price=-1&parties=a:50,b:50')).statusCode).toBe(400);
+  });
+
   it('split preview refuses non-numbers', async () => {
     const r = await app.inject('/api/split/preview?city=x&attendant=40&supervisor=10');
     expect(r.statusCode).toBe(400);

@@ -2,6 +2,13 @@
 
 All releases run on Fiber fnn v0.10.1 on CKB testnet. tIDR is a test token throughout.
 
+## v0.7.0 · for developers
+
+- New package `fiber-split`: plans a split of one Fiber payment between 2 to 8 parties (fee rate per forwarding node, exactness, nearest exact prices, fee budget, ready-to-send RPC params), with a command line tool and a small fnn JSON-RPC helper. No dependencies. The tarball is attached to this release.
+- New public endpoint `GET /api/v1/split`, open to any origin and rate-limited.
+- New page `/developers`: a live playground for the split API, install and usage, and every public read endpoint.
+- Tests: the package matches the live fee maths on every whole-percent three-party split; 64 unit and contract tests pass and the every-route browser check covers 16 routes (32 of 32).
+
 ## v0.6.0 · beyond parking
 
 - New page `/uses`: design a shared fee for any three parties on the KARCIS route, with presets for a motorbike taxi fare, a tourist village ticket, a minibus fare and a street performer's tip. It shows each hop's fee rate, whether every share is exact (with the nearest exact prices when not), the payer's fee cap and the Fiber settings to run it. Only parking is live on testnet.

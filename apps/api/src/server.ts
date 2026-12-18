@@ -13,6 +13,7 @@ import { Karcis, KarcisError } from './service.js';
 import { LIVE_VS_MOCKED, MOTORIST_PERSONAS, POINTS } from './catalog.js';
 import { Agents } from './agents.js';
 import { TARIFFS, computeSplit, SPLITS } from '@karcis/fee-math';
+import { planSplit, nearestExactPrices, parseParties } from 'fiber-split';
 import { ATTENDANTS, type Attendant } from '../../../scripts/network.js';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -68,6 +69,19 @@ export async function build(k = new Karcis(openDb(DB_PATH))) {
   app.get('/api/split/preview', async (req) => {
     const q = z.object({ city: z.coerce.number().int(), attendant: z.coerce.number().int(), supervisor: z.coerce.number().int() }).parse(req.query);
     return Object.fromEntries(Object.entries(TARIFFS).map(([vc, t]) => [vc, computeSplit(t, q)]));
+  });
+
+  // Public, read-only split planner for other developers (same maths as the live payments).
+  app.get('/api/v1/split', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (req, reply) => {
+    reply.header('access-control-allow-origin', '*');
+    const q = z.object({ price: z.coerce.number().int().positive().max(1_000_000_000), parties: z.string().min(3).max(400) }).parse(req.query);
+    try {
+      const parties = parseParties(q.parties);
+      const plan = planSplit(q.price, parties);
+      return { ...plan, nearestExactPrices: plan.exact ? [] : nearestExactPrices(q.price, parties) };
+    } catch (e) {
+      return reply.code(400).send({ error: 'bad_split', message: (e as Error).message });
+    }
   });
 
   app.post('/api/scan', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (req) => {
