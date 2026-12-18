@@ -443,10 +443,10 @@ export class Karcis extends EventEmitter {
           if (!forward) continue;
           const cap = c.local + c.remote;
           const level = c.local < 20_000 ? 'empty' : c.local < cap * 0.15 ? 'low' : 'ok';
-          out.push({ from: r, to: c.peerRole, local: c.local, remote: c.remote, capacity: cap, level, outpoint: c.outpoint });
+          out.push({ from: r, to: c.peerRole, local: c.local, remote: c.remote, capacity: cap, level, outpoint: c.outpoint, feeRate: c.feeRate, pendingTlcs: c.pendingTlcs });
         }
       } catch {
-        out.push({ from: r, to: null, local: 0, remote: 0, capacity: 0, level: 'offline', outpoint: null });
+        out.push({ from: r, to: null, local: 0, remote: 0, capacity: 0, level: 'offline', outpoint: null, feeRate: null, pendingTlcs: 0 });
       }
     }
     return out;

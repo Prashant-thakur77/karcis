@@ -464,3 +464,41 @@ code { font-family: var(--mono); font-size: 0.92em; background: color-mix(in okl
 @keyframes live-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--city-fill) 0%, transparent); } }
 .live-check { white-space: nowrap; }
 .app-foot .live-check .live-dot, .site-foot .live-check .live-dot { flex: 0 0 9px; width: 9px; height: 9px; align-self: center; }
+
+/* /network: live route map */
+.net-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.net-map-card { display: grid; gap: 12px; }
+.net-map-wrap { overflow-x: auto; }
+.net-map { width: 100%; min-width: 620px; height: auto; display: block; }
+.net-edge line { stroke: var(--line); stroke-width: 5; stroke-linecap: round; transition: stroke 300ms var(--press); }
+.net-edge.ok line { stroke: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.net-edge.low line { stroke: var(--kerb); stroke-dasharray: 10 8; }
+.net-edge.empty line { stroke: var(--bad); stroke-dasharray: 4 8; }
+.net-edge.hot line { stroke: var(--att-fill); stroke-width: 7; }
+.net-tag { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.net-rate { font: 600 12px var(--mono); fill: var(--ink); }
+.net-cap { fill: var(--line); }
+.net-local.ok { fill: var(--city-fill); }
+.net-local.low { fill: var(--kerb); }
+.net-local.empty { fill: var(--bad); }
+.net-node { cursor: pointer; outline: none; }
+.net-node circle { stroke: var(--paper); stroke-width: 4; transition: transform 200ms var(--press); }
+.net-node:hover circle, .net-node:focus-visible circle { transform: scale(1.1); }
+.net-node:focus-visible circle, .net-node.sel circle { stroke: var(--ink); stroke-width: 4; }
+.net-node.off circle { opacity: 0.35; }
+.net-init { font: 800 17px var(--display); fill: var(--paper); pointer-events: none; }
+.net-label { font: 700 14px var(--display); fill: var(--ink); pointer-events: none; }
+.net-gain { font: 700 15px var(--mono); fill: var(--city); pointer-events: none; }
+.net-token { fill: var(--att-fill); stroke: var(--ink); stroke-width: 3; }
+.net-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.net-sw { display: inline-block; width: 22px; height: 6px; vertical-align: middle; margin-right: 6px; background: var(--city-fill); }
+.net-sw.low { background: var(--kerb); }
+.net-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.net-key { overflow-wrap: anywhere; }
+.net-chans, .net-flows { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
+.net-flows a, .net-chans a { overflow-wrap: anywhere; }
+.net-map.v { min-width: 0; max-width: 440px; margin: 0 auto; }
+.net-map.v .net-label { font-size: 19px; }
+.net-map.v .net-rate { font-size: 14px; }
+.net-map.v .net-gain { font-size: 18px; }
+.net-map.v .net-init { font-size: 19px; }
