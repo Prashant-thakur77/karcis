@@ -9,12 +9,11 @@
  */
 import { pay } from '../scripts/pay.js';
 import type { NodeRole } from '../scripts/roles.js';
-import { conditions, forwardBalances, rebalance, saveRaw, sleep } from './common.js';
+import { conditions, forwardBalances, payerAt, rebalance, saveRaw, sleep } from './common.js';
 
 const label = process.argv[2] ?? 'tuning';
 const n = Number(process.argv[3] ?? 100);
 const ATT: NodeRole[] = ['attendant-a', 'attendant-b', 'attendant-c'];
-const PAYERS: NodeRole[] = ['motorist-1', 'motorist-2'];
 
 async function main() {
   const cond = await conditions();
@@ -27,7 +26,7 @@ async function main() {
     }
     const tariff = i % 3 === 2 ? 5000 : 2000;
     const attendant = ATT[i % 3]!;
-    const payer = PAYERS[i % 2]!;
+    const payer = payerAt(i);
     const t = Date.now();
     try {
       const r = await pay({ payer, attendant, tariff });

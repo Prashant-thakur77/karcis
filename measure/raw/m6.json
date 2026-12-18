@@ -1,0 +1,126 @@
+{
+  "conditions": {
+    "at": "2026-12-18T09:55:39.812Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000,
+    "payers": [
+      "motorist-2"
+    ]
+  },
+  "simulated": [
+    {
+      "deposit": 120000,
+      "vehicles": 600,
+      "cityTotal": 121500,
+      "attendantTotal": 1498500,
+      "supervisorTotal": 180000,
+      "depositCoveredAtVehicle": 82,
+      "paymentsAfterDeposit": 519,
+      "shareAfterDepositWithCityZero": 1,
+      "everyPaymentExact": true
+    },
+    {
+      "deposit": 480000,
+      "vehicles": 600,
+      "cityTotal": 481500,
+      "attendantTotal": 1138500,
+      "supervisorTotal": 180000,
+      "depositCoveredAtVehicle": 322,
+      "paymentsAfterDeposit": 279,
+      "shareAfterDepositWithCityZero": 1,
+      "everyPaymentExact": true
+    }
+  ],
+  "live": {
+    "attendant": "attendant-c",
+    "deposit": 3000,
+    "switchedAfterPayment": 2,
+    "payments": [
+      {
+        "i": 0,
+        "ok": true,
+        "exact": true,
+        "attendant": 800,
+        "city": 1000,
+        "supervisor": 200,
+        "deltas": {
+          "motorist-2": -2000,
+          "hub": 0,
+          "supervisor": 200,
+          "city": 1000,
+          "attendant-c": 800
+        }
+      },
+      {
+        "i": 1,
+        "ok": true,
+        "exact": true,
+        "attendant": 800,
+        "city": 1000,
+        "supervisor": 200,
+        "deltas": {
+          "motorist-2": -2000,
+          "hub": 0,
+          "supervisor": 200,
+          "city": 1000,
+          "attendant-c": 800
+        }
+      },
+      {
+        "i": 2,
+        "ok": true,
+        "exact": true,
+        "attendant": 800,
+        "city": 1000,
+        "supervisor": 200,
+        "deltas": {
+          "motorist-2": -2000,
+          "hub": 0,
+          "supervisor": 200,
+          "city": 1000,
+          "attendant-c": 800
+        }
+      },
+      {
+        "i": 3,
+        "ok": false,
+        "attendant": 1800,
+        "city": 0,
+        "supervisor": 200
+      },
+      {
+        "i": 4,
+        "ok": false,
+        "attendant": 1800,
+        "city": 0,
+        "supervisor": 200
+      },
+      {
+        "i": 5,
+        "ok": false,
+        "attendant": 1800,
+        "city": 0,
+        "supervisor": 200
+      },
+      {
+        "i": 6,
+        "ok": false,
+        "attendant": 1800,
+        "city": 0,
+        "supervisor": 200
+      },
+      {
+        "i": 7,
+        "ok": false,
+        "attendant": 1800,
+        "city": 0,
+        "supervisor": 200
+      }
+    ],
+    "afterDeposit": 5,
+    "afterDepositCityZero": 0
+  }
+}

@@ -46,7 +46,7 @@ What would show fit: attendants keep accepting digital payment without enforceme
 
 _Fill in only what real people said and did (see submission/interview-script.md). Do not invent quotes or numbers._
 
-Technical validation so far: <!--k:m1.runs.0.n-->300<!--/k--> held-out payments on CKB testnet, <!--k:m1.runs.0.success_rate-->100%<!--/k--> successful, <!--k:m2.exact-->300<!--/k--> of <!--k:m2.checked-->300<!--/k--> split exactly to the rupiah, <!--k:m2.overcharges-->0<!--/k--> overcharges.
+Technical validation so far: <!--k:m1.runs.0.n-->300<!--/k--> held-out payments on CKB testnet, <!--k:m1.runs.0.success_rate-->100%<!--/k--> successful, <!--k:m2.exact-->600<!--/k--> of <!--k:m2.checked-->600<!--/k--> split exactly to the rupiah, <!--k:m2.overcharges-->0<!--/k--> overcharges.
 
 ## 11. UX, onboarding and go-to-market
 

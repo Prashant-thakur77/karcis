@@ -1,0 +1,449 @@
+{
+  "label": "gossip1s",
+  "conditions": {
+    "at": "2026-12-18T09:45:48.811Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000
+  },
+  "trials": 15,
+  "rows": [
+    {
+      "i": 0,
+      "attendant": "attendant-a",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587148818,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 520,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 214,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 748,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 1,
+      "attendant": "attendant-b",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587149788,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 621,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 211,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 843,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 2,
+      "attendant": "attendant-c",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587150848,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 517,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 318,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 846,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 3,
+      "attendant": "attendant-a",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587210879,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 517,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 315,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 847,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 4,
+      "attendant": "attendant-b",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587211837,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 519,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 217,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 750,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 5,
+      "attendant": "attendant-c",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587212856,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 516,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 216,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 746,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 6,
+      "attendant": "attendant-a",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587272937,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 409,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 214,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 648,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 7,
+      "attendant": "attendant-b",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587273897,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 513,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 209,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 729,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 8,
+      "attendant": "attendant-c",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587274939,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 408,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 211,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 628,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 9,
+      "attendant": "attendant-a",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587334988,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 414,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 214,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 640,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 10,
+      "attendant": "attendant-b",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587335905,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 413,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 316,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 745,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 11,
+      "attendant": "attendant-c",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587336947,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 413,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 217,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 642,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 12,
+      "attendant": "attendant-a",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587397036,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 310,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 213,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 536,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 13,
+      "attendant": "attendant-b",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587397913,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 413,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 315,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 739,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 14,
+      "attendant": "attendant-c",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587398954,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 418,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 321,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 750,
+      "firstCorrectViaStaleRetry": false
+    }
+  ]
+}

@@ -205,7 +205,7 @@ function main() {
     );
   }
 
-  const m8 = (['run1', 'run2'] as const).map((l) => loadRaw<{ label: string; minutes: number; rows: { ok: boolean; ms: number | null; exact: boolean | null }[]; done?: boolean }>(`m8-${l}`)).filter(Boolean);
+  const m8 = (['run1', 'run2', 'soak30'] as const).map((l) => loadRaw<{ label: string; minutes: number; rows: { ok: boolean; ms: number | null; exact: boolean | null }[]; done?: boolean }>(`m8-${l}`)).filter(Boolean);
   if (m8.length)
     out.m8 = m8.map((r) => {
       const lat = r!.rows.filter((x) => x.ok && x.ms !== null).map((x) => x.ms!);
@@ -223,7 +223,7 @@ function main() {
       locked_ckb_total: r1(m10.lockedCkbOpen),
       locked_ckb_per_channel_median: r1(m10.lockedCkbPerChannelMedian),
       locked_usd_total: r3(m10.lockedCkbOpen * m10.ckbUsd),
-      funding_fees_ckb_total: r3(m10.fundingFeesCkbTotal),
+      funding_fees_ckb_total: Number(m10.fundingFeesCkbTotal.toPrecision(3)),
       funding_fees_usd_total: Math.round(m10.fundingFeesCkbTotal * m10.ckbUsd * 1e6) / 1e6,
       ckb_usd: m10.ckbUsd,
       ckb_usd_source: m10.ckbUsdSource,
@@ -238,6 +238,27 @@ function main() {
       cause: 'Channel updates are relayed on a timer at each hop; wallets must wait (or retry on FeeInsufficient) until the update arrives.',
       mitigation: 'KARCIS runs its nodes at 1 s, gives each regulation change an effective time, and wallets pause until their graph shows the new fee.',
     };
+
+  // Negative result 1: one refused stale payment locks the payer out of routing for minutes.
+  const lock = loadRaw<{ payer: string; stalePayment: { hash: string; createdAt: string; error: string | null }; probes: { at: string; ok: boolean; error: string | null }[] }>('m5-lockout');
+  const negatives: Record<string, unknown>[] = [];
+  if (lock) {
+    const t0 = Date.parse(lock.stalePayment.createdAt);
+    const firstOk = lock.probes.find((p) => p.ok);
+    const lastFail = [...lock.probes].reverse().find((p) => !p.ok && (!firstOk || Date.parse(p.at) < Date.parse(firstOk.at)));
+    const min = (t: string | undefined) => (t ? r1((Date.parse(t) - t0) / 60_000) : null);
+    negatives.push({
+      metric: 'M5 rise: payer after a refused stale payment',
+      finding: `After a fee rise the payer had not yet seen, its payment was refused (nothing charged), and then fnn's path finder on that payer returned "no path found" for every route, even after a node restart. It was still locked ${min(lastFail?.at)} min after the refusal and paid again at ${min(firstOk?.at)} min.`,
+      locked_at_least_min: min(lastFail?.at),
+      recovered_by_min: min(firstOk?.at),
+      probes: lock.probes.length,
+      cause: 'fnn v0.10.1 stores the failed attempt in the payer\'s payment history (kept across restarts) and treats the route as unusable until that record ages out.',
+      mitigation: 'The KARCIS wallet never pays against a fee it has not seen: it compares its graph with the live rate and waits (the API answers split_updating) instead of trying. M4 is measured that way; stale rises are not paid in the measurement.',
+    });
+  }
+  if (out.negative) negatives.push(out.negative as Record<string, unknown>);
+  out.negatives = negatives;
 
   writeFileSync(RESULTS, JSON.stringify(out, null, 2));
   console.log('wrote', RESULTS);

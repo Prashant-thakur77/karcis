@@ -7,7 +7,7 @@ import { SPLITS, simulateQuotaDay } from '@karcis/fee-math';
 import { pay } from '../scripts/pay.js';
 import { client, nodes } from '../scripts/lib.js';
 import { NODE_ROLES, type NodeRole } from '../scripts/roles.js';
-import { channelBetween, conditions, forwardBalances, median, pct, rebalance, saveRaw, setCityRate, sleep } from './common.js';
+import { channelBetween, conditions, forwardBalances, median, payerAt, pct, rebalance, saveRaw, setCityRate, sleep } from './common.js';
 
 const which = process.argv[2];
 
@@ -73,7 +73,7 @@ async function m7() {
       const t0 = Date.now();
       const results = await Promise.all(
         Array.from({ length: k }, (_, j) =>
-          pay({ payer: j % 2 ? 'motorist-2' : 'motorist-1', attendant: 'attendant-b', tariff: 2000, skipDeltas: true }).catch((e) => ({ ok: false, error: (e as Error).message, scanToPaidMs: undefined })),
+          pay({ payer: payerAt(j), attendant: 'attendant-b', tariff: 2000, skipDeltas: true }).catch((e) => ({ ok: false, error: (e as Error).message, scanToPaidMs: undefined })),
         ),
       );
       const lat = results.filter((r) => r.ok && r.scanToPaidMs !== undefined).map((r) => r.scanToPaidMs!);
@@ -101,7 +101,7 @@ async function m8() {
     const tariff = i % 3 === 2 ? 5000 : 2000;
     const att = (['attendant-a', 'attendant-b', 'attendant-c'] as NodeRole[])[i % 3]!;
     try {
-      const r = await pay({ payer: i % 2 ? 'motorist-2' : 'motorist-1', attendant: att, tariff, skipDeltas: i % 5 !== 0 });
+      const r = await pay({ payer: payerAt(i), attendant: att, tariff, skipDeltas: i % 5 !== 0 });
       rows.push({ i, at: tick, ok: r.ok, ms: r.scanToPaidMs ?? null, exact: r.exact ?? null, error: r.error ?? null });
     } catch (e) {
       rows.push({ i, at: tick, ok: false, ms: null, exact: null, error: (e as Error).message });
@@ -121,7 +121,7 @@ async function m9() {
   const before = await forwardBalances();
   const fares = [];
   for (let i = 0; i < 30; i++) {
-    const r = await pay({ payer: i % 2 ? 'motorist-2' : 'motorist-1', attendant: (['attendant-a', 'attendant-b', 'attendant-c'] as NodeRole[])[i % 3]!, tariff: i % 3 === 2 ? 5000 : 2000, skipDeltas: true });
+    const r = await pay({ payer: payerAt(i), attendant: (['attendant-a', 'attendant-b', 'attendant-c'] as NodeRole[])[i % 3]!, tariff: i % 3 === 2 ? 5000 : 2000, skipDeltas: true });
     fares.push({ ok: r.ok, tariff: r.scan.tariff });
   }
   const afterDay = await forwardBalances();

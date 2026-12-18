@@ -54,8 +54,8 @@ Every number here comes from `measure/results.json`, written by `measure/report.
 | # | Metric | Result | Compared with |
 | --- | --- | --- | --- |
 | M1 | Pay → attendant's invoice Paid | median <!--k:m1.runs.0.median_ms-->417<!--/k--> ms, p95 <!--k:m1.runs.0.p95_ms-->421<!--/k--> ms, <!--k:m1.runs.0.succeeded-->300<!--/k-->/<!--k:m1.runs.0.n-->300<!--/k--> succeeded | "at the latest 24 hours" |
-| M2 | Split exactness (per-hop deltas vs fee maths) | <!--k:m2.exact-->300<!--/k--> of <!--k:m2.checked-->300<!--/k--> exact, <!--k:m2.overcharges-->0<!--/k--> overcharges | must be 100% |
-| M3 | Attendant paid inside the motorist's payment | <!--k:m3.rate-->100%<!--/k--> of <!--k:m3.n-->300<!--/k--> | bank transfer and gateway splits: held first, every time |
+| M2 | Split exactness (per-hop deltas vs fee maths) | <!--k:m2.exact-->600<!--/k--> of <!--k:m2.checked-->600<!--/k--> exact, <!--k:m2.overcharges-->0<!--/k--> overcharges | must be 100% |
+| M3 | Attendant paid inside the motorist's payment | <!--k:m3.rate-->100%<!--/k--> of <!--k:m3.n-->600<!--/k--> | bank transfer and gateway splits: held first, every time |
 
 ![M1 latency](measure/charts/m1-latency.svg)
 

@@ -1,0 +1,102 @@
+{
+  "conditions": {
+    "at": "2026-12-18T09:56:17.551Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 1000,
+    "payers": [
+      "motorist-2"
+    ]
+  },
+  "ckbUsd": 0.00131,
+  "ckbUsdSource": "CKB price on 17 Dec 2026 used in the plan; re-check on submission day",
+  "channels": [
+    {
+      "role": "hub",
+      "peer": "03ba3c0c81",
+      "state": "ChannelReady",
+      "oneWay": true,
+      "txHash": "0x0fe8b7517a59ecc24ec63d4f417b83dee071094f34ed7015358d4cb33cc05d41",
+      "lockedCkb": 362,
+      "feeCkb": 0.000009
+    },
+    {
+      "role": "hub",
+      "peer": "03324b7104",
+      "state": "ChannelReady",
+      "oneWay": true,
+      "txHash": "0x965178eea4fafb71a6c52dd6d3aa1d84ea2c211b86e7746c70946c12d31dcad3",
+      "lockedCkb": 362,
+      "feeCkb": 0.000009
+    },
+    {
+      "role": "hub",
+      "peer": "03ba3c0c81",
+      "state": "ChannelReady",
+      "oneWay": true,
+      "txHash": "0xaaf6dbf64ef09d328e5e505ba85bd17a272a4ab93277e65312d125ef94640f2a",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    },
+    {
+      "role": "hub",
+      "peer": "028a9dd6ea",
+      "state": "ChannelReady",
+      "oneWay": false,
+      "txHash": "0xd7f3581e9d085555f0c8bc857230ed9e1030cb86899bfd7fd0e31369eea787da",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    },
+    {
+      "role": "hub",
+      "peer": "03324b7104",
+      "state": "ChannelReady",
+      "oneWay": true,
+      "txHash": "0x81cd73ce5945a27ce0da29ccc8c2a72a173a5ffac93185d4fd7659e582057213",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    },
+    {
+      "role": "supervisor",
+      "peer": "03d5abbcbc",
+      "state": "ChannelReady",
+      "oneWay": false,
+      "txHash": "0xf48f9eb38118d7ef11d0c97c93631daf57fb36c0de7e5d2d47e0e4fb8a0f4b71",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    },
+    {
+      "role": "city",
+      "peer": "02fd42a285",
+      "state": "ChannelReady",
+      "oneWay": false,
+      "txHash": "0x76da0660b3816108a5f646e38cbb06e688d89f7aa7e0a24ec245f21eea0775b9",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    },
+    {
+      "role": "city",
+      "peer": "02db9d07fb",
+      "state": "ChannelReady",
+      "oneWay": false,
+      "txHash": "0x397ca90ca98cfdb6015c2ed87c071360da3fc84cf0ea90d38c52252a6893138c",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    },
+    {
+      "role": "city",
+      "peer": "02f01b97be",
+      "state": "ChannelReady",
+      "oneWay": false,
+      "txHash": "0x71824bd622d3287b3b3ef5886cf5446948e3abb630b14856c4f1eb9178575dd1",
+      "lockedCkb": 362,
+      "feeCkb": 0.0000111
+    }
+  ],
+  "openChannels": 9,
+  "lockedCkbOpen": 3258,
+  "lockedCkbPerChannelMedian": 362,
+  "fundingFeesCkbTotal": 0.0000957
+}

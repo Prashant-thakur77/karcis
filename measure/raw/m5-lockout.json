@@ -1,0 +1,47 @@
+{
+  "payer": "motorist-1",
+  "stalePayment": {
+    "hash": "0x4896a744c7a3f0f7d7526eb578abeb3e03198e0165835c010bc61062578947da",
+    "createdAt": "2026-12-18T09:36:32.597Z",
+    "status": "Failed",
+    "error": "Build payment route error: Failed to build route, PathFind error: no path found"
+  },
+  "probes": [
+    {
+      "at": "2026-12-18T09:45:41.452Z",
+      "ok": false,
+      "status": "Refused",
+      "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+    },
+    {
+      "at": "2026-12-18T09:50:26.593Z",
+      "ok": false,
+      "status": "Refused",
+      "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+    },
+    {
+      "at": "2026-12-18T09:55:37.037Z",
+      "ok": false,
+      "status": "Refused",
+      "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+    },
+    {
+      "at": "2026-12-18T09:56:35.146Z",
+      "ok": true,
+      "status": "Success",
+      "error": null
+    },
+    {
+      "at": "2026-12-18T09:59:47.422Z",
+      "ok": true,
+      "status": "Success",
+      "error": null
+    },
+    {
+      "at": "2026-12-18T10:29:51.129Z",
+      "ok": true,
+      "status": "Success",
+      "error": null
+    }
+  ]
+}

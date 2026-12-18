@@ -25,6 +25,10 @@ export function pct(xs: number[], p: number): number {
 }
 export const median = (xs: number[]) => pct(xs, 50);
 
+/** Payers used by the runs; KARCIS_PAYERS=motorist-2 runs with one payer (written into the conditions). */
+export const PAYERS = (process.env.KARCIS_PAYERS ?? 'motorist-1,motorist-2').split(',') as NodeRole[];
+export const payerAt = (i: number) => PAYERS[i % PAYERS.length]!;
+
 /** Conditions written next to every run. */
 export async function conditions() {
   const info = await nodes.hub.nodeInfo();
@@ -36,6 +40,7 @@ export async function conditions() {
     machine: `${cpus().length} vCPU, ${Math.round(totalmem() / 2 ** 30)} GB RAM`,
     topology: 'all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC',
     gossipIntervalMs: Number(process.env.KARCIS_GOSSIP_MS ?? 1000),
+    payers: PAYERS,
   };
 }
 

@@ -1,0 +1,278 @@
+{
+  "label": "gossip20s",
+  "conditions": {
+    "at": "2026-12-18T09:51:20.987Z",
+    "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+    "network": "CKB testnet (Pudge)",
+    "machine": "20 vCPU, 15 GB RAM",
+    "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+    "gossipIntervalMs": 20000,
+    "payers": [
+      "motorist-2"
+    ]
+  },
+  "trials": 9,
+  "rows": [
+    {
+      "i": 0,
+      "attendant": "attendant-a",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587481000,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 35575,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 309,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 35921,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 1,
+      "attendant": "attendant-b",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587517031,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 19609,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 313,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 19933,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 2,
+      "attendant": "attendant-c",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587537073,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 19531,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 413,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 19952,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 3,
+      "attendant": "attendant-a",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587557133,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 19481,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 206,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 19696,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 4,
+      "attendant": "attendant-b",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587579040,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 17541,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 213,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 17761,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 5,
+      "attendant": "attendant-c",
+      "kind": "drop",
+      "from": 1250000,
+      "to": 800000,
+      "updateAt": 1797587599075,
+      "payerViewBefore": 1250000,
+      "payerViewAtStalePay": 1250000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 17558,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 316,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 17886,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 6,
+      "attendant": "attendant-a",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587619139,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 17517,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 211,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 17742,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 7,
+      "attendant": "attendant-b",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587641044,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 15587,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 312,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 15907,
+      "firstCorrectViaStaleRetry": false
+    },
+    {
+      "i": 8,
+      "attendant": "attendant-c",
+      "kind": "rise",
+      "from": 800000,
+      "to": 1250000,
+      "updateAt": 1797587661078,
+      "payerViewBefore": 800000,
+      "payerViewAtStalePay": 800000,
+      "staleWasStale": true,
+      "stale": {
+        "ok": false,
+        "status": "Skipped",
+        "error": "rise: stale pay not attempted (payer lockout, see m5-lockout)",
+        "charged": 0,
+        "overcharge": 0,
+        "exact": null
+      },
+      "propagatedMs": 15515,
+      "fresh": {
+        "ok": true,
+        "exact": true,
+        "scanToPaidMs": 412,
+        "attempts": 1,
+        "firstError": null
+      },
+      "firstCorrectMs": 15937,
+      "firstCorrectViaStaleRetry": false
+    }
+  ]
+}

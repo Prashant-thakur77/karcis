@@ -22,7 +22,7 @@ All receipts: https://karcis.prashantthakur.dev/receipts
 
 ## 4. What works now and what comes next
 
-Works on CKB testnet: payments over 4 hops between 8 fnn v0.10.1 nodes with separate keys; exact splits (<!--k:m2.exact-->300<!--/k-->/<!--k:m2.checked-->300<!--/k--> measured); regulation changes by `update_channel`; quota mode; cash-out and redemption back to the hub at fee 0; public receipts; a fee cap that turns a stale fee into a refused payment instead of an overcharge.
+Works on CKB testnet: payments over 4 hops between 8 fnn v0.10.1 nodes with separate keys; exact splits (<!--k:m2.exact-->600<!--/k-->/<!--k:m2.checked-->600<!--/k--> measured); regulation changes by `update_channel`; quota mode; cash-out and redemption back to the hub at fee 0; public receipts; a fee cap that turns a stale fee into a refused payment instead of an overcharge.
 
 Mocked: tIDR is a test token, not rupiah; top-up and the bank transfer after cash-out are simulated; judge wallets and all role nodes are hosted by us.
 

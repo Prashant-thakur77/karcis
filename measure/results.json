@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T09:34:38.634Z",
+  "generatedAt": "2026-12-18T10:30:52.073Z",
   "generator": "measure/report.ts",
   "conditions": {
     "at": "2026-12-18T09:30:47.626Z",
@@ -43,18 +43,34 @@
         "checked": 300,
         "overcharges": 0,
         "failures": []
+      },
+      {
+        "label": "repeat",
+        "at": "2026-12-18T09:56:35.706Z",
+        "n": 300,
+        "succeeded": 300,
+        "success_rate": 1,
+        "median_ms": 418,
+        "p95_ms": 422,
+        "p99_ms": 426,
+        "min_ms": 307,
+        "max_ms": 522,
+        "exact": 300,
+        "checked": 300,
+        "overcharges": 0,
+        "failures": []
       }
     ]
   },
   "m2": {
-    "checked": 300,
-    "exact": 300,
+    "checked": 600,
+    "exact": 600,
     "exact_rate": 1,
     "overcharges": 0
   },
   "m3": {
     "definition": "share of successful payments in which the attendant's share reached the attendant's own node inside the motorist's payment, with no party holding it first",
-    "n": 300,
+    "n": 600,
     "rate": 1,
     "baseline": "bank transfer H+1 (E5) and gateway splits after settlement (E18, E19): 100% held by a third party first"
   },
@@ -65,5 +81,394 @@
     "success_rate": 1,
     "baseline_hours": 24,
     "speedup_vs_24h": 207194
-  }
+  },
+  "m4": {
+    "gossip1s": {
+      "label": "gossip1s",
+      "gossip_interval_ms": 1000,
+      "trials": 15,
+      "propagation": {
+        "n": 15,
+        "median_ms": 418,
+        "p95_ms": 621,
+        "max_ms": 621
+      },
+      "first_correct_payment": {
+        "n": 15,
+        "median_ms": 745,
+        "p95_ms": 847,
+        "max_ms": 847,
+        "via_fee_retry": 0
+      },
+      "wallet_payment_after_propagation_exact": 15,
+      "per_trial": [
+        {
+          "kind": "drop",
+          "propagatedMs": 520,
+          "firstCorrectMs": 748
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 621,
+          "firstCorrectMs": 843
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 517,
+          "firstCorrectMs": 846
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 517,
+          "firstCorrectMs": 847
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 519,
+          "firstCorrectMs": 750
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 516,
+          "firstCorrectMs": 746
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 409,
+          "firstCorrectMs": 648
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 513,
+          "firstCorrectMs": 729
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 408,
+          "firstCorrectMs": 628
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 414,
+          "firstCorrectMs": 640
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 413,
+          "firstCorrectMs": 745
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 413,
+          "firstCorrectMs": 642
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 310,
+          "firstCorrectMs": 536
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 413,
+          "firstCorrectMs": 739
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 418,
+          "firstCorrectMs": 750
+        }
+      ]
+    },
+    "gossip20s": {
+      "label": "gossip20s",
+      "gossip_interval_ms": 20000,
+      "trials": 9,
+      "propagation": {
+        "n": 9,
+        "median_ms": 17558,
+        "p95_ms": 35575,
+        "max_ms": 35575
+      },
+      "first_correct_payment": {
+        "n": 9,
+        "median_ms": 17886,
+        "p95_ms": 35921,
+        "max_ms": 35921,
+        "via_fee_retry": 0
+      },
+      "wallet_payment_after_propagation_exact": 9,
+      "per_trial": [
+        {
+          "kind": "rise",
+          "propagatedMs": 35575,
+          "firstCorrectMs": 35921
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 19609,
+          "firstCorrectMs": 19933
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 19531,
+          "firstCorrectMs": 19952
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 19481,
+          "firstCorrectMs": 19696
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 17541,
+          "firstCorrectMs": 17761
+        },
+        {
+          "kind": "drop",
+          "propagatedMs": 17558,
+          "firstCorrectMs": 17886
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 17517,
+          "firstCorrectMs": 17742
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 15587,
+          "firstCorrectMs": 15907
+        },
+        {
+          "kind": "rise",
+          "propagatedMs": 15515,
+          "firstCorrectMs": 15937
+        }
+      ]
+    }
+  },
+  "m5": {
+    "gossip1s": {
+      "drop": {
+        "trials": 9,
+        "truly_stale": 9,
+        "refused_nothing_charged": 9,
+        "paid_after_fee_retry": 0,
+        "paid_exact": 0,
+        "overcharges": 0,
+        "max_charged": 0,
+        "errors": [
+          "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+        ]
+      },
+      "rise": {
+        "trials": 0,
+        "truly_stale": 0,
+        "refused_nothing_charged": 0,
+        "paid_after_fee_retry": 0,
+        "paid_exact": 0,
+        "overcharges": 0,
+        "max_charged": 0,
+        "errors": []
+      }
+    },
+    "gossip20s": {
+      "drop": {
+        "trials": 3,
+        "truly_stale": 3,
+        "refused_nothing_charged": 3,
+        "paid_after_fee_retry": 0,
+        "paid_exact": 0,
+        "overcharges": 0,
+        "max_charged": 0,
+        "errors": [
+          "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+        ]
+      },
+      "rise": {
+        "trials": 0,
+        "truly_stale": 0,
+        "refused_nothing_charged": 0,
+        "paid_after_fee_retry": 0,
+        "paid_exact": 0,
+        "overcharges": 0,
+        "max_charged": 0,
+        "errors": []
+      }
+    }
+  },
+  "m6": {
+    "simulated": [
+      {
+        "deposit": 120000,
+        "vehicles": 600,
+        "cityTotal": 121500,
+        "attendantTotal": 1498500,
+        "supervisorTotal": 180000,
+        "depositCoveredAtVehicle": 82,
+        "paymentsAfterDeposit": 519,
+        "shareAfterDepositWithCityZero": 1,
+        "everyPaymentExact": true
+      },
+      {
+        "deposit": 480000,
+        "vehicles": 600,
+        "cityTotal": 481500,
+        "attendantTotal": 1138500,
+        "supervisorTotal": 180000,
+        "depositCoveredAtVehicle": 322,
+        "paymentsAfterDeposit": 279,
+        "shareAfterDepositWithCityZero": 1,
+        "everyPaymentExact": true
+      }
+    ],
+    "live": {
+      "attendant": "attendant-c",
+      "deposit": 3000,
+      "switchedAfterPayment": 2,
+      "afterDeposit": 5,
+      "afterDepositCityZero": 0
+    }
+  },
+  "m7": {
+    "by_load": [
+      {
+        "concurrent": 10,
+        "rounds": 5,
+        "payments": 50,
+        "succeeded": 50,
+        "median_ms": 718,
+        "p95_ms": 843,
+        "max_ms": 845
+      },
+      {
+        "concurrent": 20,
+        "rounds": 5,
+        "payments": 100,
+        "succeeded": 100,
+        "median_ms": 634,
+        "p95_ms": 738,
+        "max_ms": 743
+      }
+    ]
+  },
+  "m8": [
+    {
+      "label": "soak30",
+      "planned_minutes": 30,
+      "complete": true,
+      "payments": 180,
+      "succeeded": 180,
+      "success_rate": 1,
+      "median_ms": 419,
+      "p95_ms": 426,
+      "first_half_median_ms": 413,
+      "second_half_median_ms": 419,
+      "exact_checked": 36,
+      "exact": 35
+    }
+  ],
+  "m9": {
+    "conditions": {
+      "at": "2026-12-18T09:56:34.083Z",
+      "fnn": "0.10.1 (d9b6bbd 2026-11-14)",
+      "network": "CKB testnet (Pudge)",
+      "machine": "20 vCPU, 15 GB RAM",
+      "topology": "all 8 fnn nodes on one machine, P2P over localhost; chain via public testnet RPC",
+      "gossipIntervalMs": 1000,
+      "payers": [
+        "motorist-2"
+      ]
+    },
+    "before": {
+      "hub>supervisor": 234000,
+      "supervisor>city": 360600,
+      "city>attendant-a": 702100,
+      "city>attendant-b": 569000,
+      "city>attendant-c": 544600
+    },
+    "afterDay": {
+      "hub>supervisor": 144000,
+      "supervisor>city": 279600,
+      "city>attendant-a": 694100,
+      "city>attendant-b": 561000,
+      "city>attendant-c": 524600
+    },
+    "loop": [
+      {
+        "from": "attendant-a",
+        "amount": 105900,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+      },
+      {
+        "from": "attendant-b",
+        "amount": 239000,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+      },
+      {
+        "from": "attendant-c",
+        "amount": 275400,
+        "status": "Refused",
+        "error": "send_payment: Send payment error: Failed to build route, PathFind error: no path found"
+      },
+      {
+        "from": "city",
+        "amount": 1220400,
+        "status": "Success",
+        "error": null
+      },
+      {
+        "from": "supervisor",
+        "amount": 135600,
+        "status": "Success",
+        "error": null
+      }
+    ],
+    "afterLoop": {
+      "hub>supervisor": 1364400,
+      "supervisor>city": 1500000,
+      "city>attendant-a": 694100,
+      "city>attendant-b": 561000,
+      "city>attendant-c": 524600
+    },
+    "fares": {
+      "n": 30,
+      "ok": 30,
+      "takings": 90000
+    }
+  },
+  "m10": {
+    "open_channels": 9,
+    "locked_ckb_total": 3258,
+    "locked_ckb_per_channel_median": 362,
+    "locked_usd_total": 4.268,
+    "funding_fees_ckb_total": 0.0000957,
+    "funding_fees_usd_total": 0,
+    "ckb_usd": 0.00131,
+    "ckb_usd_source": "CKB price on 17 Dec 2026 used in the plan; re-check on submission day"
+  },
+  "negative": {
+    "metric": "M4 at the default gossip interval",
+    "finding": "With fnn's default 20 s gossip interval, a fee change took a median 17.6 s (max 35.6 s) to reach the payer's graph, against 0.4 s at 1 s.",
+    "cause": "Channel updates are relayed on a timer at each hop; wallets must wait (or retry on FeeInsufficient) until the update arrives.",
+    "mitigation": "KARCIS runs its nodes at 1 s, gives each regulation change an effective time, and wallets pause until their graph shows the new fee."
+  },
+  "negatives": [
+    {
+      "metric": "M5 rise: payer after a refused stale payment",
+      "finding": "After a fee rise the payer had not yet seen, its payment was refused (nothing charged), and then fnn's path finder on that payer returned \"no path found\" for every route, even after a node restart. It was still locked 19.1 min after the refusal and paid again at 20 min.",
+      "locked_at_least_min": 19.1,
+      "recovered_by_min": 20,
+      "probes": 6,
+      "cause": "fnn v0.10.1 stores the failed attempt in the payer's payment history (kept across restarts) and treats the route as unusable until that record ages out.",
+      "mitigation": "The KARCIS wallet never pays against a fee it has not seen: it compares its graph with the live rate and waits (the API answers split_updating) instead of trying. M4 is measured that way; stale rises are not paid in the measurement."
+    },
+    {
+      "metric": "M4 at the default gossip interval",
+      "finding": "With fnn's default 20 s gossip interval, a fee change took a median 17.6 s (max 35.6 s) to reach the payer's graph, against 0.4 s at 1 s.",
+      "cause": "Channel updates are relayed on a timer at each hop; wallets must wait (or retry on FeeInsufficient) until the update arrives.",
+      "mitigation": "KARCIS runs its nodes at 1 s, gives each regulation change an effective time, and wallets pause until their graph shows the new fee."
+    }
+  ]
 }
