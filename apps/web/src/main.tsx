@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense } from 'react';
+import { Component, lazy, StrictMode, Suspense, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import './styles.css';
@@ -30,11 +30,36 @@ const VestPage = lazy(() => misc().then((m) => ({ default: m.VestPage })));
 
 const STORY = ['/', '/how', '/proof', '/about'];
 
+/** If a page's code can't load (lost connection, a new build), say so plainly instead of a blank screen. */
+class PageError extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="stack" role="alert" style={{ padding: '48px 0' }}>
+        <h1 className="page-title">This page didn't load</h1>
+        <p className="lead-app">
+          Halaman ini belum termuat. Periksa sinyal, lalu muat ulang. · Check the connection and reload. Nothing was charged.
+        </p>
+        <div>
+          <button className="btn" onClick={() => location.reload()}>
+            Muat ulang · Reload
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
 function App() {
   const { pathname } = useLocation();
   const story = STORY.includes(pathname);
   return (
     <Shell app={!story}>
+      <PageError key={pathname}>
       <Suspense fallback={<div className="loading-page">Loading…</div>}>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -61,6 +86,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
+      </PageError>
     </Shell>
   );
 }
@@ -74,3 +100,8 @@ createRoot(document.getElementById('root')!).render(
     </LangProvider>
   </StrictMode>,
 );
+
+// Installable app: keep the shell readable offline. The worker never caches /api.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => undefined));
+}

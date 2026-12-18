@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, ApiError, EXPLORER_TX, outpointTx, rp, short, useLive, ROLE_LABEL, type Point, type Receipt, type Split } from '../api';
-import { Feed, Kpi, MockBadge, SplitBar, SplitLegend } from '../components';
+import { Feed, Kpi, MockBadge, SplitBar, SplitLegend, Waiting } from '../components';
 import { useT } from '../i18n';
 
 interface Quota {
@@ -109,8 +109,7 @@ export function AttendantPage({ id: fixed, compact = false }: { id?: string; com
     }
   }
 
-  if (error && !data) return <div className="banner bad">{error}</div>;
-  if (!data) return <div className="muted">Loading…</div>;
+  if (!data) return <Waiting error={error} title="Attendant" />;
   const q = data.quota;
   return (
     <div className="stack">
@@ -185,8 +184,8 @@ interface SupervisorView {
 }
 
 export function SupervisorPage({ compact = false }: { compact?: boolean }) {
-  const { data } = useLive<SupervisorView>('/supervisor', 4000);
-  if (!data) return <div className="muted">Loading…</div>;
+  const { data, error, reload } = useLive<SupervisorView>('/supervisor', 4000);
+  if (!data) return <Waiting error={error} title="Supervisor" onRetry={reload} />;
   return (
     <div className="stack">
       {!compact && (
@@ -262,7 +261,7 @@ const PRESETS: { label: string; split: Split }[] = [
 ];
 
 export function CityPage({ compact = false }: { compact?: boolean }) {
-  const { data, reload } = useLive<CityView>('/city', 4000);
+  const { data, error, reload } = useLive<CityView>('/city', 4000);
   const [draft, setDraft] = useState<Split>({ city: 40, attendant: 50, supervisor: 10 });
   const [delay, setDelay] = useState(0);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
@@ -307,7 +306,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  if (!data) return <div className="muted">Loading…</div>;
+  if (!data) return <Waiting error={error} title="City console" onRetry={reload} />;
   return (
     <div className="stack">
       {!compact && (
@@ -565,8 +564,8 @@ interface OperatorView {
 }
 
 export function OperatorPage() {
-  const { data } = useLive<OperatorView>('/operator', 5000);
-  if (!data) return <div className="muted">Loading…</div>;
+  const { data, error, reload } = useLive<OperatorView>('/operator', 5000);
+  if (!data) return <Waiting error={error} title="Operator" onRetry={reload} />;
   return (
     <div className="stack">
       <div>

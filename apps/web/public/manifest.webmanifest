@@ -1,0 +1,24 @@
+{
+  "name": "KARCIS: street parking paid in one Fiber payment",
+  "short_name": "KARCIS",
+  "description": "Pay street parking in Surabaya; the attendant, the supervisor and the city each get their share inside the same Fiber payment. Testnet demo.",
+  "lang": "id",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f0e1",
+  "theme_color": "#f26a1b",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Bayar parkir / Pay for parking", "short_name": "Pay", "url": "/pay?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Jukir / Attendant", "short_name": "Attendant", "url": "/attendant/attendant-a?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Korlap / Supervisor", "short_name": "Supervisor", "url": "/supervisor?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pemkot / City console", "short_name": "City", "url": "/city?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

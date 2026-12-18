@@ -113,9 +113,49 @@ export function useEvents(onEvent: (e: KarcisEvent) => void) {
   }, []);
 }
 
-/** Poll a GET endpoint, refreshing on every live event. */
+/** The time of the oldest figures on screen that could not be refreshed, for the connection strip. */
+const staleListeners = new Set<(at: number | null) => void>();
+const staleBy = new Map<string, number>();
+function markStale(path: string, at: number | null) {
+  if (at === null) staleBy.delete(path);
+  else staleBy.set(path, at);
+  const oldest = staleBy.size ? Math.min(...staleBy.values()) : null;
+  staleListeners.forEach((l) => l(oldest));
+}
+export function useStaleSince() {
+  const [at, setAt] = useState<number | null>(staleBy.size ? Math.min(...staleBy.values()) : null);
+  useEffect(() => {
+    staleListeners.add(setAt);
+    return () => {
+      staleListeners.delete(setAt);
+    };
+  }, []);
+  return at;
+}
+
+const SAVE_PREFIX = 'karcis-live:';
+function readSaved<T>(path: string): { at: number; data: T } | null {
+  try {
+    const raw = localStorage.getItem(SAVE_PREFIX + path);
+    return raw ? (JSON.parse(raw) as { at: number; data: T }) : null;
+  } catch {
+    return null;
+  }
+}
+function save(path: string, data: unknown) {
+  try {
+    const raw = JSON.stringify({ at: Date.now(), data });
+    // Keep the last good copy of small screens only, so a phone that loses signal still shows its figures.
+    if (raw.length < 150_000) localStorage.setItem(SAVE_PREFIX + path, raw);
+  } catch {
+    /* storage full or blocked: carry on without it */
+  }
+}
+
+/** Poll a GET endpoint, refreshing on every live event. Keeps the last good answer for when the connection drops. */
 export function useLive<T>(path: string | null, intervalMs = 5000) {
-  const [data, setData] = useState<T | null>(null);
+  const [data, setData] = useState<T | null>(() => (path ? (readSaved<T>(path)?.data ?? null) : null));
+  const [savedAt, setSavedAt] = useState<number | null>(() => (path ? (readSaved<T>(path)?.at ?? null) : null));
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   useEvents((e) => {
@@ -124,18 +164,36 @@ export function useLive<T>(path: string | null, intervalMs = 5000) {
   useEffect(() => {
     if (!path) return;
     let alive = true;
+    const saved = readSaved<T>(path);
+    if (saved) {
+      setData(saved.data);
+      setSavedAt(saved.at);
+    }
     const load = () =>
       api<T>(path)
-        .then((d) => alive && (setData(d), setError(null)))
-        .catch((e) => alive && setError(e.message));
+        .then((d) => {
+          if (!alive) return;
+          setData(d);
+          setError(null);
+          setSavedAt(null);
+          markStale(path, null);
+          save(path, d);
+        })
+        .catch((e) => {
+          if (!alive) return;
+          setError(e.message);
+          const s = readSaved<T>(path);
+          if (s) markStale(path, s.at);
+        });
     load();
     const t = setInterval(load, intervalMs);
     return () => {
       alive = false;
       clearInterval(t);
+      markStale(path, null);
     };
   }, [path, intervalMs, tick]);
-  return { data, error, reload: () => setTick((t) => t + 1) };
+  return { data, error, savedAt: error ? savedAt ?? readSaved(path ?? '')?.at ?? null : null, reload: () => setTick((t) => t + 1) };
 }
 
 export const rp = (n: number | null | undefined) => (n === null || n === undefined ? '–' : `Rp${Math.round(n).toLocaleString('id-ID')}`);

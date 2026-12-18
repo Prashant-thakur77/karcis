@@ -813,3 +813,8 @@ label.field {
 .phone .feed-item .small { grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .phone .feed-item .amount { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .kpi { line-height: 1.05; margin-bottom: 4px; }
+
+/* Connection strip */
+.net-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; box-shadow: 0 -4px 16px #0003; padding: 10px 16px; font-size: 15px; font-weight: 600; text-align: center; border-top: 2px solid var(--ink); }
+.net-banner.offline { background: var(--kerb); color: var(--ink); }
+.net-banner.back { background: var(--city-soft); color: var(--city); }

@@ -31,6 +31,13 @@ const STRINGS = {
   newTicket: { id: 'Parkir lagi', en: 'Park again' },
   mocked: { id: 'tiruan', en: 'mocked' },
   heldOnNode: { id: 'Di node Anda', en: 'Held on your node' },
+  offlineBanner: {
+    id: 'Anda sedang offline. Layar ini tetap bisa dibaca; pembayaran dan saldo menunggu sampai sinyal kembali.',
+    en: "You're offline. This screen stays readable; payments and balances wait until the connection is back.",
+  },
+  staleAt: { id: 'Angka di layar terakhir dibaca pukul', en: 'Figures on screen were last read at' },
+  noSignal: { id: 'Server belum menjawab.', en: 'The server is not answering.' },
+  backOnline: { id: 'Tersambung lagi.', en: 'Back online.' },
 } satisfies Record<string, Record<Lang, string>>;
 
 type Key = keyof typeof STRINGS;

@@ -267,3 +267,21 @@ export function Phone({ title, children }: { title: string; children: ReactNode 
     </div>
   );
 }
+
+/** What a screen shows before its first answer: loading, or a plain message with a retry when the server can't be reached. */
+export function Waiting({ error, title, onRetry }: { error: string | null; title: string; onRetry?: () => void }) {
+  if (!error) return <div className="muted" role="status">Loading…</div>;
+  return (
+    <div className="stack" role="alert">
+      <h1 className="page-title">{title}</h1>
+      <div className="banner bad">
+        Server belum menjawab · The server isn't answering ({error}). Nothing was charged. Check the connection, then try again.
+      </div>
+      <div>
+        <button className="btn" onClick={() => (onRetry ? onRetry() : location.reload())}>
+          Coba lagi · Try again
+        </button>
+      </div>
+    </div>
+  );
+}

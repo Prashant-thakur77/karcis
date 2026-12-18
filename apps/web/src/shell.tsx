@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import Lenis from 'lenis';
-import { useEvents, useLive, type Receipt } from './api';
+import { useEvents, useLive, useStaleSince, type Receipt } from './api';
 import { useT } from './i18n';
 import { Perf, Stamp } from './art';
 
@@ -346,12 +346,44 @@ export function Shell({ children, app }: { children: ReactNode; app: boolean }) 
         Skip to content
       </a>
       <Header />
+      <OfflineBanner />
       {!app && <Rail />}
       <main id="main" className={app ? 'app-main' : 'story-main'}>
         {children}
       </main>
       {app ? <AppFooter /> : <Footer />}
     </>
+  );
+}
+
+/** A strip that says when the phone has lost its connection, and when it is back. */
+function OfflineBanner() {
+  const { t } = useT();
+  const [state, setState] = useState<'online' | 'offline' | 'back'>(() => (typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'online'));
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const off = () => setState('offline');
+    const on = () => {
+      setState('back');
+      timer = setTimeout(() => setState('online'), 3000);
+    };
+    window.addEventListener('offline', off);
+    window.addEventListener('online', on);
+    return () => {
+      window.removeEventListener('offline', off);
+      window.removeEventListener('online', on);
+      clearTimeout(timer);
+    };
+  }, []);
+  const staleAt = useStaleSince();
+  const at = staleAt ? new Date(staleAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : null;
+  if (state === 'online' && !at) return null;
+  if (state === 'back') return <div className="net-banner back" role="status">{t('backOnline')}</div>;
+  return (
+    <div className="net-banner offline" role="status">
+      {state === 'offline' ? t('offlineBanner') : t('noSignal')}
+      {at && ` ${t('staleAt')} ${at}.`}
+    </div>
   );
 }
 
