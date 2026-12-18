@@ -1,0 +1,125 @@
+/**
+ * HTTP contract tests: every input check, error shape and limit, with no Fiber node running.
+ * Bad input must be refused with 400 before any node is called, and nothing internal may leak.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { build } from './server.js';
+import { Karcis } from './service.js';
+import { openDb } from './db.js';
+
+process.env.LOG_LEVEL = 'silent';
+process.env.KARCIS_WEB_DIST = '/nonexistent';
+
+let app: Awaited<ReturnType<typeof build>>['app'];
+beforeAll(async () => {
+  ({ app } = await build(new Karcis(openDb(':memory:'))));
+});
+afterAll(async () => {
+  await app.close();
+});
+
+const post = (url: string, payload: unknown) => app.inject({ method: 'POST', url, payload: payload as object });
+const HASH = '0x' + 'ab'.repeat(32);
+
+describe('reads', () => {
+  it('health answers with nosniff set', async () => {
+    const r = await app.inject('/api/health');
+    expect(r.statusCode).toBe(200);
+    expect(r.json().ok).toBe(true);
+    expect(r.headers['x-content-type-options']).toBe('nosniff');
+  });
+  it('split preview gives exact motorbike and car shares', async () => {
+    const r = await app.inject('/api/split/preview?city=50&attendant=40&supervisor=10');
+    expect(r.statusCode).toBe(200);
+    const b = r.json();
+    expect(b.motorbike.attendant).toBe(800);
+    expect(b.car.attendant).toBe(2000);
+    expect(b.motorbike.maxFeeAmount).toBe(1200);
+  });
+  it('split preview refuses non-numbers', async () => {
+    const r = await app.inject('/api/split/preview?city=x&attendant=40&supervisor=10');
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error).toBe('bad_request');
+  });
+  it('an empty database has no receipts', async () => {
+    const r = await app.inject('/api/receipts/' + HASH);
+    expect(r.statusCode).toBe(404);
+    expect(r.json().error).toBe('not_found');
+  });
+  it('receipts limit is bounded', async () => {
+    expect((await app.inject('/api/receipts?limit=0')).statusCode).toBe(400);
+    expect((await app.inject('/api/receipts?limit=501')).statusCode).toBe(400);
+  });
+  it('an unknown API path is a JSON 404, not the web page', async () => {
+    const r = await app.inject('/api/nope');
+    expect(r.statusCode).toBe(404);
+    expect(r.json()).toEqual({ error: 'not_found' });
+  });
+  it('unknown attendant and motorist ids are refused', async () => {
+    expect((await app.inject('/api/attendant/attendant-z')).statusCode).toBe(400);
+    expect((await app.inject('/api/motorist/motorist-9')).statusCode).toBe(400);
+  });
+});
+
+describe('writes refuse bad input before touching a node', () => {
+  it('scan needs a known vehicle class', async () => {
+    const r = await post('/api/scan', { pointId: 'SBY-TJN-01', vehicleClass: 'truck' });
+    expect(r.statusCode).toBe(400);
+    expect(r.json().message).toContain('vehicleClass');
+  });
+  it('pay needs a 32-byte hex hash and a known wallet', async () => {
+    expect((await post('/api/pay', { paymentHash: '0x1234', persona: 'motorist-1' })).statusCode).toBe(400);
+    expect((await post('/api/pay', { paymentHash: HASH.toUpperCase(), persona: 'motorist-1' })).statusCode).toBe(400);
+    expect((await post('/api/pay', { paymentHash: HASH, persona: 'someone-else' })).statusCode).toBe(400);
+  });
+  it('cash-out amounts must be positive whole rupiah under the cap', async () => {
+    for (const amount of [0, -5, 1.5, 1_000_001, '100']) {
+      expect((await post('/api/attendant/attendant-a/cashout', { amount })).statusCode).toBe(400);
+    }
+  });
+  it('a split that does not add up to 100 is refused with split_bad', async () => {
+    const r = await post('/api/city/split', { city: 50, attendant: 40, supervisor: 20 });
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error).toBe('split_bad');
+  });
+  it('split percentages and delay are bounded', async () => {
+    expect((await post('/api/city/split', { city: 100, attendant: 0, supervisor: 0 })).statusCode).toBe(400);
+    expect((await post('/api/city/split', { city: 50, attendant: 40, supervisor: 10, effectiveInSec: 3601 })).statusCode).toBe(400);
+  });
+  it('redeem only from the city or supervisor', async () => {
+    expect((await post('/api/city/redeem', { from: 'hub', amount: 100 })).statusCode).toBe(400);
+  });
+  it('fleet ride stops must be known points, 1 to 6 of them, within a bounded budget', async () => {
+    expect((await post('/api/agents/fleet/ride', { stops: ['SBY-XXX-99'] })).statusCode).toBe(400);
+    expect((await post('/api/agents/fleet/ride', { stops: [] })).statusCode).toBe(400);
+    expect((await post('/api/agents/fleet/ride', { shiftBudget: 50_001 })).statusCode).toBe(400);
+  });
+  it('keeper auto needs a boolean', async () => {
+    expect((await post('/api/agents/keeper/auto', { enabled: 'yes' })).statusCode).toBe(400);
+  });
+});
+
+describe('agents', () => {
+  it('status lists both agents and their rules', async () => {
+    const r = await app.inject('/api/agents');
+    expect(r.statusCode).toBe(200);
+    const b = r.json();
+    expect(JSON.stringify(b)).toContain('shiftBudget');
+    expect(JSON.stringify(b)).toContain('minCashout');
+  });
+});
+
+describe('limits', () => {
+  it('fleet rides are limited to 3 a minute, bad requests included', async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 5; i++) codes.push((await post('/api/agents/fleet/ride', { stops: ['nope'] })).statusCode);
+    // three rides were already refused for bad input above; those still count against the limit
+    expect(codes.every((c) => c === 400 || c === 429)).toBe(true);
+    expect(codes.at(-1)).toBe(429);
+  });
+  it('a 429 says to wait, in JSON', async () => {
+    const r = await post('/api/agents/fleet/ride', { stops: ['nope'] });
+    expect(r.statusCode).toBe(429);
+    expect(r.json().error).toBe('rate_limited');
+  });
+});

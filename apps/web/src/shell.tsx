@@ -171,12 +171,13 @@ function Rail() {
   });
   const n = data?.count ?? 0;
   return (
-    <Link to="/receipts" className="rail" aria-label={`${n} payments on testnet so far: open the receipts`} viewTransition>
+    <Link to="/receipts" className="rail" viewTransition>
       <span className="rail-text">
         <b key={bump} className="rail-no">
           No. {String(n).padStart(7, '0')}
         </b>
         <span>paid on CKB testnet · live</span>
+        <span className="sr-only">: open the receipts</span>
       </span>
     </Link>
   );

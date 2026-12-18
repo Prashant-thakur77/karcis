@@ -144,7 +144,7 @@ export function SupervisorPage({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div className="card">
           <h3>Per point</h3>
-          <table>
+          <table tabIndex={0}>
             <thead>
               <tr>
                 <th>Point</th>
@@ -308,7 +308,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
             <div className="banner warn small">The split must add up to 100 (now {sum}).</div>
           ) : (
             preview && (
-              <table>
+              <table tabIndex={0}>
                 <thead>
                   <tr>
                     <th>Tariff</th>
@@ -352,7 +352,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
       <div className="card">
         <h3>Revenue per point today</h3>
         <div className="scroll-x">
-          <table>
+          <table tabIndex={0}>
             <thead>
               <tr>
                 <th>Point</th>
@@ -416,7 +416,7 @@ export function CityPage({ compact = false }: { compact?: boolean }) {
           </div>
           <div className="card">
             <h3>Regulation history</h3>
-            <table>
+            <table tabIndex={0}>
               <thead>
                 <tr>
                   <th>v</th>
@@ -516,7 +516,7 @@ export function OperatorPage() {
       </div>
       <div className="card">
         <h3>Nodes (each party has its own key)</h3>
-        <table>
+        <table tabIndex={0}>
           <thead>
             <tr>
               <th>Role</th>
@@ -543,7 +543,7 @@ export function OperatorPage() {
       <div className="card">
         <h3>Cash-outs and redemptions</h3>
         {data.transfers.length === 0 && <div className="muted small">None yet.</div>}
-        <table>
+        <table tabIndex={0}>
           <tbody>
             {data.transfers.map((t) => (
               <tr key={t.hash}>

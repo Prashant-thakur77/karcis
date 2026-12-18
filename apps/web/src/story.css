@@ -173,10 +173,10 @@ code { font-family: var(--mono); font-size: 0.92em; background: color-mix(in okl
 .who-strip { position: relative; width: 210px; height: 440px; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--ink); box-shadow: 7px 8px 0 rgba(35, 32, 26, 0.18); transform: rotate(2deg); }
 .who-strip-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px 10px; border-bottom: 1.5px dashed var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
 .who-strip-head b { font-family: var(--display); font-stretch: 62%; font-size: 30px; color: var(--ink); }
-.who-seg { flex-basis: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 8px 14px; background: var(--role); color: var(--paper); opacity: 0.35; transition: opacity 0.35s var(--press); font-family: var(--mono); font-size: 13px; min-height: 34px; }
+.who-seg { flex-basis: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 8px 14px; background: color-mix(in oklab, var(--role) 22%, var(--card)); color: var(--ink); transition: background-color 0.35s var(--press), color 0.35s var(--press); font-family: var(--mono); font-size: 13px; min-height: 34px; }
 .who-seg + .who-seg { border-top: 2px solid var(--card); }
 .who-seg b { font-family: var(--display); font-stretch: 62%; font-size: 24px; }
-.who-seg.on { opacity: 1; }
+.who-seg.on { background: var(--role); color: var(--paper); }
 .who-strip-perf { position: absolute; left: -2px; right: -2px; bottom: -6px; }
 
 /* ---------- measured ---------- */
@@ -392,3 +392,6 @@ code { font-family: var(--mono); font-size: 0.92em; background: color-mix(in okl
 .agent-who { font-weight: 700; }
 .agent-log li.v-skip .agent-reason { color: var(--ink-3); }
 @media (max-width: 640px) { .agent-log li { grid-template-columns: auto auto 1fr; } .agent-log .agent-reason { grid-column: 1 / -1; } }
+
+.bal-num { font-size: 30px; font-weight: 700; white-space: nowrap; }
+.stage-phones .bal-num { font-size: clamp(20px, 1.25vw, 26px); }

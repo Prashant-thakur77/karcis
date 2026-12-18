@@ -1,6 +1,6 @@
 # Testing
 
-Four layers, from pure maths to real testnet nodes. The first two run anywhere; the last two need the eight fnn nodes from the runbook.
+Five layers, from pure maths to real testnet nodes. Unit, contract and agent tests run anywhere, and CI runs them on every push with the type check, the web build and the number check (`.github/workflows/ci.yml`). The live and browser layers need the eight fnn nodes from the runbook.
 
 ## Unit tests
 
@@ -11,6 +11,14 @@ pnpm test
 `packages/fee-math` holds the split maths that every payment depends on. The tests check the rounding Fiber uses for hop fees, the rows of the plan's split table, and an exhaustive sweep: every whole-percent split against every tariff from Rp1.000 to Rp10.000 is either exact to the rupiah or reported as inexact (the city editor refuses inexact splits). They also reproduce the Rp6.250 overcharge a stale graph would cause in a city-first route order and show that the KARCIS order plus `max_fee_amount` blocks it.
 
 `packages/fiber-rpc` tests the JSON-RPC client against a fake server: hex encoding of integers, typed RPC errors, HTTP and network failures, and timeouts.
+
+## API contract tests
+
+`apps/api/src/server.test.ts` starts the real Fastify app on an in-memory database with no Fiber node running. Every write route must refuse bad input with a 400 and a readable message before any node is called: a malformed payment hash, an unknown wallet, attendant or parking point, a cash-out of zero, a negative or fractional amount, a split that does not add up to 100%, a fleet ride with no stops or too big a budget. Unknown API paths return a JSON 404 instead of the web page, and the per-route limits answer 429 in JSON, with refused requests counted.
+
+## Agent tests
+
+`apps/api/src/agents.test.ts` checks the fleet agent's quote check (shares must add up to the tariff, the fee cap must be the tariff minus the attendant's share, the attendant's share must match the published split) and the keeper's fair split: shares in proportion to holdings, never more than an attendant holds, never more than the room, and nothing under the dust floor.
 
 ## Live failure tests
 
@@ -41,6 +49,14 @@ CHROME_PATH=... node e2e/flow.mjs http://127.0.0.1:8787
 ```
 
 Opens `/stage`, gets a ticket, pays it from the demo wallet, waits for "Paid", opens the public receipt and saves screenshots to `docs/screens/`. It prints the time from the click to the paid screen and any console errors. `e2e/shots.mjs` takes the page screenshots used in the README.
+
+## Every route, phone and desktop
+
+```bash
+CHROME_PATH=... node e2e/routes.mjs http://127.0.0.1:8787
+```
+
+Opens all 13 routes at 360 px and 1440 px and checks each one: status 200, exactly one h1, no console errors, no page-wide sideways scroll, a visible focus ring on the first Tab, and no serious or critical axe-core violations. Last run on 18 Dec 2026: 26 of 26 passed. The first run failed 9: scrolling tables that a keyboard could not reach, a status link whose spoken name did not match its text, and dimmed share labels on the home page at 1.2:1 contrast. All three are fixed.
 
 ## Measurements
 

@@ -58,7 +58,7 @@ function Block({ id, no, title, children }: { id: string; no: string; title: str
 function RunTable({ runs }: { runs: Run[] }) {
   return (
     <div className="scroll-x">
-      <table>
+      <table tabIndex={0}>
         <thead>
           <tr>
             <th>Campaign</th>

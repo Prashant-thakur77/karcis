@@ -17,7 +17,7 @@ export function ReceiptsPage() {
         <p className="lede">Every payment KARCIS has made on CKB testnet, with what each hop carried and kept, read back from each node with list_channels.</p>
       </div>
       <div className="card scroll-x">
-        <table>
+        <table tabIndex={0}>
           <thead>
             <tr>
               <th>Time (WIB)</th>
@@ -192,7 +192,7 @@ export function HowPage() {
           Rounding the rates down and letting Fiber round each fee up gives exact rupiah amounts: an exhaustive test over every whole-percent split and every tariff from Rp1,000 to
           Rp10,000 finds that a split is inexact only when the shares are not whole rupiah. With the supervisor at 10%, a regulation change only changes the city&apos;s rate.
         </p>
-        <table>
+        <table tabIndex={0}>
           <thead>
             <tr>
               <th>Split (city/att/sup)</th>
@@ -248,7 +248,7 @@ export function HowPage() {
       </div>
       <div className="card stack small">
         <h3>Who runs what</h3>
-        <table>
+        <table tabIndex={0}>
           <tbody>
             <tr>
               <td>Motorist</td>

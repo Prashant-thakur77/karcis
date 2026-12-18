@@ -115,7 +115,7 @@ export default function Wallet({ embedded = false, persona: fixedPersona }: { em
         <div className="row between wrap">
           <div>
             <div className="kpi-label">{t('balance')}</div>
-            <div className="mono" style={{ fontSize: 30, fontWeight: 700 }}>
+            <div className="mono bal-num">
               {me?.balance === null || me?.balance === undefined ? '…' : rp(me.balance)}
             </div>
           </div>

@@ -429,7 +429,7 @@ function Regulation() {
               <span>{s.exact ? 'EXACT TO THE RUPIAH' : 'NOT EXACT'}</span>
             </div>
             <div className="reg-total">{rp(s.tariff)}</div>
-            <table className="reg-table">
+            <table className="reg-table" tabIndex={0}>
               <tbody>
                 <tr>
                   <th>Attendant&apos;s invoice</th>
